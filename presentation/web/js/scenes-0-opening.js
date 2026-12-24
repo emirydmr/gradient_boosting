@@ -1,4 +1,4 @@
-/* Opening: title, agenda, the method in one picture, regression and classification, and the two data sets of the talk. */
+/* Opening: title, agenda, the method in one picture, regression and classification, and the sales data. */
 (function () {
   'use strict';
   var h = Kit.h, s = Kit.s, L = Deck.lib, CX = 1270;
@@ -60,27 +60,22 @@
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   var BOLD = 'font-weight:700';
 
-  /** The day and the guest that stand for their data set on the next slides. */
-  function sampleDay(days) { return days.findIndex(function (d) { return d.temp > 24; }); }
-  function sampleGuest(rows) { return rows.findIndex(function (d) { return d.ice && d.temp > 25 && d.hour > 15; }); }
-  function clock(hour) { var m = 15 * Math.round(hour * 4); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }   // to a quarter of an hour
-
-  // The method in one picture, on the forty days of the regression slides, then the models of the talk in order.
+  // The method in one picture, on the sales data of the regression slides, then the models of the talk in order.
   L.scene({
     id: 'opening-overview', ch: Deck.chapter.opening, title: 'Gradient boosting in one picture',
     stepCount: 2,
     build: function (body, ctx) {
-      var svg = L.full(body, 1456, 656, 'The same data with a model of 1, 2, 5 and 30 small trees'), days = Shop.icedays(40, 3), model = Shop.iceboost(days, 1, 30);
+      var svg = L.full(body, 1456, 656, 'The same sales data with a model of 1, 3, 10 and 100 small trees'), rows = L.weeks(), model = Store.boost(rows, .5, 100);
       var W = 316, H = 230, GAP = 64, TOP = 80;
-      var panels = [1, 2, 5, 30].map(function (n, k) {
-        var x0 = k * (W + GAP), X = function (t) { return x0 + W * (t - 6) / 30; }, Y = function (v) { return TOP + H * (1 - v / 210); }, d = '';
-        for (var t = 6.5; t <= 35.5; t += .1) d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(model.at(t, n)).toFixed(1);
-        return s('g.tween', days.map(function (e) { return s('circle', { cx: X(e.temp), cy: Y(e.sales), r: 4, class: 'g-dot', style: 'opacity:.45' }); }), s('path', { d: d, class: 'g-line' }),
+      var panels = [1, 3, 10, 100].map(function (n, k) {
+        var x0 = k * (W + GAP), X = function (w) { return x0 + W * w / 53; }, Y = function (v) { return TOP + H * (1 - (v - 25) / 90); }, d = '';
+        for (var w = .5; w <= 52.5; w += .1) d += (d ? 'L' : 'M') + X(w).toFixed(1) + ' ' + Y(model.at(w, n)).toFixed(1);
+        return s('g.tween', rows.map(function (e) { return s('circle', { cx: X(e.week), cy: Y(e.sales), r: 3.5, class: 'g-dot', style: 'opacity:.4' }); }), s('path', { d: d, class: 'g-line' }),
           L.line(x0, TOP + H, x0 + W, TOP + H, { class: 'g-axis' }), mid(x0 + W / 2, TOP + H + 46, n + (n === 1 ? ' tree' : ' trees'), 32, BOLD));
       });
-      var way = [['OLS', '', 130, '--bb'], ['Decision tree', '1984', 440, '--q'], ['Random forest', '2001', 810, '--q'], ['Gradient boosting', '2001', 1230, '--k']];
+      var way = [['Linear models', '', 170, '--bb'], ['Decision tree', '1984', 520, '--q'], ['Random forest', '2001', 860, '--q'], ['Gradient boosting', '2001', 1240, '--k']];
       svg.append(mid(728, -40, 'Gradient boosting', 50, BOLD + ';fill:var(--k)'), mid(728, 8, 'each new tree is trained on the remaining errors', 32, '', 't-ink2'), s('g', panels),
-        s('g', { show: '1' }, way.map(function (w) { return [mid(w[2], 530, w[0], 40, BOLD + ';fill:var(' + w[3] + ')'), mid(w[2], 570, w[1], 26, '', 't-ink2')]; }), [245, 625, 1000].map(function (x) { return mid(x, 530, '→', 40, '', 't-muted'); })));
+        s('g', { show: '1' }, way.map(function (w) { return [mid(w[2], 530, w[0], 40, BOLD + ';fill:var(' + w[3] + ')'), mid(w[2], 570, w[1], 26, '', 't-ink2')]; }), [347, 690, 1035].map(function (x) { return mid(x, 530, '→', 40, '', 't-muted'); })));
       return { step: function (i) {
         panels.forEach(function (e) { e.style.opacity = 1; });
         if (i === 0 && ctx.animate && ctx.forward) panels.forEach(function (e, k) { e.style.opacity = 0; ctx.later(500 + 900 * k, function () { e.style.opacity = 1; }); });
@@ -93,54 +88,30 @@
     stepCount: 3,
     build: function (body) {
       var svg = L.full(body, 1456, 656, 'Regression predicts a number, classification predicts a class'), A = 344, B = 1112;
-      var days = Shop.icedays(40, 3), day = days[sampleDay(days)], rows = Shop.guests(10, 8, 3), guest = rows[sampleGuest(rows)];
       function examples(x, list) { return list.map(function (str, i) { return mid(x, 430 + i * 46, str, 32, '', 't-ink2'); }); }
       svg.append(
-        mid(A, -10, 'Regression', 54, BOLD), mid(A, 40, 'predicts a number', 32, '', 't-ink2'), mid(A, 210, Math.round(day.temp) + '°  →  ' + day.sales, 66, BOLD), mid(A, 270, 'ice creams sold on one day', 28),
+        mid(A, -10, 'Regression', 54, BOLD), mid(A, 40, 'predicts a number', 32, '', 't-ink2'), mid(A, 210, 'week 50  →  ' + Math.round(L.weeks().filter(function (d) { return d.week === 50; })[0].sales), 66, BOLD), mid(A, 270, 'sales of a store, thousand $', 28),
         s('g', { show: '1' }, L.line(728, -60, 728, 560, { class: 'g-tick' }), mid(B, -10, 'Classification', 54, BOLD), mid(B, 40, 'predicts a class', 32, '', 't-ink2'),
-          mid(B - 60, 210, Math.round(guest.temp) + '°, ' + clock(guest.hour) + '  →', 66, BOLD), L.cone(B + 218, 186, 4.2), mid(B, 270, 'what one guest orders', 28)),
-        s('g', { show: '2' }, examples(A, ['house prices', 'delivery times', 'electricity demand']), examples(B, ['spam filter', 'medical diagnosis', 'payment fraud'])));
+          L.mail(B - 140, 188, 2.2, true), mid(B + 70, 210, '→  spam', 66, BOLD), mid(B, 270, 'spam filter for e-mails', 28)),
+        s('g', { show: '2' }, examples(A, ['house prices', 'delivery times', 'electricity demand']), examples(B, ['payment fraud', 'medical diagnosis', 'customer churn'])));
       return {};
     }
   });
 
-  /** Both charts start the same way: one example with its two guides, then all of them. */
-  function introduce(c, ctx, marks, first, x, y) {
-    var guide = 'stroke:var(--ink2);stroke-width:2.5;stroke-dasharray:3 8;stroke-linecap:round';
-    var guides = s('g.tween', L.line(x, y, x, c.area.y + c.area.h, { style: guide }), L.line(x, y, c.area.x, y, { style: guide }));
-    c.svg.insertBefore(guides, marks[0]);
-    function show(n) { marks.forEach(function (e, i) { e.style.opacity = i < n || i === first ? 1 : 0; }); }
-    return function (i) {
-      show(i ? marks.length : 0); guides.style.opacity = i ? 0 : 1;
-      if (i === 1 && ctx.animate && ctx.forward) { show(0); ctx.run(1800, function (t) { show(Math.round(t * marks.length)); }, Kit.ease.linear); }
-    };
-  }
-
   L.scene({
-    id: 'opening-regression', ch: Deck.chapter.opening, title: 'Regression data: 40 days',
+    id: 'opening-sales', ch: Deck.chapter.opening, title: 'Regression data: weekly sales',
     stepCount: 2,
     build: function (body, ctx) {
-      var c = L.ice(body, 'Forty days of an ice cream shop: temperature against ice creams sold');
-      var first = sampleDay(c.days), d = c.days[first];
-      c.svg.append(
-        L.name('Regression', 'var(--ink)'),
-        s('g', { show: '=0' }, mid(CX, 190, 'one day', 40, BOLD), mid(CX, 250, Math.round(d.temp) + '°, ' + d.sales + ' ice creams', 34)),
-        s('g', { show: '1' }, mid(CX, 190, c.days.length + ' days', 40, BOLD), mid(CX, 250, 'sales against temperature', 30)));
-      return { step: introduce(c, ctx, c.dots, first, c.X(d.temp), c.Y(d.sales)) };
-    }
-  });
-
-  L.scene({
-    id: 'opening-classification', ch: Deck.chapter.opening, title: 'Classification data: 80 guests',
-    stepCount: 2,
-    build: function (body, ctx) {
-      var c = L.guests(body, 'Eighty guests: temperature and time of day, and whether they order ice cream or coffee');
-      var first = sampleGuest(c.rows), d = c.rows[first];
-      c.svg.append(
-        L.name('Classification', 'var(--ink)'),
-        s('g', { show: '=0' }, mid(CX, 190, 'one guest', 40, BOLD), mid(CX, 250, Math.round(d.temp) + '°, ' + clock(d.hour), 34), L.cone(CX, 330, 3)),
-        s('g', { show: '1' }, mid(CX, 190, c.rows.length + ' guests', 40, BOLD), mid(CX, 250, 'ice cream or coffee', 30)));
-      return { step: introduce(c, ctx, c.marks, first, c.X(d.temp), c.Y(d.hour)) };
+      var c = L.sales(body, 'Weekly sales of a made-up store over two years'), first = c.rows.findIndex(function (d) { return d.week === 50; }), d = c.rows[first], x = c.X(d.week), y = c.Y(d.sales);
+      var guide = 'stroke:var(--ink2);stroke-width:2.5;stroke-dasharray:3 8;stroke-linecap:round', guides = s('g.tween', L.line(x, y, x, c.Y(0), { style: guide }), L.line(x, y, c.area.x, y, { style: guide }));
+      c.svg.insertBefore(guides, c.dots[0]);
+      c.svg.append(L.name('Sales', 'var(--ink)'), s('g', { show: '=0' }, mid(CX, 190, 'one week', 40, BOLD), mid(CX, 250, 'week ' + d.week + ': ' + Math.round(d.sales), 34)),
+        s('g', { show: '1' }, mid(CX, 190, c.rows.length + ' weeks', 40, BOLD), mid(CX, 250, 'two years of one store', 30)));
+      function show(n) { c.dots.forEach(function (e, i) { e.style.opacity = i < n || i === first ? 1 : 0; }); }
+      return { step: function (i) {
+        show(i ? c.dots.length : 0); guides.style.opacity = i ? 0 : 1;
+        if (i === 1 && ctx.animate && ctx.forward) { show(0); ctx.run(2000, function (t) { show(Math.round(t * c.dots.length)); }, Kit.ease.linear); }
+      } };
     }
   });
 })();

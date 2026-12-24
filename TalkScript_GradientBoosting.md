@@ -12,125 +12,145 @@ Hey everyone. My topic today is gradient boosting. The main paper is Greedy Func
 ### Agenda
 <!-- scene: agenda hidden -->
 
-Quick roadmap: regression and classification, linear models, decision trees, random forests, and then gradient boosting.
+Quick roadmap: linear models, decision trees, random forests, and then gradient boosting.
 
 ### Gradient boosting in one picture
 <!-- scene: opening-overview -->
 
-This is the whole method in one picture. The dots are data, the orange line is the model. With one small tree the model is very rough. The second tree is trained on the errors of the first one, the next tree on the errors that are left after that, and after thirty trees the line follows the data pretty well.
+This is the whole method in one picture. The dots are data, in this case weekly sales, and the orange line is the model. With one small tree the model is very rough. Every new tree is trained on the errors that are still left, and with a hundred trees the line follows the data pretty well.
 
-▶ We'll go there in this order, because every model fixes a weakness of the one before: OLS, a single decision tree, the random forest, and gradient boosting. Fun detail: Leo Breiman and Jerome Friedman wrote the decision tree book together in 1984. In 2001 Breiman published the random forest and Friedman published gradient boosting.
+▶ We'll go there in this order: linear models, a single decision tree, the random forest, and gradient boosting. Fun detail: Leo Breiman and Jerome Friedman wrote the decision tree book together in 1984. In 2001 Breiman published the random forest and Friedman published gradient boosting.
 
 ### Regression and classification
 <!-- scene: opening-tasks -->
 
-Gradient boosting works for two kinds of tasks, and I'll show both the whole time. The first one is regression, where the model predicts a number. My example is a small ice cream shop. On a day with twenty-four degrees it sold a hundred and thirty-two ice creams, and we want to predict that number from the temperature.
+Gradient boosting works for two kinds of tasks. The first one is regression, where the model predicts a number. My example for that is sales, so how much a store sells in a given week.
 
-▶ The second one is classification, where the model predicts a class. In the same shop that's what a guest orders, ice cream or coffee, depending on the temperature and the time of day.
+▶ The second one is classification, where the model predicts a class. My example for that is a spam filter, so a mail is either spam or not.
 
-▶ Other regression tasks are house prices, delivery times or electricity demand. Other classification tasks are spam filters, medical diagnosis or payment fraud.
+▶ Other regression tasks are house prices, delivery times or electricity demand. Other classification tasks are payment fraud, medical diagnosis, or whether a customer is about to leave.
 
-### Regression data: 40 days
-<!-- scene: opening-regression -->
+### Regression data: weekly sales
+<!-- scene: opening-sales -->
 
-Here's the data for the regression. This dot is the day I just mentioned, with the temperature to the right and the sales upwards.
+Let's start with the sales. This dot is one week, week fifty, so shortly before Christmas, and the store sold for ninety-eight thousand dollars.
 
-▶ And these are forty days. I made the data up, so I also know the true pattern behind it. Sales go up with the temperature, and above thirty degrees they drop again, because people stay at home.
-
-### Classification data: 80 guests
-<!-- scene: opening-classification -->
-
-And this is the data for the classification. One guest, twenty-eight degrees, three in the afternoon, and they ordered ice cream.
-
-▶ These are eighty guests, pink is ice cream and brown is coffee. When it's warm and after lunch, most of them take ice cream. In the morning and on cold days they take coffee. A few guests order something unusual, like in real data.
+▶ And these are two years, a hundred and four weeks. I made this store up, so I know the true pattern behind it: January is weak, there's a small dip in summer, and before Christmas sales almost double.
 
 ## Linear models
 
 ### OLS
 <!-- scene: line-ols -->
 
-The simplest model is a straight line, and the usual way to fit it is OLS, ordinary least squares. The red lines are the errors, the distance between each day and the line. OLS squares them, adds them up, and picks the line where this sum is the smallest.
+The first model everybody tries is a straight line, fitted with OLS, ordinary least squares. The red lines are the errors, the distance between each week and the line. OLS squares them, adds them up, and picks the line where this sum is the smallest.
 
-▶ The prediction is then a point on that line, at twenty-seven degrees it's a hundred and twenty-seven ice creams. Most of the real days around there are higher, and the hottest days are far below the line. The pattern is curved, so a straight line underfits, no matter how much data we collect.
+▶ For our data it's too linear. In week fifty it predicts sixty-nine, and the store really sold ninety-eight and a hundred and eleven. The line goes up a little over the year, and the Christmas weeks just disappear in it.
 
-### Logistic regression
-<!-- scene: line-border -->
+### Multiple linear regression
+<!-- scene: line-multiple -->
 
-For classification the linear model is logistic regression. It calculates the probability of ice cream, and where this probability is fifty percent we get the decision boundary, which is a straight line again.
+The next step is multiple linear regression, so we add more inputs. Here I added weeks with a promotion, in teal. The model gets one more coefficient for the promotion, and what comes out is two parallel lines.
 
-▶ A new guest at thirty-three degrees and eleven in the morning lands on the ice cream side.
+▶ That's the problem with it. The effects are only added up, so a promotion is worth plus seven in every week of the year. In reality it's plus six in most weeks and plus thirty before Christmas. You can add such a combination by hand, but then you have to know it before. And when the inputs are correlated with each other, the coefficients also get unstable.
 
-▶ Twelve of the eighty guests are on the wrong side. The real pattern has a corner, warm and after lunch, and a straight boundary can't follow a corner.
+### Quadratic regression
+<!-- scene: line-quadratic -->
+
+We can also bend the line by adding week squared, that's quadratic regression. It's still least squares, only with one more column.
+
+▶ It's a bit better, seventy-eight in week fifty. But a parabola only has one bend, and it's symmetric, so to get higher in December it also has to go up in January, which is the weakest month.
+
+▶ You can go on with higher powers, but you always have to choose the shape by hand. And it gets out of control with many inputs. The spam data I'll show you later has fifty-seven inputs, and that's already more than sixteen hundred quadratic terms.
 
 ## Decision tree
+
+### A chatbot with fixed rules
+<!-- scene: tree-chatbot -->
+
+Decision trees do it differently, and you all know them from the internet. The simple support chatbots from before the language models worked like this. There's no intelligence in it, somebody wrote down a fixed set of questions.
+
+▶ Every answer just leads to the next branch.
+
+▶ And at the end of a branch there's a fixed reply. In machine learning we use the same structure, but nobody writes the rules by hand, the algorithm finds them in the data.
 
 ### One split
 <!-- scene: tree-split -->
 
-A decision tree splits the data with simple rules. It goes through all possible temperatures and takes the split that reduces the squared error the most. Here that's at twenty-two degrees.
+Back to the sales. The algorithm goes through all possible weeks and takes the split that reduces the squared error the most. Here that's after week forty-six, right where the Christmas season starts.
 
-▶ On each side it predicts the average, forty ice creams on cool days and a hundred and forty-seven on warm days.
+▶ On each side the tree predicts the average, fifty before and eighty-eight after.
 
 ### Three splits, four leaves
 <!-- scene: tree-more-splits -->
 
-Then it splits each side again with the same rule. On the warm side it finds the drop above thirty-three degrees, which OLS couldn't show. The boxes at the bottom are called leaves, and each leaf holds one prediction.
+Then it splits each side again in the same way. It finds the weak weeks at the beginning of the year, and it finds that everything is over after week fifty-one. The boxes at the bottom are called leaves, and each leaf holds one prediction. So the model is nonlinear, and we didn't have to tell it any shape.
 
-### Classification tree
-<!-- scene: tree-class -->
+### Several inputs
+<!-- scene: tree-inputs -->
 
-Classification works the same way, except that a leaf predicts the majority class instead of the average. The first split is at twenty-one degrees, so cold days get coffee and warm days get ice cream.
+It also works with several inputs. This is the promotion data again, with one tree for both inputs.
 
-▶ The second split is at half past twelve. Now the tree has the corner that logistic regression couldn't draw, and our guest at eleven in the morning gets coffee.
+▶ This is one path through the tree. It first goes to the weeks before Christmas, and only there it splits on the promotion, ninety-two without and a hundred and eighteen with one. The regression needed that combination written in by hand, the tree finds it on its own. That's why trees are good for complex problems with many inputs.
+
+### Spam filter
+<!-- scene: tree-spam -->
+
+The same algorithm works for classification. This is real data, forty-six hundred mails collected at Hewlett-Packard in 1999. For each mail we have the share of certain words and characters. Pink is spam, grey is everything else, and about forty percent is spam.
+
+▶ The first split is the dollar sign. Mails with dollar signs are mostly spam.
+
+▶ On the left the next split is the word remove, as in, reply with remove to leave this list. On the right it's hp, because mails that talk about HP were normal work mails there. Each leaf predicts the majority. This small tree already gets almost ninety percent of new mails right.
 
 ### Overfitting
 <!-- scene: tree-overfitting -->
 
-If we keep splitting, every day ends up in its own leaf, forty leaves for forty days. The error on this data is zero, but the tree has also learned the random ups and downs of every single day. That's overfitting.
+The weakness of a single tree is overfitting. If we let it split as long as it wants, every week gets its own leaf, and the tree learns the random ups and downs too.
 
-▶ You can see it when we take forty other days from the same shop. The tree looks quite different, so a single deep tree isn't very reliable.
+▶ This is the same store in two other years. In many weeks the tree now says something different, although the pattern behind it is the same. So a single deep tree isn't very reliable.
 
 ## Random forest
 
 ### Average of many trees
 <!-- scene: forest-average -->
 
-The random forest reduces this problem by averaging. We train a hundred deep trees, each one on its own random sample of the days. The thin lines are single trees, the thick line is their average, and it gets smoother with more trees.
+The proven solution for that is the random forest. We train a hundred deep trees, each one on its own random sample of the weeks. The thin lines are single trees, the thick line is their average, and it gets calmer with more trees.
 
-▶ Green is the true pattern I used to make the data. The forest is quite close to it, because the random errors of the single trees cancel out.
+▶ Green is the true pattern. The forest is quite close to it, because the random errors of the single trees cancel out. Only the sharp drop in the last week gets lost.
 
-### Classification: the trees vote
+### Vote of many trees
 <!-- scene: forest-vote -->
 
-In classification the trees vote. For our guest, ninety-seven trees say coffee and three say ice cream. The colour in the chart shows the votes, strong where the trees agree and pale where they don't.
+In classification the trees vote. This is a real spam mail that the forest has never seen. It has a lot of money and free in it, but no dollar sign and no remove, so the small tree from before misses it.
+
+▶ In the forest eighty-nine of a hundred trees say spam. Each tree looks at other words, so together they recognise it.
 
 ### What averaging cannot fix
 <!-- scene: forest-shared-error -->
 
-Averaging only removes random errors. If all trees make the same error, it stays. To show that, these are a hundred very small trees with only one split each.
+Random forests are a safe choice, but they have one weakness. All trees are trained independently, and averaging only removes random errors. To make that visible, these are a hundred very small trees with only one split each.
 
-▶ With one split, a tree can't describe that sales go up and then down again, so the average can't either. The red areas are the error that's left. The trees in a forest are trained independently, so no tree knows about the errors of the others. That's the part gradient boosting changes.
+▶ They all make the same error, so it's still there in the average, in red. January is too high and the Christmas peak is too low, and more trees don't help, because no tree knows what the others got wrong. That's why a forest needs big, deep trees, and it becomes a large model.
 
 ## Gradient boosting
 
 ### Tree 1 on the errors of the average
 <!-- scene: boost-tree-1 -->
 
-Gradient boosting uses the same kind of small trees, but trains them one after another. We start with the simplest prediction possible, the average of all days, eighty-eight ice creams. The red lines are the errors.
+Gradient boosting takes the same small trees, but trains them one after another. We start with the simplest prediction, the average of all weeks, fifty-five thousand. The red lines are the errors.
 
-▶ The first tree is trained on these errors, not on the sales. It splits at twenty-two degrees. On cool days the average was about forty-eight too high, on warm days about fifty-nine too low.
+▶ The first tree is trained on these errors, not on the sales. It splits after week forty-six. Before that the average was about four too high, and in the Christmas weeks it was thirty-four too low.
 
 ### Tree 2 on the remaining errors
 <!-- scene: boost-tree-2 -->
 
-We add these two corrections to the average, and the errors get smaller.
+We add these corrections to the average, and the errors get smaller.
 
-▶ The second tree is trained on the errors that are left. It splits at thirty-three degrees and corrects the hottest days by minus forty-eight. That's the drop the forest of small trees couldn't describe.
+▶ The second tree is trained on the errors that are left now. It splits after week eleven and corrects the weak start of the year by minus seven.
 
 ### Average + tree 1 + tree 2
 <!-- scene: boost-sum -->
 
-We add that as well, and now the model goes up and comes down again, with only two splits in total. All the following trees work the same way.
+We add that as well, and the model already has three levels with only two splits. All the following trees work the same way.
 
 ### Learning rate
 <!-- scene: boost-learning-rate -->
@@ -139,23 +159,33 @@ In practice we don't add the full correction. Here each tree only counts ten per
 
 ▶ In green again the true pattern.
 
-▶ And in blue the random forest from before, with the same kind of tree, one split each. Averaging keeps the shared error, boosting corrects it step by step. To be fair, a normal random forest uses deep trees, and on this small example it does about as well as boosting.
+▶ And in blue the random forest from before with the same kind of tree, one split each. Averaging keeps the shared error, boosting corrects it step by step. To be fair, a forest with deep trees does about as well as boosting on this small example.
 
 ### Early stopping
 <!-- scene: boost-early-stopping -->
 
-Boosting can overfit too, if we add too many trees. This is the average error on the forty training days, and it keeps falling with every tree.
+Boosting can overfit too, if we add too many trees. For this I took slightly bigger trees, with up to eight leaves, like people use in practice. The error on the training data keeps falling with every tree.
 
-▶ On four hundred new days the error falls at first, and later it slowly rises again. So in practice you keep some data aside, watch this curve, and stop at the lowest point. That's called early stopping. A random forest doesn't need this, because more trees don't make it overfit.
+▶ On new data the error falls at first, and after about twenty trees it rises again. So you keep some data aside, watch this curve, and stop at the lowest point. That's called early stopping. A random forest doesn't need this, because more trees don't make it overfit.
 
-### Classification
-<!-- scene: boost-class -->
+### Gradient descent in function space
+<!-- scene: boost-gradient -->
 
-For classification the model predicts a probability. We start with the share of ice cream among all guests, thirty-three percent. The error of a guest is one or zero, minus this probability.
+Now to the name. You know gradient descent from neural networks. The loss depends on the parameters, and in every step we move the parameters a bit in the direction where the loss goes down.
 
-▶ The first tree splits at twenty-one degrees. It moves the probability up on warm days and down on cold days, and for our guest it goes to sixty-five percent.
+▶ Gradient boosting does the same, but it moves the prediction itself instead of parameters. For every data point we calculate in which direction the prediction has to go so that the loss goes down. For the squared loss that's exactly the error, real minus predicted, so the red lines from before. The next tree approximates these directions, and adding the tree is one step of gradient descent.
 
-▶ The second tree splits at half past twelve. Mornings go down, afternoons go up, and our guest ends at twenty-one percent, so the model predicts coffee. Two small trees are enough for the corner.
+▶ The CatBoost paper says it in one sentence: gradient boosting is essentially a process of constructing an ensemble predictor by performing gradient descent in a functional space. And Friedman already described it like that in 2001, as numerical optimization in function space, rather than parameter space. It also means that we can use any loss we can differentiate, and that's how the same method does classification.
+
+### Spam probability of one mail
+<!-- scene: boost-spam -->
+
+For the spam filter we use the log loss, and the trees move a probability. This is the spam mail from before. It starts at forty percent, because that's the share of spam in the training data. Every tree moves it a little, and after a hundred trees the model says ninety-eight percent spam.
+
+### Spam filter: tree, forest and boosting
+<!-- scene: boost-compare -->
+
+And this is the comparison on fifteen hundred new mails. A single deep tree gets eight point six percent wrong. The forest and boosting are close together, three point eight and four point six, and with so few mails I wouldn't call that a clear difference. But look at the size. The forest has more than twenty-three thousand leaves, boosting has less than four hundred. Small trees are enough, because each one works on what the others got wrong.
 
 ## Appendix
 

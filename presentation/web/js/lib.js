@@ -156,107 +156,52 @@
   /** A pulse that travels through a diagram. */
   L.pulse = function (colour) { return s('circle', { r: 8, cx: -100, cy: -100, style: 'fill:' + colour + ';stroke:var(--bg);stroke-width:2.5;opacity:0' }); };
 
-  // ---- The simple pictures of the opening and chapters 1 to 3 ----------------------------------------------------------------------------------
-  /** One chart that stays on screen: temperature to the right, ice creams upwards, one dot per day. The models are lines on it.
-      Returns {svg, days, X, Y, dots, level(f), miss(f), path(cls), draw(path, t), text}. Column for words: x from 1090 to 1456. */
+  // ---- The regression chart: weekly sales ------------------------------------------------------------------------------------
   L.type = function (x, y, str, size, attrs) { attrs = Object.assign({}, attrs || {}); attrs.style = 'font-size:' + size + 'px;' + (attrs.style || ''); return L.text(x, y, str, attrs); };
   /** The name of the method, always at the top of the right column. */
-  L.name = function (str, colour) { return L.type(1270, 20, str, 42, { 'text-anchor': 'middle', style: 'font-weight:700;fill:' + colour }); };
-  var ICE = null;
-  L.ice = function (body, label) {
-    var svg = L.full(body, 1456, 656, label), A = { x: 96, y: -70, w: 900, h: 650, t0: 6, t1: 36, max: 210 };
-    var days = ICE || (ICE = Shop.icedays(40, 3));
-    function X(temp) { return A.x + A.w * (temp - A.t0) / (A.t1 - A.t0); }
+  L.name = function (str, colour, size) { return L.type(1270, 20, str, size || 42, { 'text-anchor': 'middle', style: 'font-weight:700;fill:' + colour }); };
+  var WEEKS = null, PROMOS = null;
+  /** The two years of the made-up store; with a promotion: more weeks of the same store. Same data on every slide. */
+  L.weeks = function () { return WEEKS || (WEEKS = Store.weeks(2, 4)); };
+  L.promos = function () { return PROMOS || (PROMOS = Store.promoWeeks(9)); };
+  /** One chart that stays on screen: week of the year to the right, sales upwards, one dot per week. The models are lines on it.
+      Returns {svg, layer, rows, dots, X, Y, path(cls), level(f), miss(f), gaps(rows), draw(path, t)}. Words: right column, centred at x = 1270. */
+  L.sales = function (body, label, max) {
+    var svg = L.full(body, 1456, 656, label), A = { x: 96, y: -70, w: 900, h: 650, w0: 0, w1: 53, max: max || 120 }, rows = L.weeks(), text = L.type;
+    function X(week) { return A.x + A.w * (week - A.w0) / (A.w1 - A.w0); }
     function Y(v) { return A.y + A.h * (1 - v / A.max); }
-    var text = L.type;
-    [50, 100, 150, 200].forEach(function (v) { svg.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), text(A.x - 14, Y(v) + 7, String(v), 20, { 'text-anchor': 'end', class: 't-muted t-mono' })); });
-    [10, 15, 20, 25, 30, 35].forEach(function (v) { svg.appendChild(text(X(v), Y(0) + 32, v + '°', 20, { 'text-anchor': 'middle', class: 't-muted t-mono' })); });
-    svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), text(A.x + A.w / 2, Y(0) + 68, 'temperature', 24, { 'text-anchor': 'middle', class: 't-ink2' }), text(A.x, A.y - 4, 'ice creams sold', 24, { class: 't-ink2' }),
-      text(A.x + A.w, Y(0) + 68, 'made-up shop', 18, { 'text-anchor': 'end', class: 't-muted' }));
-    var layer = s('g'), dots = days.map(function (d) { return s('circle', { cx: X(d.temp), cy: Y(d.sales), r: 7.5, class: 'g-dot' }); });
+    for (var v = 20; v <= A.max; v += 20) svg.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), text(A.x - 14, Y(v) + 7, String(v), 20, { 'text-anchor': 'end', class: 't-muted t-mono' }));
+    [1, 10, 20, 30, 40, 50].forEach(function (w) { svg.appendChild(text(X(w), Y(0) + 32, String(w), 20, { 'text-anchor': 'middle', class: 't-muted t-mono' })); });
+    svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), text(A.x + A.w / 2, Y(0) + 68, 'week of the year', 24, { 'text-anchor': 'middle', class: 't-ink2' }), text(A.x, A.y - 14, 'weekly sales, thousand $', 24, { class: 't-ink2' }),
+      text(A.x + A.w, Y(0) + 68, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+    var layer = s('g'), dots = rows.map(function (d) { return s('circle', { cx: X(d.week), cy: Y(d.sales), r: 6.5, class: 'g-dot' }); });
     svg.appendChild(layer); dots.forEach(function (e) { svg.appendChild(e); });
-    var grid = []; for (var k = 0; k <= 290; k++) grid.push(6.5 + k / 10);
+    var grid = []; for (var k = 0; k <= 520; k++) grid.push(.5 + k / 10);
     return {
-      svg: svg, layer: layer, days: days, dots: dots, X: X, Y: Y, grid: grid, text: text, area: A,
+      svg: svg, layer: layer, rows: rows, dots: dots, X: X, Y: Y, grid: grid, text: text, area: A,
       path: function (cls) { var p = s('path.g-line' + (cls || ''), { pathLength: 1 }); layer.appendChild(p); return p; },
-      /** Curve of a model f(temperature) as path data; steps stay vertical. */
+      /** Curve of a model f(week) as path data; steps stay vertical. */
       level: function (f) {
         var d = '', last = null;
-        grid.forEach(function (g) { var v = f(g); d += last === null ? 'M' + X(g).toFixed(1) + ' ' + Y(v).toFixed(1) : (Math.abs(v - last) > 3 ? 'H' + X(g).toFixed(1) + 'V' + Y(v).toFixed(1) : 'L' + X(g).toFixed(1) + ' ' + Y(v).toFixed(1)); last = v; });
+        grid.forEach(function (g) { var v = f(g), x = X(g).toFixed(1), y = Y(v).toFixed(1); d += last === null ? 'M' + x + ' ' + y : (Math.abs(v - last) > 1.2 ? 'H' + x + 'V' + y : 'L' + x + ' ' + y); last = v; });
         return d;
       },
-      /** Red sticks between the days and a model: set(f) with f(day). */
-      gaps: function () {
-        var sticks = days.map(function (d) { var e = L.line(X(d.temp), Y(d.sales), X(d.temp), Y(d.sales), { class: 'g-stick' }); layer.appendChild(e); return e; });
-        return { set: function (f) { sticks.forEach(function (e, i) { var y = Y(f(days[i])); e.setAttribute('y2', y); e.style.visibility = Math.abs(y - Y(days[i].sales)) < 1 ? 'hidden' : ''; }); } };
+      /** Red sticks between the weeks and a model: set(f) with f(row). */
+      gaps: function (of) {
+        of = of || rows;
+        var sticks = of.map(function (d) { var e = L.line(X(d.week), Y(d.sales), X(d.week), Y(d.sales), { class: 'g-stick' }); layer.appendChild(e); return e; });
+        return { set: function (f) { sticks.forEach(function (e, i) { var y = Y(f(of[i])); e.setAttribute('y2', y); e.style.visibility = Math.abs(y - Y(of[i].sales)) < 1 ? 'hidden' : ''; }); } };
       },
       /** The area between a model and the true pattern. */
       miss: function (f) {
-        return 'M' + grid.map(function (g) { return X(g).toFixed(1) + ' ' + Y(f(g)).toFixed(1); }).join('L') + 'L' + grid.slice().reverse().map(function (g) { return X(g).toFixed(1) + ' ' + Y(Shop.icecream(g)).toFixed(1); }).join('L') + 'Z';
+        return 'M' + grid.map(function (g) { return X(g).toFixed(1) + ' ' + Y(f(g)).toFixed(1); }).join('L') + 'L' + grid.slice().reverse().map(function (g) { return X(g).toFixed(1) + ' ' + Y(Store.truth(g)).toFixed(1); }).join('L') + 'Z';
       },
       draw: function (p, t) { p.style.strokeDasharray = t < 1 ? '1 1' : ''; p.style.strokeDashoffset = t < 1 ? 1 - t : ''; }
     };
   };
-  /** The two answers of the second question, drawn around (x, y); k = 1 is the size in the chart (about 26 px). */
-  L.cone = function (x, y, k) {
-    return L.place(s('g.m-ice', s('path', { d: 'M-6.6 2.6H6.6L0 16.5Z', class: 'wafer' }), s('circle', { cx: 0, cy: -4.5, r: 8 })), x, y - 2 * (k || 1), k || 1);
-  };
-  L.cup = function (x, y, k, steam) {
-    return L.place(s('g.m-coffee', s('path', { d: 'M-10 -8H7V2a6 6 0 0 1 -6 6H-4a6 6 0 0 1 -6 -6Z' }), s('path', { d: 'M7 -5h1.5a4 4 0 0 1 0 8H7', class: 'open' }),
-      steam ? s('path', { d: 'M-5 -11.5q-2 -2 0 -4t0 -4M2 -11.5q-2 -2 0 -4t0 -4', class: 'open steam' }) : null), x, y, k || 1);
-  };
-  L.order = function (ice, x, y, k) { return ice ? L.cone(x, y, k) : L.cup(x, y, k); };
-  /** The chart of the second question, in the same place as L.ice: temperature to the right, time of day upwards, one icon per
-      guest. Models are areas behind the icons: rects(tree) for one tree, votes(trees, counts) for a forest. */
-  var GUESTS = null;
-  L.guests = function (body, label) {
-    var svg = L.full(body, 1456, 656, label), A = { x: 96, y: -70, w: 900, h: 650, t0: 6, t1: 36, h0: 8, h1: 20 };
-    var rows = GUESTS || (GUESTS = Shop.guests(10, 8, 3)), text = L.type;
-    function X(temp) { return A.x + A.w * (temp - A.t0) / (A.t1 - A.t0); }
-    function Y(hour) { return A.y + A.h * (1 - (hour - A.h0) / (A.h1 - A.h0)); }
-    var back = s('g'), layer = s('g');
-    svg.appendChild(back);
-    [8, 12, 16, 20].forEach(function (v) { if (v > 8) svg.appendChild(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' })); svg.appendChild(text(A.x - 14, Y(v) + 7, v + ':00', 20, { 'text-anchor': 'end', class: 't-muted t-mono' })); });
-    [10, 15, 20, 25, 30, 35].forEach(function (v) { svg.appendChild(text(X(v), Y(8) + 32, v + '°', 20, { 'text-anchor': 'middle', class: 't-muted t-mono' })); });
-    svg.append(L.line(A.x, Y(8), A.x + A.w, Y(8), { class: 'g-axis' }), text(A.x + A.w / 2, Y(8) + 68, 'temperature', 24, { 'text-anchor': 'middle', class: 't-ink2' }), text(A.x, A.y - 14, 'time of day', 24, { class: 't-ink2' }),
-      L.cone(A.x + A.w - 246, A.y - 22), text(A.x + A.w - 228, A.y - 14, 'ice cream', 24, { class: 't-ink2' }), L.cup(A.x + A.w - 88, A.y - 21), text(A.x + A.w, A.y - 14, 'coffee', 24, { 'text-anchor': 'end', class: 't-ink2' }),
-      text(A.x + A.w, Y(8) + 68, 'made-up shop', 18, { 'text-anchor': 'end', class: 't-muted' }));
-    svg.appendChild(layer);
-    var marks = rows.map(function (d) { var e = L.order(d.ice, X(d.temp), Y(d.hour)); svg.appendChild(e); return e; });
-    /** Area behind the icons; share: how many of the answers there say ice cream (one half: no colour). */
-    function area(d, share, strength) { return s('path', { d: d, class: share > .5 ? 'g-ice' : 'g-coffee', style: 'fill-opacity:' + ((strength || .2) * Math.abs(2 * share - 1)).toFixed(3) }); }
-    return {
-      svg: svg, back: back, layer: layer, rows: rows, marks: marks, X: X, Y: Y, text: text, area: A,
-      /** The guest we ask about on every slide. */
-      ask: { temp: 33, hour: 11 },
-      guest: function (attrs) { var x = X(33), y = Y(11); return s('g', attrs || {}, s('circle', { cx: x, cy: y, r: 17, class: 'g-new' }), s('circle', { cx: x, cy: y, r: 6, class: 'g-dot' })); },
-      paint: function (points, share, strength) { return area('M' + points.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('L') + 'Z', share, strength); },
-      /** One area per answer of a tree, with its majority as colour. */
-      rects: function (tree) {
-        var out = s('g');
-        (function walk(n, a, b, c, d) {   // temperature a..b, hour c..d
-          if (!n.feature) { out.appendChild(area('M' + X(a) + ' ' + Y(c) + 'H' + X(b) + 'V' + Y(d) + 'H' + X(a) + 'Z', n.value > .5 ? 1 : 0)); return; }
-          if (n.feature === 'temp') { walk(n.no, a, n.cut, c, d); walk(n.yes, n.cut, b, c, d); } else { walk(n.no, a, b, c, n.cut); walk(n.yes, a, b, n.cut, d); }
-        })(tree, A.t0, A.t1, A.h0, A.h1);
-        return out;
-      },
-      /** One group of areas per entry of counts: how the first n trees vote, on cells of half a degree and a quarter of an hour. */
-      votes: function (trees, counts) {
-        var groups = counts.map(function () { return {}; });
-        for (var i = 0; i < 60; i++) for (var j = 0; j < 48; j++) {
-          var d = { temp: A.t0 + (i + .5) / 2, hour: A.h0 + (j + .5) / 4 }, sum = 0, k = 0;
-          trees.forEach(function (t, m) {
-            sum += Shop.ask(t, d) > .5 ? 1 : 0;
-            if (m + 1 === counts[k]) { var level = Math.round(10 * sum / (m + 1)); (groups[k][level] = groups[k][level] || []).push([i, j]); k++; }
-          });
-        }
-        return groups.map(function (g) {
-          return s('g', { 'shape-rendering': 'crispEdges' }, Object.keys(g).map(function (level) {
-            return area(g[level].map(function (c) { return 'M' + X(A.t0 + c[0] / 2).toFixed(2) + ' ' + Y(A.h0 + c[1] / 4).toFixed(2) + 'h15v-13.55h-15Z'; }).join(''), level / 10);
-          }));
-        });
-      }
-    };
+  /** An envelope centred on (x, y), 60 x 42 at k = 1; spam in its colour, other mails grey. */
+  L.mail = function (x, y, k, spam) {
+    return L.place(s('g.m-mail' + (spam ? '.spam' : ''), L.rect(-30, -21, 60, 42, { rx: 5 }), s('path', { d: 'M-28 -18L0 4L28 -18' })), x, y, k || 1);
   };
   /** Little trees in rows, one per tree of the forest; light(n) colours the first n. colour: one for all, or a function of the tree. */
   L.grove = function (x, y, cols, count, step, colour) {

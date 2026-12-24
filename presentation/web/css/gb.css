@@ -1,7 +1,6 @@
 /* Gradient Boosting: talk-specific pieces on top of deck.css. The y- classes come from the YOLO deck.
    Colour code: black dots = the data; green = the true pattern; blue = the forest; orange = boosting (the prediction, the
-   next tree); red = the gap that is left; purple = neural networks; slate = the straight line. The two classes have their own
-   pair and their own shape: ice cream = pink cone, coffee = brown cup (checked for colour blindness, light and dark). */
+   next tree); red = the gap that is left; purple = neural networks; slate = the linear models; pink = spam, grey = other mails. */
 
 @font-face {
   font-family: "Noto Sans CJK SC";
@@ -12,8 +11,8 @@
 .name-zh { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: normal; }
 .title-by .name-zh { font-size: 22px; }
 
-:root { --ice: #d6409f; --coffee: #95591c; --z: #0c8599; --bb: #4f5b67; --bb-soft: #e4e8ec; --neck: #7a55d0; --neck-soft: #ece6fa; --grad: #e34948; }
-:root[data-theme="dark"] { --ice: #e667b8; --coffee: #bd7f34; --z: #3bc9db; --bb: #9aa7b4; --bb-soft: #232a31; --neck: #a68af0; --neck-soft: #271f3d; --grad: #f0706f; }
+:root { --spam: #d6409f; --ham: #c3c9d0; --z: #0c8599; --bb: #4f5b67; --bb-soft: #e4e8ec; --neck: #7a55d0; --neck-soft: #ece6fa; --grad: #e34948; }
+:root[data-theme="dark"] { --spam: #e667b8; --ham: #4a535d; --z: #3bc9db; --bb: #9aa7b4; --bb-soft: #232a31; --neck: #a68af0; --neck-soft: #271f3d; --grad: #f0706f; }
 
 /* ---------- SVG colour utilities ---------- */
 svg .f-q { fill: var(--q); } svg .f-k { fill: var(--k); } svg .f-v { fill: var(--v); } svg .f-neg { fill: var(--neg); }
@@ -130,7 +129,7 @@ svg .tag text { font: 600 15px/1 var(--mono); fill: #fff; }
 .scene[data-group^="opening-"] .scene-head, .scene[data-group^="line-"] .scene-head, .scene[data-group^="tree-"] .scene-head, .scene[data-group^="forest-"] .scene-head,
 .scene[data-group^="boost-"] .scene-head { display: none; }
 
-/* ---------- The shop charts (L.ice and L.guests in js/lib.js) ---------- */
+/* ---------- The charts (L.sales in js/lib.js) and the mails ---------- */
 svg .g-dot { fill: var(--ink); }
 svg .g-line { fill: none; stroke: var(--k); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
 svg .g-line.forest { stroke: var(--q); }
@@ -139,12 +138,11 @@ svg .g-line.thin { stroke-width: 2; opacity: .3; }
 svg .g-truth { fill: none; stroke: var(--v); stroke-width: 3; stroke-linejoin: round; }
 svg .g-miss { fill: var(--neg); fill-opacity: .32; stroke: none; }
 svg .g-stick { stroke: var(--neg); stroke-width: 3; stroke-linecap: round; opacity: .75; }
-svg .m-ice { fill: var(--ice); } svg .m-ice .wafer { opacity: .55; }
-svg .m-coffee { fill: var(--coffee); } svg .m-coffee .open { fill: none; stroke: var(--coffee); stroke-width: 2.4; stroke-linecap: round; } svg .m-coffee .steam { stroke-width: 1.3; opacity: .6; }
-svg .g-ice { fill: var(--ice); stroke: none; } svg .g-coffee { fill: var(--coffee); stroke: none; }
-svg .g-new { fill: var(--bg); stroke: var(--ink); stroke-width: 3; }
-svg .g-wrong { fill: none; stroke: var(--neg); stroke-width: 3.5; }
-svg .g-team { fill: none; stroke: var(--ink2); stroke-width: 6; stroke-linecap: round; }
+svg .m-mail rect { fill: var(--ham); } svg .m-mail path { fill: none; stroke: var(--bg); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .m-mail.spam rect { fill: var(--spam); }
+svg .g-spam { fill: var(--spam); } svg .g-ham { fill: var(--ham); } svg .t-spam { fill: var(--spam); }
+svg .g-bot { fill: var(--panel); } svg .g-user { fill: var(--q-soft); }
+svg .g-edge.on { stroke: var(--q); stroke-width: 6; } svg .g-node.on { stroke: var(--q); stroke-width: 4; }
 svg .g-axis { stroke: var(--ink2); stroke-width: 2; }
 svg .g-tick { stroke: var(--rule); stroke-width: 1.5; }
 svg .g-node { fill: var(--bg); stroke: var(--ink2); stroke-width: 2; }
