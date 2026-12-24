@@ -7,12 +7,12 @@ Edit the speaker notes below. Keep each scene ID comment. Text before the first 
 ### Gradient Boosting
 <!-- scene: title -->
 
-Hey everyone. My topic today is gradient boosting. The main paper is Greedy Function Approximation: A Gradient Boosting Machine, by Jerome Friedman, from 2001, and you probably know it through libraries like XGBoost, LightGBM and CatBoost. It's one of the standard methods for data that comes in tables. We'll start with linear regression, then look at a single decision tree, then at many trees, first the random forest and then gradient boosting. At the end I'll show you what research papers say about how good these models are.
+Hey everyone. My topic today is gradient boosting. The main paper is Greedy Function Approximation: A Gradient Boosting Machine, by Jerome Friedman, from 2001, and you probably know it through libraries like XGBoost, LightGBM and CatBoost. It's one of the standard methods for data that comes in tables. We'll start with linear regression, then look at a single decision tree, then at many trees, first the random forest and then gradient boosting. After that I'll show you how to explain such a model, and at the end what research papers say about how good these models are.
 
 ### Agenda
 <!-- scene: agenda hidden -->
 
-Quick roadmap: linear models, decision trees, random forests, and then gradient boosting.
+Quick roadmap: linear models, decision trees, random forests, gradient boosting, and then how to explain it and what research says about it.
 
 ### Regression and classification
 <!-- scene: opening-tasks -->
@@ -226,6 +226,43 @@ LightGBM is from Microsoft and grows leaf by leaf. It always splits the leaf whe
 CatBoost is from Yandex. It uses the same split on a whole level, so the trees are symmetric, which makes predictions very fast.
 
 ▶ The name comes from categories, like a city or a product. CatBoost replaces them with the average target of the rows that came before, so a row never sees its own answer. Ordered boosting uses the same idea for the errors.
+
+## Explainability
+
+### Reading a regression
+<!-- scene: explain-regression -->
+
+In practice somebody always asks why the model predicts this number. With a regression that's easy. Every feature has one coefficient, and the standard error, the ninety-five percent interval and the p-value tell us how sure we can be about it. The day of the month for example has no significant effect, its interval includes zero.
+
+▶ That's only valid if the effects are straight lines and the errors are independent. The temperature looks highly significant here, but I made up this store, and in it the temperature has no effect. It's just cold before Christmas, and because the straight line can't follow the Christmas peak, the temperature takes over a part of it.
+
+### Boosting has no coefficients
+<!-- scene: explain-trees -->
+
+Gradient boosting doesn't have such a table. This is a complete XGBoost model for the same daily sales, with all of its hundred trees.
+
+▶ The discount is used in fifty-seven splits in fifty-three different trees, so there's no single number for its effect, and no standard error either.
+
+### SHAP values of one day
+<!-- scene: explain-day -->
+
+That's what SHAP is for, a method by Scott Lundberg and Su-In Lee from 2017. It explains one prediction at a time, here it's our Friday in December again. An average day sells for eight point two thousand dollars, the model predicts twenty, and SHAP splits the difference between the features. The days to Christmas add six point six, the weekday and the week one and a half each, the discount one point four, and with the smaller ones it's exactly the prediction.
+
+▶ The idea comes from game theory, from Lloyd Shapley in 1953. You add the features one after another, look at how much each one changes the prediction, and take the average over all possible orders.
+
+### One coefficient or one value per day
+<!-- scene: explain-contrast -->
+
+Here are both methods for the days to Christmas. The regression has one coefficient, minus sixteen dollars for every day that Christmas is further away, so it's a straight line, and we get a confidence band for it.
+
+▶ SHAP gives one value for every day. You can see what the model learned, not much happens during the year, and in the last five weeks the effect jumps up. But there's no confidence band. SHAP explains what the model does, it doesn't test if the effect is real. So to test a hypothesis I'd take the regression, and to explain a forecast I'd take SHAP.
+
+### SHAP in the libraries
+<!-- scene: explain-native -->
+
+Shapley values are normally expensive, because the number of combinations doubles with every feature. For trees there's a faster algorithm, Tree SHAP. It goes through the branches of the trees instead of all combinations, and the values are still exact. For most other models, like neural networks, they're only approximated.
+
+▶ And it's built into all three libraries. In XGBoost and LightGBM it's one more argument in predict, in CatBoost it's a type of feature importance. The last slides used exactly this function of XGBoost. There's also the Python package shap with the usual plots.
 
 ## Results
 

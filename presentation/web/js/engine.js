@@ -15,6 +15,7 @@
     ['forest', 'Random forest'],
     ['boost', 'Gradient boosting'],
     ['library', 'Libraries'],
+    ['explain', 'Explainability'],
     ['results', 'Results'],
     ['appendix', 'Appendix']
   ].map(function (entry, index) {

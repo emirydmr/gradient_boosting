@@ -13,6 +13,8 @@
     ['Tables', 'McElfresh, Khandagale, Valverde, Prasad, Feuer, Hegde, Ramakrishnan, Goldblum, White. When Do Neural Nets Outperform Boosted Trees on Tabular Data? NeurIPS 2023. arXiv:2305.02997'],
     ['Tuning', 'Grinsztajn, Oyallon, Varoquaux. Why do tree-based models still outperform deep learning on tabular data? NeurIPS 2022. arXiv:2207.08815'],
     ['Optuna', 'Akiba, Sano, Yanase, Ohta, Koyama. Optuna: A Next-generation Hyperparameter Optimization Framework. KDD 2019. arXiv:1907.10902'],
+    ['SHAP', 'Lundberg, Lee. A Unified Approach to Interpreting Model Predictions. NIPS 2017. arXiv:1705.07874'],
+    ['Tree SHAP', 'Lundberg, Erion, Lee. Consistent Individualized Feature Attribution for Tree Ensembles. 2018. arXiv:1802.03888. Lundberg et al. From local explanations to global understanding with explainable AI for trees. Nature Machine Intelligence 2, 2020, 56–67'],
     ['ISL', 'James, Witten, Hastie, Tibshirani. An Introduction to Statistical Learning. Springer, 2013 (collinearity: 3.3.3, trees and boosting: chapter 8)'],
     ['Trees', 'How the libraries grow a tree by default: xgboost.readthedocs.io (grow_policy), lightgbm.readthedocs.io (Features), catboost.ai/docs (Parameter tuning)'],
     ['M5', 'Makridakis, Spiliotis, Assimakopoulos. M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting 38(4), 2022, 1346–1364']

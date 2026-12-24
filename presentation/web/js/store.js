@@ -112,13 +112,25 @@
     function predict(row) { return columns(row).reduce(function (s, x, k) { return s + coef[k] * x; }, 0); }
     predict.coef = coef;
     predict.sigma = Math.sqrt(rows.reduce(function (s, d) { var e = d.sales - predict(d); return s + e * e; }, 0) / (rows.length - n));
+    predict.df = rows.length - n;
     predict.se = M.map(function (row, k) { return predict.sigma * Math.sqrt(row[n + 1 + k] / row[k]); });
     return predict;
+  }
+  /** For every coefficient the t-test against zero: {p, half, low, high}, with the 95 % interval coefficient ± half. */
+  function significance(f) {
+    function area(to) {   // of the t density from 0, without its constant (Simpson)
+      var N = 2 * Math.ceil(to * 100), h = to / N, sum = 0;
+      for (var i = 0; i <= N; i++) sum += (i === 0 || i === N ? 1 : i % 2 ? 4 : 2) * Math.pow(1 + i * h * i * h / f.df, -(f.df + 1) / 2);
+      return sum * h / 3;
+    }
+    var all = area(80), lo = 0, hi = 20;
+    while (hi - lo > 1e-6) { var q = (lo + hi) / 2; if (area(q) / all < .95) lo = q; else hi = q; }
+    return f.coef.map(function (c, k) { var half = lo * f.se[k]; return { p: Math.max(0, 1 - area(Math.min(80, Math.abs(c / f.se[k])) || 1e-9) / all), half: half, low: c - half, high: c + half }; });
   }
   function sales(rows) { return rows.map(function (d) { return d.sales; }); }
 
   root.Store = {
-    truth: truth, bonus: bonus, weeks: weeks, promoWeeks: promoWeeks, days: days, correlation: correlation, ask: ask,
+    truth: truth, bonus: bonus, weeks: weeks, promoWeeks: promoWeeks, days: days, correlation: correlation, significance: significance, ask: ask,
     ols: function (rows) { return leastSquares(rows, function (d) { return [1, d.week]; }); },
     multiple: function (rows) { return leastSquares(rows, function (d) { return [1, d.week, d.promo]; }); },
     /** Linear regression on any columns of the data set; coef[0] is the intercept. */

@@ -23,6 +23,7 @@ node tools/build_notes.mjs     # notes copy for opening the deck without the ser
 node tools/store_simulation.mjs  # numbers of the sales slides
 node tools/spam_models.mjs     # trains the spam filters, writes js/spam-data.js
 python tools/library_trees.py  # first tree of the three libraries, writes js/library-data.js (packages: see the file)
+python tools/shap_values.py    # XGBoost on the daily sales and its SHAP values, writes js/shap-data.js (packages: see the file)
 node tools/export_upload.mjs   # writes upload/ (needs acorn once: npm install --no-save --no-package-lock --prefix tools acorn@8.14.0)
 ```
 

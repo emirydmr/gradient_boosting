@@ -10,7 +10,7 @@ repository. Slides, notes and documentation are in English.
   `css/gb.css` and the port is 8793.
 - [Story_GradientBoosting.md](Story_GradientBoosting.md): the story draft, the open decisions and the fact register.
 
-**State**: all chapters are built (`line`, `tree`, `forest`, `boost`, `library`, `results`). Two examples carry the talk: sales of a
+**State**: all chapters are built (`line`, `tree`, `forest`, `boost`, `library`, `explain`, `results`). Two examples carry the talk: sales of a
 made-up store (regression, chart `L.sales`, drawn trees `L.tree` in `js/lib.js`) and a spam filter on real mails (classification). Emir
 does not want the earlier ice cream and coffee example back.
 
@@ -36,6 +36,8 @@ The engine, control tab, tools and fonts are copied from `../you_only_look_once`
   `node tools/store_simulation.mjs`.
 - Spam: `data/spambase/` (UCI, CC BY 4.0). `node tools/spam_models.mjs` trains the models and writes `js/spam-data.js` (`Spam`);
   do not edit that file. `tools/library_trees.py` writes the first tree of XGBoost, LightGBM and CatBoost (`js/library-data.js`).
+- SHAP: `tools/shap_values.py` trains XGBoost on the daily sales and writes its trees and SHAP values (`js/shap-data.js`). Run it again
+  when `Store.days` changes.
 - After a change run the tool, then update the fact register and the notes.
 
 **Adding a chapter**: add its key to `chapters` in `presentation/web/js/engine.js` (before `appendix`), call

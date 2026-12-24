@@ -15,7 +15,8 @@ too linear for sales data, multiple linear regression only adds effects up and c
 regression needs a shape chosen by hand. A decision tree is nonlinear and picks its features itself, but a deep one overfits. A random
 forest averages many independent trees and removes the random errors, but not the errors all its trees share. Gradient boosting trains
 the trees one after another, each on what is still wrong, which is gradient descent in function space. XGBoost, LightGBM and CatBoost
-build their trees in different ways. How good the models are is shown with research papers only, and the talk ends with tuning.
+build their trees in different ways. A regression explains itself with coefficients and statistics, boosted trees need SHAP, which is
+built into all three libraries. How good the models are is shown with research papers only, and the talk ends with tuning.
 
 ## The thread: one model fixes the weakness of the one before
 
@@ -29,7 +30,8 @@ build their trees in different ways. How good the models are is shown with resea
 | 3 Random forest | many independent trees (Breiman, 2001) | sales (average), spam (vote) | an error that all trees share stays, so it needs many large trees |
 | 4 Gradient boosting | many trees in sequence (Friedman, 2001) | sales, spam | needs a learning rate and early stopping |
 | 5 XGBoost, LightGBM, CatBoost | the same method, different trees | first tree of each library | |
-| 6 Results | research papers | 98 data sets, M5, tuning | |
+| 6 Explainability | regression against SHAP | sales data set | a hundred trees have no coefficient; SHAP explains the model but tests nothing |
+| 7 Results | research papers | 98 data sets, M5, tuning | |
 
 ## Style (Emir)
 
@@ -84,9 +86,10 @@ writes the first tree of each library to `js/library-data.js`.
 | 3 | Random forest | 2 | Many different trees, average, vote, the error that averaging cannot remove |
 | 4 | Gradient boosting | 4 | Trees on the errors, learning rate, early stopping, gradient descent in function space, spam |
 | 5 | XGBoost, LightGBM, CatBoost | 2 | One real tree per library, what each paper adds |
-| 6 | Results | 2.5 | 98 data sets, M5, tuning and Optuna |
+| 6 | Explainability | 3.5 | Statistics of a regression, 100 trees without coefficients, SHAP for one day and for all days, Tree SHAP in the libraries |
+| 7 | Results | 2.5 | 98 data sets, M5, tuning and Optuna |
 
-Measured with the notes: 2,898 words, about 22 minutes at 130 words per minute.
+Measured with the notes: 3,384 words, about 26 minutes at 130 words per minute, so about six minutes over the target.
 
 ---
 
@@ -155,7 +158,20 @@ right what its paper adds. Nothing is compared here.
 | LightGBM (2017) | Microsoft | leaf by leaf, where the loss drops most | GOSS (keep rows with large gradients, sample the others), EFB (bundle features) |
 | CatBoost (2018) | Yandex | the same split on a whole level | categories as average target of earlier rows, ordered boosting |
 
-## 6 · Results
+## 6 · Explainability
+
+The contrast (Emir): a regression has a strong statistical foundation, gradient boosting needs SHAP. Both use the daily sales.
+
+1. **Reading a regression.** Coefficient, standard error, p-value and 95 percent interval of six features. The day of the month is not
+   significant. Second click: this holds only if the model fits. The temperature has p < 0.001, but no effect in the made-up store.
+2. **Boosting has no coefficients.** All 100 trees of an XGBoost model. Second click: the discount is in 57 splits of 53 trees.
+3. **SHAP values of one day.** The Friday of the data set slide, from the average day (8.2) to the prediction (20.0). Then what a Shapley
+   value is.
+4. **One coefficient or one value per day.** The effect of the days to Christmas: a line with a confidence band, then one SHAP value per
+   day. Said in the notes: the regression for testing a hypothesis, SHAP for explaining a forecast.
+5. **SHAP in the libraries.** Tree SHAP is exact and fast for trees. The calls in XGBoost, LightGBM, CatBoost and the shap package.
+
+## 7 · Results
 
 1. **98 data sets.** McElfresh et al. 2023, average rank of the models of this talk after tuning. Said in the notes: the order of the
    three libraries changes between benchmarks, they are fairly equal (Emir); neural networks are close; pictures, sound and text are a
@@ -170,6 +186,7 @@ right what its paper adds. Nothing is compared here.
 
 - Say directly what the talk is about. No mystery, no question-and-answer style, no chapter slides (see Style).
 - Our own small models only explain, they are never scored or compared. Comparisons come from papers with tuned models.
+- Explainability is its own chapter: the statistics of a regression against SHAP, and SHAP as a built-in function of the libraries.
 - Real trees are drawn: with all features, complete, in the forest, for early stopping and for each library.
 - The sales data set and its features are shown, then why a regression cannot use all of them.
 - Optuna and tuning come last.
@@ -230,3 +247,10 @@ right what its paper adds. Nothing is compared here.
 | GOSS, EFB; ordered target statistics, ordered boosting; penalty, default direction for missing values | LightGBM paper §§3 and 4; CatBoost paper §§3 and 4; XGBoost paper §§2.1 and 3.4 | Checked, on the slides |
 | Regressions on the weekly sales, coefficient ± standard error, thousand dollars | OLS: b₀ 37.9 ± 2.3, week 0.631 ± 0.074, residual standard error 11.4. Multiple: b₀ 37.1 ± 2.2, week 0.660 ± 0.071, promotion 7.4 ± 2.5, residual 12.6 (139 weeks, so not the same data as OLS). Quadratic: b₀ 50.2 ± 3.1, week −0.74 ± 0.27, week² 0.0258 ± 0.0050, residual 10.2 | Computed, on the slides, same values with numpy |
 | Regression on the daily sales with all ten features or one of each group, dollars per day | Days to Christmas −7.1 ± 2.3 or −16.0 ± 0.8, weekday 362 ± 61 or 440 ± 38, discount 63 ± 18 or 82.1 ± 7.5; left out: month 172 ± 78, week 28 ± 23, weekend 412 ± 272, promotion 432 ± 382 | Computed, on the slides, same values with numpy. The weekday is a plain number 1 to 7 here |
+| Regression on the daily sales: 95 % intervals and p-values (t-test, 724 degrees of freedom) | Days to Christmas −17.5 to −14.5, day of the month −9.3 to 24.7 (p = 0.38), temperature −172 to −132 (p < 0.001) dollars | Computed, on the slides, same values with scipy. The errors are not independent (Durbin-Watson 1.02), so the real uncertainty is larger |
+| The temperature has no effect in the made-up store | `Store.days` does not use it for the sales. Its coefficient is −152 ± 10 dollars, and −13 ± 9 without the 39 days before Christmas | Computed, the reason is in the notes |
+| XGBoost on the daily sales (100 trees, depth 3, rate 0.1, ten features) | 684 splits; discount in 57 splits of 53 trees; 12 December: average 8.18, prediction 20.04, days to Christmas +6.56, weekday +1.53, week +1.51, discount +1.43, month +0.62 | Computed with `tools/shap_values.py`, on the slides. The shap package gives the same values |
+| SHAP: one value per feature and prediction, they add up to the prediction; for a linear model it is coefficient · (value − average) | Lundberg and Lee 2017, §§2 to 4, Corollary 1 (independent features) | Checked, on the slides |
+| Shapley value | Shapley, A value for n-person games, 1953, cited in Lundberg and Lee 2017 | Checked, on the slides |
+| Tree SHAP: O(T · L · D²) instead of O(T · L · 2^M), exact; merged into XGBoost and LightGBM | Lundberg, Erion, Lee 2018, abstract and §3; longer version: Nature Machine Intelligence 2, 2020 | Checked, on the slides |
+| Built-in functions: `Booster.predict(pred_contribs=True)`, `predict(pred_contrib=True)`, `get_feature_importance(type='ShapValues')` | XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10; CatBoost documentation, page ShapValues | Checked by running all three, on the slides |
