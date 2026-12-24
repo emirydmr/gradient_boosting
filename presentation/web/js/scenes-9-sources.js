@@ -9,6 +9,8 @@
     ['CatBoost', 'Prokhorenkova, Gusev, Vorobev, Dorogush, Gulin. CatBoost: unbiased boosting with categorical features. NeurIPS 2018. arXiv:1706.09516'],
     ['Spambase', 'Hopkins, Reeber, Forman, Suermondt. Spambase. UCI Machine Learning Repository, 1999. CC BY 4.0'],
     ['XGBoost', 'Chen, Guestrin. XGBoost: A Scalable Tree Boosting System. KDD 2016. arXiv:1603.02754'],
+    ['LightGBM', 'Ke, Meng, Finley, Wang, Chen, Ma, Ye, Liu. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NIPS 2017'],
+    ['Trees', 'How the libraries grow a tree by default: xgboost.readthedocs.io (grow_policy), lightgbm.readthedocs.io (Features), catboost.ai/docs (Parameter tuning)'],
     ['M5', 'Makridakis, Spiliotis, Assimakopoulos. M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting 38(4), 2022, 1346–1364']
   ];
   L.scene({

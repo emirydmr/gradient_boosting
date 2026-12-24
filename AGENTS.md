@@ -10,8 +10,8 @@ repository. Slides, notes and documentation are in English.
   `css/gb.css` and the port is 8793.
 - [Story_GradientBoosting.md](Story_GradientBoosting.md): the story draft, the open decisions and the fact register.
 
-**State**: the opening and chapters 1 to 4 (`line`, `tree`, `forest`, `boost`) are built, chapters 5 to 7 are planned in the
-story. Two examples carry the talk: weekly sales of a made-up store (regression, chart `L.sales` in `js/lib.js`) and a spam filter on
+**State**: the opening and chapters 1 to 5 (`line`, `tree`, `forest`, `boost`, `library`) are built, chapters 6 and 7 are planned in
+the story. Two examples carry the talk: weekly sales of a made-up store (regression, chart `L.sales` in `js/lib.js`) and a spam filter on
 real mails (classification). Emir does not want the earlier ice cream and coffee example back.
 
 **Style (Emir)**: the YOLO talk is the model for story and tone, `../you_only_look_once/Story_YOLO.md` and
@@ -31,7 +31,7 @@ The engine, control tab, tools and fonts are copied from `../you_only_look_once`
 - Sales: `js/store.js` (`Store`), made-up data, real models, computed in the browser. Numbers for the notes:
   `node tools/store_simulation.mjs`.
 - Spam: `data/spambase/` (UCI, CC BY 4.0). `node tools/spam_models.mjs` trains the models and writes `js/spam-data.js` (`Spam`);
-  do not edit that file.
+  do not edit that file. `tools/library_models.py` trains XGBoost, LightGBM and CatBoost on the same mails (`js/library-data.js`).
 - After a change run the tool, then update the fact register and the notes.
 
 **Adding a chapter**: add its key to `chapters` in `presentation/web/js/engine.js` (before `appendix`), call

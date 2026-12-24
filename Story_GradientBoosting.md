@@ -5,7 +5,7 @@
 [TalkScript_GradientBoosting.md](TalkScript_GradientBoosting.md).
 **Main paper:** Friedman, *Greedy Function Approximation: A Gradient Boosting Machine*, Annals of Statistics 2001
 ([paper/](paper/Friedman_2001_GradientBoostingMachine.pdf)).
-**Status:** chapters 0 to 4 are built, chapters 5 to 7 are planned here.
+**Status:** chapters 0 to 5 are built, chapters 6 and 7 are planned here.
 
 ## The idea in one paragraph
 
@@ -28,7 +28,7 @@ the main example, and when a neural network is the better choice.
 | 2 Decision tree | one tree (CART, 1984) | support chatbot, sales, spam filter | a deep tree overfits and changes with the data |
 | 3 Random forest | many independent trees (Breiman, 2001) | sales (average), spam (vote) | an error that all trees share stays, so it needs many large trees |
 | 4 Gradient boosting | many trees in sequence (Friedman, 2001) | sales, spam | needs a learning rate and early stopping |
-| 5 XGBoost, LightGBM, CatBoost | the same method as a library | | |
+| 5 XGBoost, LightGBM, CatBoost | the same method as a library | spam | |
 | 6 Results | M5 and other applications | Walmart sales, fraud, physics events | trends beyond the training data |
 | 7 Trees and neural networks | | tables; pictures, sound, text | |
 
@@ -54,7 +54,7 @@ The YOLO talk is the model: [Story_YOLO.md](../you_only_look_once/Story_YOLO.md)
 
 Sales: chart `L.sales` in `js/lib.js`, data and models in `js/store.js`, numbers for the notes from
 `node presentation/web/tools/store_simulation.mjs`. Spam: `node presentation/web/tools/spam_models.mjs` trains the models and writes
-`js/spam-data.js`.
+`js/spam-data.js`. The three libraries: `tools/library_models.py` (needs Python packages, see the file) writes `js/library-data.js`.
 
 ## Colour code
 
@@ -83,7 +83,7 @@ Sales: chart `L.sales` in `js/lib.js`, data and models in `js/store.js`, numbers
 | 6 | Results | 3.5 | M5, other applications, time series |
 | 7 | Trees and neural networks | 1.5 | When to use which |
 
-Chapters 0 to 4 are measured (1,914 words at 130 words per minute, about 15 minutes), 5 to 7 are estimated. Together about 22
+Chapters 0 to 5 are measured (2,181 words at 130 words per minute, about 17 minutes), 6 and 7 are estimated. Together about 22
 minutes, so for a 20 minute talk something has to go.
 
 ---
@@ -136,16 +136,20 @@ minutes, so for a 20 minute talk something has to go.
 6. **Spam filter compared.** One deep tree 8.6 percent wrong, random forest 3.8, gradient boosting 4.6. The forest has 23,289 leaves,
    boosting 387. Forest and boosting are close in accuracy, the difference is the size.
 
-## 5 · XGBoost, LightGBM, CatBoost (planned)
+## 5 · XGBoost, LightGBM, CatBoost
 
-| Library | From | What its paper adds |
-|---|---|---|
-| XGBoost (2016) | University of Washington | a penalty for complicated trees, and a system that scales to very large data |
-| LightGBM (2017) | Microsoft | speed: skip most rows with a small error, bundle columns that are rarely used together |
-| CatBoost (2018) | Yandex | categories (shop, city, product) without preparing them by hand, and protection against leaking the target |
+1. **Three libraries for the same method**, one per click, each with a small tree that shows the order of the splits by default.
 
-All three implement the method of chapter 4. In accuracy they are fairly equal (Emir): the order changes with the benchmark, so the
-choice depends on the data and on what you know. The slide shows no benchmark numbers, only the message and the sources.
+   | Library | From | Grows a tree | What its paper adds |
+   |---|---|---|---|
+   | XGBoost (2016) | University of Washington | level by level | a penalty for complex trees, and a system that scales to very large data |
+   | LightGBM (2017) | Microsoft | the best leaf first | speed: skip most rows with a small error, bundle columns that are rarely used together |
+   | CatBoost (2018) | Yandex | the same split on a whole level | categories (city, product) without preparing them by hand, and protection against leaking the target |
+
+2. **Compared on the spam mails.** All three with default settings on ten random splits into training and test mails, one dot per run.
+   On average 4.7, 4.4 and 4.4 percent wrong, and the runs of one library are much further apart (3.7 to 5.5) than the libraries.
+   The message is Emir's: they are fairly equal. Said in the notes: published benchmarks disagree on the order, CatBoost is often a
+   little ahead, so start with the one you know.
 
 ## 6 · Results (planned)
 
@@ -210,6 +214,9 @@ start with which model.
 | The store | Made-up data, said on the slides; the models are real. Everything below: `tools/store_simulation.mjs` | Computed |
 | Week 50 | Real 98 and 111, true pattern 98. OLS 69, quadratic 78, four leaves 92, forest 91, boosting 94 | Computed; 69 and 78 on the slides |
 | Promotion | Multiple regression 7.4 in every week; true 6, and 30 in weeks 47 to 51; tree with depth 3 before Christmas 92 and 118 | Computed, on the slides |
+| How each library grows a tree by default | XGBoost parameter docs (`grow_policy`: depthwise), LightGBM docs, Features (leaf-wise, best-first), CatBoost docs, Parameter tuning (symmetric trees, also in the paper: "oblivious decision trees") | Checked 24 December 2026, on the slides. All three can be set to other ways |
+| XGBoost's penalty for complex trees | XGBoost paper, §2.1: number of leaves and size of the leaf values | Checked. By default only the second part is switched on, so say "can add" |
+| Three libraries on the spam mails | XGBoost 3.2.0 4.70 %, LightGBM 4.7.0 4.41 %, CatBoost 1.2.10 4.43 % wrong, average of ten random splits, each library from 3.7 to 5.5 %. Default settings. `tools/library_models.py` | Computed, on the slides. On the split of the slide before (split 1) all three get 3.7 %, by chance the same |
 | Quadratic terms for 57 inputs | 57 squares and 57 · 56 / 2 products = 1,653 | Computed, on the slides |
 | Distance from the true pattern | OLS 7.3, quadratic 7.2, four leaves 3.5, deep tree 3.1, forest with one split per tree 4.6, forest of deep trees 2.4, boosting (rate 0.1, 100 trees) 2.3 | Computed, in the notes in words |
 | Early stopping | Lowest error on 416 new weeks 4.69 at 22 trees, 5.24 at 200; training error 4.09 and 3.33 | Computed, on the slides |

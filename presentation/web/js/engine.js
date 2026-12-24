@@ -14,6 +14,7 @@
     ['tree', 'Decision tree'],
     ['forest', 'Random forest'],
     ['boost', 'Gradient boosting'],
+    ['library', 'Libraries'],
     ['appendix', 'Appendix']
   ].map(function (entry, index) {
     chapter[entry[0]] = index;

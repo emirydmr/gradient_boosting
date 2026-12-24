@@ -1,0 +1,2 @@
+/* Written by tools/library_models.py from the Spambase data (UCI, CC BY 4.0). Do not edit by hand. */
+window.Libraries = [{"name": "XGBoost", "call": "XGBClassifier", "version": "3.2.0", "wrong": [3.651, 4.368, 5.02, 5.476, 4.433, 4.237, 4.628, 4.759, 5.215, 5.215]}, {"name": "LightGBM", "call": "LGBMClassifier", "version": "4.7.0", "wrong": [3.651, 4.368, 4.368, 5.476, 4.563, 3.911, 4.172, 4.368, 4.889, 4.302]}, {"name": "CatBoost", "call": "CatBoostClassifier", "version": "1.2.10", "wrong": [3.651, 4.563, 4.107, 5.476, 4.433, 3.911, 5.02, 3.911, 4.889, 4.368]}];

@@ -127,7 +127,7 @@ svg .tag text { font: 600 15px/1 var(--mono); fill: #fff; }
 
 /* Slides that show no chapter and title on the stage (the title stays for the control tab and screen readers). */
 .scene[data-group^="opening-"] .scene-head, .scene[data-group^="line-"] .scene-head, .scene[data-group^="tree-"] .scene-head, .scene[data-group^="forest-"] .scene-head,
-.scene[data-group^="boost-"] .scene-head { display: none; }
+.scene[data-group^="boost-"] .scene-head, .scene[data-group^="library-"] .scene-head { display: none; }
 
 /* ---------- The charts (L.sales in js/lib.js) and the mails ---------- */
 svg .g-dot { fill: var(--ink); }
