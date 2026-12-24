@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+__pycache__/
+_src/
+
+# Large generated slide pictures (tools/export_upload.mjs)
+upload.zip
+upload/*.pptx
+upload/*.pdf
+/*.pptx

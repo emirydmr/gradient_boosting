@@ -1,0 +1,200 @@
+/* Gradient Boosting: the talk as a local website.
+   Stage: 1600 x 900 logical pixels, scaled to the window by js/engine.js. */
+
+@font-face { font-family: "Frank Ruhl Libre"; font-style: normal; font-weight: 300 900; font-display: block;
+  src: url("../vendor/fonts/frank-ruhl-libre.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url("../vendor/fonts/geist-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url("../vendor/fonts/geist-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --ink: #15191d;
+  --ink2: #48515a;
+  --muted: #6b7580;
+  --faint: #c3c9d0;
+  --rule: #e2e6ea;
+  --panel: #f2f4f6;
+  --cell0: #eff1f3;            /* neutral ramp for scores and weights */
+  --cell1: #262b31;
+  --on-cell1: #ffffff;
+  --q: #2a78d6;                /* query */
+  --k: #eb6834;                /* key */
+  --v: #14976b;                /* value */
+  --q-soft: #e3eefb;
+  --k-soft: #fde9df;
+  --v-soft: #dcf3ea;
+  --neg: #e34948;
+  --dark-bg: #000000;
+  --dark-ink: #ffffff;
+  --dark-ink2: #b8c0ca;
+  --dark-muted: #727b86;
+  --navy: #002060;             /* label bars of the template */
+  --text: "Frank Ruhl Libre", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif;
+  --mono: "Geist Mono", "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --slow: .7s;
+  --fast: .35s;
+}
+:root[data-theme="dark"] {
+  --bg: #0c0f13;
+  --ink: #f2f4f6;
+  --ink2: #c0c7cf;
+  --muted: #8d97a3;
+  --faint: #4a535d;
+  --rule: #262c33;
+  --panel: #171c22;
+  --cell0: #1a1f25;
+  --cell1: #e9edf1;
+  --on-cell1: #0c0f13;
+  --q: #5b9dee;
+  --k: #f58a5c;
+  --v: #3cc896;
+  --q-soft: #14263d;
+  --k-soft: #3a2015;
+  --v-soft: #0f2f25;
+  --neg: #f0706f;
+  --navy: #3d5fa8;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #000; color: var(--ink); font-family: var(--text); overflow: hidden;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--q, #5b9dee); outline-offset: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Stage ---------- */
+#viewport { position: fixed; inset: 0; background: var(--bg); transition: background var(--slow) var(--ease); }
+#viewport.is-dark { background: var(--dark-bg); }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px;
+  transform-origin: 0 0; font-size: 28px; line-height: 1.35; color: var(--ink);
+}
+.scene {
+  position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .5s var(--ease), visibility 0s linear .5s;
+}
+.scene.is-active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s var(--ease) .12s, visibility 0s; }
+/* Presenter pointer: follows the mouse over the control tab's current preview. Red reads on white and on black. */
+#pointer {
+  position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: #ff2d2d; box-shadow: 0 0 0 5px rgba(255, 45, 45, .28), 0 0 26px 10px rgba(255, 45, 45, .45);
+  opacity: 0; pointer-events: none; z-index: 10; transition: opacity .15s linear;
+}
+#pointer.is-on { opacity: 1; }
+/* Template content slide: heading (bold) and subheading (regular) in the same size, top left, caps, tracked. */
+.scene-head {
+  position: absolute; left: 50px; right: 110px; top: 50px;
+  font: 400 35px/34px var(--text); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); white-space: nowrap;
+}
+.scene-head .chapter { font-weight: 700; }
+.scene-head h1 { margin: 0; font: inherit; font-weight: 400; letter-spacing: inherit; }
+.scene-head h1 .tnum { margin-right: .5em; }
+.deck-name {
+  position: absolute; right: 9px; top: 0; bottom: 0; width: 14px; writing-mode: vertical-rl; text-align: center;
+  font: 400 11px/14px var(--text); letter-spacing: .2em; text-transform: uppercase; color: var(--faint);
+}
+.deck-page { position: absolute; right: 14px; bottom: 16px; width: 24px; text-align: center; font: 400 11px/14px var(--text); color: var(--muted); }
+.scene-body { position: absolute; left: 72px; right: 72px; top: 168px; bottom: 76px; }
+.preview, .preview-anim { pointer-events: none; }
+.preview *, .preview #viewport { transition: none !important; animation: none !important; }
+.matrix-bracket { fill: none; stroke: var(--ink2); stroke-width: 2.5; }
+.matrix-cell { transition: opacity .25s; }
+.math-focus { fill: var(--q-soft); stroke: var(--q); stroke-width: 2; }
+.math-flight { pointer-events: none; }
+
+/* reveal helpers driven by data-show / data-hot (engine) */
+[data-show] { transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+[data-show].is-hidden { opacity: 0 !important; pointer-events: none; }
+/* Timed reveals reset immediately on replay, then fade in as the animation reaches them. */
+.timed-reveal { transition: opacity .3s var(--ease); }
+.timed-reveal.is-hidden { opacity: 0 !important; visibility: hidden; transition: none; }
+html:not(.no-motion) [data-show].is-hidden.rise { transform: translateY(14px); }
+[data-hot] { transition: opacity var(--slow) var(--ease), color var(--slow) var(--ease); }
+[data-hot].is-cold { opacity: .32; }
+svg [data-hot].is-cold { opacity: .22; }
+
+/* ---------- Text components ---------- */
+.lede { font-size: 30px; line-height: 1.4; color: var(--ink); }
+.muted { color: var(--muted); }
+.caption { font-size: 20px; line-height: 1.4; color: var(--muted); }
+.c-q { color: var(--q); } .c-k { color: var(--k); } .c-v { color: var(--v); }
+.mono { font-family: var(--mono); }
+.center { text-align: center; }
+
+.labels { position: absolute; left: 0; top: 8px; width: 400px; display: flex; flex-direction: column; gap: 30px; }
+.label .name {
+  font: 700 17px/1 var(--text); letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--navy);
+  padding: 9px 12px 8px; margin-bottom: 12px;
+}
+.label .text { font-size: 25px; line-height: 1.34; color: var(--ink2); }
+.split-stage { position: absolute; left: 440px; right: 0; top: 0; bottom: 0; }
+.split-stage > svg, .full-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.full-stage { position: absolute; inset: 0; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; font-size: 21px; color: var(--muted); }
+
+/* SVG text defaults */
+svg text { font-family: var(--text); fill: var(--ink); }
+svg .t-caps { text-transform: uppercase; letter-spacing: .1em; }
+svg .t-muted { fill: var(--muted); } svg .t-ink2 { fill: var(--ink2); }
+svg .t-q { fill: var(--q); } svg .t-k { fill: var(--k); } svg .t-v { fill: var(--v); }
+svg .t-mono { font-family: var(--mono); }
+svg .t-math { font-family: KaTeX_Math, "STIX Two Math", "Times New Roman", serif; font-style: italic; }
+svg .t-num { font-family: KaTeX_Main, "STIX Two Math", "Times New Roman", serif; }
+svg .s-ink { stroke: var(--ink); } svg .s-muted { stroke: var(--muted); } svg .s-faint { stroke: var(--faint); }
+svg .s-rule { stroke: var(--rule); }
+svg .f-ink { fill: var(--ink); } svg .f-muted { fill: var(--muted); } svg .f-panel { fill: var(--panel); }
+svg .f-bg { fill: var(--bg); } svg .f-none { fill: none; }
+svg .fade { transition: opacity var(--slow) var(--ease), fill var(--slow) var(--ease), stroke var(--slow) var(--ease); }
+
+/* KaTeX */
+.katex { font-size: 1em; }
+.eq { font-size: 44px; text-align: center; color: var(--ink); }
+.eq .katex-display { margin: 0; }
+.eq { transition: transform 1s var(--ease); }
+.eq.sm { font-size: 36px; }
+.eq.xs { font-size: 30px; }
+.katex .c-q, .katex .c-q .mord { color: var(--q); }
+.katex .c-k, .katex .c-k .mord { color: var(--k); }
+.katex .c-v, .katex .c-v .mord { color: var(--v); }
+
+/* ---------- Title slide (template: black, centred title, group below) ---------- */
+.scene.divider, .scene.cover { color: var(--dark-ink); }
+.title-main, .divider-title {
+  position: absolute; left: 400px; width: 800px; margin: 0; text-align: center;
+  font: 700 62px/56px var(--text); letter-spacing: .107em; text-transform: uppercase; color: var(--dark-ink);
+}
+.title-main { bottom: 457px; }
+.title-by {
+  position: absolute; inset: 690px 72px auto; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; text-align: center;
+  font: 400 24px/1.35 var(--text); color: var(--dark-ink);
+}
+.title-by li { display: grid; justify-items: center; gap: 4px; }
+kbd {
+  font: 600 .86em/1 var(--mono); padding: .22em .5em; border: 1.5px solid var(--faint); border-radius: 6px;
+  color: var(--ink2); background: var(--bg);
+}
+
+/* ---------- Chapter slides (template: black, centred headline, sections below) ---------- */
+.divider-title { left: 110px; right: 110px; width: auto; bottom: 421px; }
+.divider-parts {
+  position: absolute; left: 350px; width: 900px; top: 500px; text-align: center;
+  font: 400 22px/28px var(--text); color: var(--dark-ink);
+}
+.scene.divider .divider-title, .scene.divider .divider-parts, .scene.cover .title-main, .scene.cover .title-by { opacity: 0; transition: opacity .8s var(--ease); }
+.scene.is-active .divider-title, .scene.is-active .title-main { opacity: 1; transition-delay: .3s; }
+.scene.is-active .divider-parts, .scene.is-active .title-by { opacity: 1; transition-delay: .7s; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+}

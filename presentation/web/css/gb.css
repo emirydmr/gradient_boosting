@@ -1,0 +1,145 @@
+/* Gradient Boosting: talk-specific pieces on top of deck.css. The y- classes come from the YOLO deck.
+   Colour code: still open; decide it with the story and note it here. */
+
+@font-face {
+  font-family: "Noto Sans CJK SC";
+  font-weight: 400;
+  font-display: block;
+  src: url("../vendor/fonts/noto-sans-cjk-sc-names.woff2") format("woff2");
+}
+.name-zh { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: normal; }
+.title-by .name-zh { font-size: 22px; }
+
+:root { --bb: #4f5b67; --bb-soft: #e4e8ec; --neck: #7a55d0; --neck-soft: #ece6fa; --grad: #e34948; }
+:root[data-theme="dark"] { --bb: #9aa7b4; --bb-soft: #232a31; --neck: #a68af0; --neck-soft: #271f3d; --grad: #f0706f; }
+
+/* ---------- SVG colour utilities ---------- */
+svg .f-q { fill: var(--q); } svg .f-k { fill: var(--k); } svg .f-v { fill: var(--v); } svg .f-neg { fill: var(--neg); }
+svg .s-q { stroke: var(--q); } svg .s-k { stroke: var(--k); } svg .s-v { stroke: var(--v); } svg .s-neg { stroke: var(--neg); }
+svg .f-qs { fill: var(--q-soft); } svg .f-ks { fill: var(--k-soft); } svg .f-vs { fill: var(--v-soft); }
+svg .t-neg { fill: var(--neg); }
+svg .nostroke { stroke: none; }
+svg .ns { vector-effect: non-scaling-stroke; }
+svg text.lbl { font-size: 22px; }
+svg text.small { font-size: 18px; }
+svg text.cap { font-size: 16px; letter-spacing: .12em; text-transform: uppercase; fill: var(--muted); }
+svg text.num { font-family: var(--mono); font-weight: 500; }
+svg text.bold { font-weight: 700; }
+svg .tween { transition: opacity var(--slow) var(--ease); }
+svg .box { fill: none; stroke-width: 3.5; }
+svg .box.gt { stroke: var(--v); }
+svg .box.pred { stroke: var(--k); }
+svg .box.cut { stroke: var(--neg); stroke-dasharray: 6 5; }
+svg .tag rect { stroke: none; }
+svg .tag text { font: 600 15px/1 var(--mono); fill: #fff; }
+
+/* ---------- Layouts ---------- */
+.y-split { position: absolute; inset: 0; display: grid; grid-template-columns: 400px 1fr; column-gap: 40px; }
+.y-split > .y-copy { position: relative; }
+.y-split > .y-vis { position: relative; }
+.y-vis > svg, .y-full > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.y-full { position: absolute; inset: 0; }
+.y-full.with-foot { bottom: 38px; }
+.y-foot { position: absolute; left: 0; right: 0; bottom: -4px; font-size: 19px; line-height: 1.3; color: var(--muted); }
+.y-foot.right { text-align: right; }
+
+.y-lede { font-size: 34px; line-height: 1.3; margin: 0; color: var(--ink); }
+.y-lede b { font-weight: 700; }
+.y-big { font: 700 64px/1.08 var(--text); letter-spacing: -.01em; margin: 0; }
+.y-sub { font-size: 30px; line-height: 1.35; color: var(--ink2); margin: 0; }
+
+/* Quote card: the paper's own words, with source */
+.y-quote { border-left: 6px solid var(--ink); padding: 6px 0 8px 30px; }
+.y-quote .q { font: italic 400 36px/1.32 var(--text); color: var(--ink); }
+.y-quote .src { margin-top: 14px; font: 500 17px/1.3 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.y-quote.small .q { font-size: 28px; }
+.y-quote.blue { border-color: var(--q); }
+.y-quote.orange { border-color: var(--k); }
+.y-quote.green { border-color: var(--v); }
+
+/* Big numbers in a row */
+.y-stat { border-top: 3px solid var(--ink); padding-top: 12px; }
+.y-stat b { display: block; font: 700 46px/1.05 var(--text); letter-spacing: -.01em; }
+.y-stat span { display: block; margin-top: 8px; font-size: 20px; line-height: 1.3; color: var(--ink2); }
+
+/* Chips and legends */
+.y-chip { display: inline-block; font: 600 16px/1 var(--mono); letter-spacing: .04em; padding: 7px 10px 6px; border-radius: 999px; border: 2px solid currentColor; }
+.y-legend { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 20px; color: var(--ink2); align-items: center; }
+.y-legend i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 9px; vertical-align: -2px; }
+.y-legend i.hollow { background: var(--bg) !important; border: 3px solid currentColor; }
+
+/* Dated cards (the 2020 timeline) */
+.y-cards { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: min-content; gap: 22px 30px; align-content: start; }
+.y-card { border-top: 5px solid var(--faint); padding: 14px 0 0; }
+.y-card .when { font: 600 17px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.y-card .who { font: 700 26px/1.2 var(--text); margin: 10px 0 8px; }
+.y-card .what { font-size: 22px; line-height: 1.38; color: var(--ink2); }
+.y-card .what em { color: var(--ink); }
+.y-card.c-k { border-color: var(--k); } .y-card.c-q { border-color: var(--q); } .y-card.c-v { border-color: var(--v); } .y-card.c-n { border-color: var(--neg); }
+
+/* Code */
+.y-code { background: var(--panel); border-radius: 14px; padding: 22px 28px; font: 500 23px/1.7 var(--mono); white-space: pre; color: var(--ink); }
+.y-code .cm { color: var(--muted); } .y-code .kw { color: var(--q); } .y-code .str { color: var(--v); }
+
+/* Checklist */
+.y-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; margin: 0; padding: 0; list-style: none; }
+.y-checks li { font-size: 24px; line-height: 1.3; padding-left: 40px; position: relative; color: var(--ink2); }
+.y-checks li b { color: var(--ink); font-weight: 700; }
+.y-checks li::before { content: ""; position: absolute; left: 0; top: 5px; width: 22px; height: 22px; border: 2.5px solid var(--ink); border-radius: 5px; }
+
+/* Plain rows of points */
+.y-points { display: grid; gap: 24px; }
+.y-pt { border-top: 2px solid var(--rule); padding-top: 14px; }
+.y-pt b { display: block; font: 700 28px/1.2 var(--text); margin-bottom: 6px; }
+.y-pt span { font-size: 24px; line-height: 1.38; color: var(--ink2); }
+
+/* ---------- Template agenda (as the Transformer deck) ---------- */
+.agenda-title { position: absolute; left: 100px; top: 92px; font: 400 35px/34px var(--text); letter-spacing: .1em; text-transform: uppercase; }
+.agenda { position: absolute; left: 100px; width: 1040px; top: 164px; border-bottom: 1.5px solid var(--ink); text-transform: uppercase; letter-spacing: .1em; }
+.agenda-row { display: grid; grid-template-columns: 284px 1fr 60px; border-top: 1.5px solid var(--ink); padding: 5px 0 4px; }
+.agenda-ch { font: 400 14px/26px var(--text); letter-spacing: .14em; }
+.agenda-name { font: 700 22px/26px var(--text); }
+.agenda-sub { font: 400 14px/19px var(--text); }
+.agenda-pages { text-align: right; }
+.agenda-pages b { display: block; font: 700 22px/26px var(--text); }
+.agenda-pages span { display: block; font: 400 14px/19px var(--text); }
+
+/* ---------- Sources ---------- */
+.y-sources { position: absolute; inset: 0; columns: 2; column-gap: 56px; font-size: 17.5px; line-height: 1.38; color: var(--ink2); }
+.y-sources p { margin: 0 0 10px; break-inside: avoid; padding-left: 100px; text-indent: -100px; overflow-wrap: anywhere; }
+.y-sources b { font: 600 14px var(--mono); color: var(--muted); display: inline-block; width: 100px; text-indent: 0; }
+.y-sources a { color: inherit; text-decoration: none; }
+
+/* ---------- Interactive controls ---------- */
+.y-ctl { display: flex; align-items: center; gap: 16px; font: 500 20px/1 var(--mono); color: var(--muted); }
+.y-ctl input[type="range"] { flex: 1; accent-color: var(--k); height: 28px; }
+.y-ctl output { color: var(--ink); min-width: 3.2em; font-weight: 600; }
+
+/* ---------- Closing statement ---------- */
+.y-end { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr; gap: 34px; }
+.y-end-footer { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: end; }
+.y-end .last { font: 700 68px/1.1 var(--text); letter-spacing: -.01em; }
+.y-end .last span { color: var(--k); }
+.y-group h2 { margin: 0 0 8px; font: 600 16px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.y-group ul { list-style: none; margin: 0; padding: 0; font-size: 26px; line-height: 1.45; }
+.y-group li { display: flex; justify-content: space-between; gap: 28px; }
+
+/* Slides that show no chapter and title on the stage: list them here as
+   .scene[data-group="<id>"] .scene-head { display: none; }
+   (the title stays for the control tab and screen readers). */
+
+/* Chinese additions placed per slide (js/lang-cn.js) */
+.cn-extra { font: 500 22px/1.4 var(--text); color: var(--ink2); z-index: 5; }
+
+/* Bilingual mode: the Chinese line sits under the English one, in its own smaller size */
+.bi-en { display: block; }
+span.bi-cn { display: block; font-size: .92em; line-height: 1.3; letter-spacing: 0; text-transform: none; }
+tspan.bi-cn { font-size: .92em; letter-spacing: 0; }
+h1 span.bi-cn { font-size: .92em; }
+/* Bilingual layout: the chapter line stays English, the content starts a little lower, text columns are more compact */
+.lang-bi .scene-head .chapter .bi-cn { display: none; }
+.lang-bi .scene-body { top: 196px; }
+.lang-bi .y-copy { font-size: 86%; }
+.lang-bi .y-copy > div { gap: 16px !important; }
+.lang-bi .y-pt span { font-size: 88%; line-height: 1.3; }
+.lang-bi .y-pt b { line-height: 1.25; }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Controls · Gradient Boosting</title>
+<link rel="stylesheet" href="css/presenter.css?v=1">
+</head>
+<body>
+<header>
+  <div><div class="chapter"><span id="chapter">Gradient Boosting</span><code id="slidePath" aria-label="Current slide path" hidden></code></div><h1 id="title">Presentation controls</h1></div>
+  <div class="launch"><span id="connection" role="status">Waiting for audience tab</span><button id="openAudience" type="button">Open audience tab ↗</button></div>
+</header>
+<main>
+  <nav class="slides" aria-label="All slides">
+    <h2>Slides</h2>
+    <input id="search" type="search" placeholder="Search slides or notes…" aria-label="Search slides or speaker notes">
+    <p id="hiddenStatus" role="status" hidden></p>
+    <div id="sceneList"></div>
+  </nav>
+  <section class="current">
+    <h2>Audience view <span id="stepInfo"></span></h2>
+    <div class="preview" id="pointerArea"><iframe id="currentPreview" title="Current audience slide" tabindex="-1"></iframe></div>
+    <div id="steps" class="steps" aria-label="Steps in this scene"></div>
+    <h2>Speaker notes</h2>
+    <p id="notesIssue" role="status" hidden></p>
+    <div id="note" class="empty">Open the audience tab, then move that tab to the projector display.</div>
+    <button id="editNote" type="button" disabled>Edit note</button>
+    <form id="noteEditor" hidden>
+      <label for="noteDraft" id="noteEditorLabel">Edit speaker note</label>
+      <textarea id="noteDraft" rows="7" required></textarea>
+      <div class="note-actions">
+        <button id="saveNote" type="submit">Save note</button>
+        <button id="cancelNote" type="button">Cancel</button>
+      </div>
+    </form>
+    <p id="noteStatus" role="status" hidden></p>
+    <div id="extra" hidden></div>
+  </section>
+  <aside>
+    <h2 id="nextLabel">Next step</h2>
+    <div class="preview"><iframe id="nextPreview" title="Next audience slide" tabindex="-1"></iframe></div>
+    <h3 id="nextTitle"></h3><p id="nextNote"></p>
+  </aside>
+</main>
+<footer>
+  <button id="prev" type="button" title="Previous step (Left)">← Back</button>
+  <button id="next" type="button" title="Next step (Right / Space)">Next →</button>
+  <button id="replay" type="button" title="Replay current animation (R)">Replay ↻</button>
+  <button id="theme" type="button" title="Switch audience background (D)">Dark background</button>
+  <button id="lang" type="button" title="Language of the slides: English → 中文 → bilingual">English ⟳</button>
+  <button id="pointer" type="button" aria-pressed="true" title="Mouse over the audience preview shows a red dot on the audience slide (L)">Pointer on</button>
+  <div class="bar"><i id="bar"></i></div><span id="count"></span>
+  <details><summary>Keys</summary><p>← / → / Space: previous / next step (hidden slides are skipped)<br>Shift + ← / →: previous / next scene<br>Click a slide on the left to open it, also a hidden one<br>Number keys jump to chapters<br>O: search · R: replay · D: background<br>L: pointer on / off (mouse over the audience preview)<br>For audience full screen, press F in the audience tab.</p></details>
+</footer>
+<script src="js/connection.js?v=1"></script>
+<script src="js/presenter.js?v=1"></script>
+</body>
+</html>
