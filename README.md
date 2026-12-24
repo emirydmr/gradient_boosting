@@ -1,10 +1,10 @@
 # Gradient Boosting, Emir's seminar talk
 
-A browser deck. Status: starter, the story is not decided yet.
+A browser deck. Status: story draft, no content slides yet.
 
 | File | Contents |
 |---|---|
-| [Story_GradientBoosting.md](Story_GradientBoosting.md) | Brief, proposed story, open decisions, sources |
+| [Story_GradientBoosting.md](Story_GradientBoosting.md) | Story draft, open decisions, fact register |
 | [TalkScript_GradientBoosting.md](TalkScript_GradientBoosting.md) | Editable speaker notes, one note per click step |
 | `paper/` | The main paper and key references, named `Author_Year_Title.pdf` |
 | `presentation/web/` | The deck: `index.html` (audience), `presenter.html` (control tab) |

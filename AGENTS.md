@@ -8,7 +8,7 @@ repository. Slides, notes and documentation are in English.
 - [../AGENTS.md](../AGENTS.md): the shared rules for all talks (story, visuals, deck engine, Chinese version, checks).
   Its paths and examples name the YOLO talk; here the script is `TalkScript_GradientBoosting.md`, the talk CSS is
   `css/gb.css` and the port is 8793.
-- [Story_GradientBoosting.md](Story_GradientBoosting.md): the brief, the proposed story and the open decisions.
+- [Story_GradientBoosting.md](Story_GradientBoosting.md): the story draft, the open decisions and the fact register.
 
 **State**: starter only. The engine, control tab, tools and fonts are copied from `../you_only_look_once`; the deck has a
 title, a hidden agenda and a sources slide. The finished YOLO deck is the reference for how scenes are written
