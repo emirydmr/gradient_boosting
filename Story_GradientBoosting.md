@@ -1,6 +1,7 @@
 # Gradient Boosting: ask what is still wrong
 
-**Status:** story draft of 24 December 2026, for Emir to change. Nothing is built yet.
+**Status:** story draft of 24 December 2026, for Emir to change. Built so far: the opening, chapters 1 to 3, and a first version of chapter 4 that is
+still too complicated (see Decided).
 **Talk:** fall 2026 seminar, Emir. Target: about 20 minutes of speech, browser deck, slides and notes in English.
 **Main paper:** Friedman, *Greedy Function Approximation: A Gradient Boosting Machine*, Annals of Statistics 2001
 ([paper/](paper/Friedman_2001_GradientBoostingMachine.pdf)).
@@ -19,9 +20,9 @@ third place show what trees cannot do and where neural networks come in.
 
 | Chapter | Who answers | How | What is still wrong |
 |---|---|---|---|
-| 1 Ask a line | one straight line | add up fixed effects | a promotion works differently on a Saturday |
-| 2 Ask one tree | one tree | yes/no questions | too coarse, or it memorises the noise |
-| 3 Ask many at once | random forest | independent trees, average | a mistake that all trees share |
+| 1 Ask a line | OLS, logistic regression | one straight line, one straight border | a line cannot bend and has no corners |
+| 2 Ask one tree | one tree | yes/no questions; the average or the majority answers | too coarse, or it memorises the noise |
+| 3 Ask many at once | random forest | independent trees; average or vote | a mistake that all trees share |
 | 4 Ask one after another | gradient boosting | each tree fits the remaining error | when do we stop? |
 | 5 Ask any question | the same machine, another loss | follow the gradient | data has to be a table |
 | 6 Ask about tomorrow | boosting on time series | the past becomes columns | beyond the known range a tree is flat |
@@ -32,7 +33,8 @@ third place show what trees cannot do and where neural networks come in.
 | Principle | In this talk |
 |---|---|
 | Start with a puzzle | How does one student beat thousands of teams? |
-| One running example | **The shop**: daily sales with weekday, promotion, temperature and holiday (made-up data, labelled) |
+| One running example | **The ice cream shop** (made-up data, labelled) with two questions: *how many ice creams?* and *ice cream or coffee?* More columns come later, when they are needed |
+| Regression and classification side by side | Every method answers both questions, first the number, then the class |
 | Each chapter ends with a problem | The last column of the table above |
 | One main contrast | Random forest and boosting use the *same* small trees; only the way of asking changes. This is the R-CNN versus YOLO of this talk |
 | The ending returns to the hook | Places 1, 2 and 3 of the competition are the three lessons of the talk |
@@ -43,7 +45,9 @@ third place show what trees cannot do and where neural networks come in.
 |---|---|
 | Black dots | The data: what the shop really sold |
 | Green | The true pattern, where we show it |
-| Blue | The forest: many at once, average |
+| Slate | The straight line (OLS) and the straight border (logistic regression) |
+| Pink cone, brown cup | The two classes: ice cream and coffee, always with their own shape as well |
+| Blue | A tree on its own, and the forest: many at once, average |
 | Orange | Boosting: the next tree and its correction |
 | Red | The error that is left |
 | Purple | Neural networks |
@@ -52,10 +56,10 @@ third place show what trees cannot do and where neural networks come in.
 
 | # | Chapter | Minutes | The question it answers |
 |---|---|---|---|
-| 0 | Opening | 1 | How does one student beat thousands of teams? |
-| 1 | Ask a line | 1.5 | Why is adding up effects not enough? |
+| 0 | Opening | 2.5 | How does one student beat thousands of teams? What are regression and classification? |
+| 1 | Ask a line | 1.5 | Why is straight not enough? |
 | 2 | Ask one tree | 2.5 | How does a tree find patterns by itself, and why can't we trust one? |
-| 3 | Ask many at once | 2.5 | What does averaging repair, and what not? |
+| 3 | Ask many at once | 2 | What does averaging repair, and what not? |
 | 4 | Ask one after another | 4.5 | How can weak trees become a strong model? |
 | 5 | Ask any question | 4 | Where is the gradient, and what else can the same machine do? |
 | 6 | Ask about tomorrow | 2.5 | How does a time series become a table, and where does that break? |
@@ -65,43 +69,59 @@ third place show what trees cannot do and where neural networks come in.
 
 ## 0 · Opening
 
-1. **The puzzle.** Walmart, 42,840 sales series, 5,507 teams, 28 days to forecast. The winner: a senior undergraduate
-   student, 22.4 % better than the best benchmark. What did they use? We do not say it yet.
-2. **Our shop.** One small shop, one curve: weekends up, a promotion spike, a holiday at zero. What do we sell tomorrow?
+1. **The puzzle.** "How much will Walmart sell in the next 28 days?" 5,507 dots, one per team; one of them wins, an
+   undergraduate student. What did they use? We do not say it yet. The other numbers (42,840 series, 22.4 %) wait for the end.
+2. **Two kinds of questions.** We leave Walmart and take one ice cream shop. *How many ice creams?* is a number: regression.
+   *Ice cream or coffee?* is a class: classification. Then everyday examples of both, so it is not only about sales.
+3. **Regression.** One day is one dot, then forty days. Tomorrow it is 27 degrees: how many?
+4. **Classification.** One guest is one icon, then eighty guests. A new guest at 33 degrees, 11:00: ice cream or coffee?
+
+## Two simple pictures (opening to chapter 3)
+
+Two charts in the same place, temperature always to the right. For the number: ice creams upwards, one dot per day, the model
+is a line. For the class: time of day upwards, one icon per guest, the model is the coloured area. The same day (27 degrees)
+and the same guest (33 degrees, 11:00) are asked again and again. Charts: `L.ice` and `L.guests` in `js/lib.js`; data and
+models: `js/shop.js`.
+
+The pattern behind the guests: ice cream when it is warm **and** after lunch, otherwise coffee. That is a corner, easy for two
+questions of a tree and impossible for a straight border. About one guest in fifteen wants the other thing.
 
 ## 1 · Ask a line
 
-**Add up the effects.** Saturday +45, promotion +15: a linear model gives each its number. But in our shop a promotion on a
-Saturday brings much more than on a Tuesday. The line has one number for "promotion" and is wrong on both days. We could
-build a column "promotion and weekend" by hand, but who finds all such pairs?
+1. **OLS.** The line with the smallest squared gaps, the gaps drawn as red sticks (they come back in chapter 4). It says 127.
+   Around 27 degrees most days are higher, and when it is too hot, people stay at home. A line cannot bend.
+2. **A straight border.** Logistic regression for the class. For our guest it says ice cream, and it is wrong about 12 of the
+   80 guests: a line has no corners.
 
 ## 2 · Ask one tree
 
-1. **Yes/no questions.** Weekend? Promotion? The tree splits the days into boxes, and every box predicts its average. The
-   pair "promotion on a weekend" is found without help.
-2. **Too coarse or too nervous.** Depth 2: four boxes, too simple. Full depth: a box for almost every day, the noise
-   included. Animation: shake the data a little, and the deep tree looks completely different.
+1. **One question.** "Over 22 degrees?" On each side the tree answers with the average.
+2. **Two more questions.** Now it finds by itself that above 33 degrees sales drop.
+3. **The same for classes.** "Over 21 degrees?", then "After 12:30?" In each box the majority decides. Our guest gets a coffee.
+4. **Too many questions.** Forty days, forty answers: learned by heart. Forty other days give a completely different tree.
 
 ## 3 · Ask many at once
 
-1. **Random forest.** Many deep trees, each on its own random sample of days, all at the same time. Average them: the
-   jumpy curves become one calm curve.
-2. **What averaging cannot repair.** Take small trees instead. Each is wrong in a similar way, and the average of 200
-   similar mistakes is still that mistake. Nobody told tree 200 what the first 199 got wrong.
+1. **The average is calm.** A hundred trees, each on its own random mix of days. Single trees are nervous, their average
+   comes close to the true pattern.
+2. **The vote.** For classes the trees vote: 97 say coffee, 3 say ice cream. The vote also shows how sure the forest is.
+3. **The same mistake.** A hundred tiny trees with one question each: none can see that it gets too hot, so the average
+   cannot either. Tree 100 does not know what the first 99 got wrong. What if it did?
 
 ## 4 · Ask one after another
 
-The centre of the talk, one long scene.
+The centre of the talk. Built in `js/scenes-4-boost.js`; every tree and number is computed from the shop in `js/shop.js`.
 
-1. **Tree 1** predicts. The gaps to the real points turn red: this is what is still wrong.
-2. **The red gaps become the new target.** Tree 2 does not learn sales, it learns the gaps. Add it, and the gaps shrink.
-   Tree 3, tree 10, tree 100: the curve bends into place.
-3. **Same small trees, two ways of asking.** Left the forest, right boosting, both with 200 trees of depth 2. Left the
-   error stays, right it falls.
-4. **Small steps.** Take only 10 % of every correction (learning rate). With full steps it learns fast and soon starts
-   learning noise.
-5. **When to stop.** The error on unseen days falls, then rises again. A forest does not get worse with more trees;
-   boosting can.
+1. **Tree 1 and its gaps.** Six summer weeks of the shop. The tree asks "Weekend?", then "Promotion?" or "Holiday?". The
+   gaps to the real points turn red: this is what is still wrong.
+2. **The gaps become the new target.** They drop onto their own zero line. Tree 2 never sees the sales, only the gaps, and
+   asks about the heat, because tree 1 had no question left for it. Add it, and the gaps shrink.
+3. **Tree 3** finds the late week. **Tree 4** asks "After the 14th?". The date has no effect in this shop: the tree learns
+   noise, and on one holiday the prediction even falls below zero.
+4. **Small steps, and when to stop.** Tested on the next year. Full steps are best after 3 trees and then get worse. With
+   10 % of every step (learning rate) the error ends lower, and there is a point to stop: 82 trees.
+5. **The same small trees, two ways of asking.** Left the forest, right boosting, 100 trees of depth 2 each, against the
+   true pattern. The forest stops improving after a few trees. Second click, to be fair: a usual forest grows deep trees.
 
 ## 5 · Ask any question
 
@@ -159,6 +179,11 @@ Time series is one application among many. We take it because it leads back to W
 
 ## Decided (Emir, 24 December 2026)
 
+- **Start simple, build in order.** The first version of chapter 4 opened with six weeks, five columns and a two-level tree:
+  too complicated. Chapters 1 to 3 now use one input and one picture. Proposal: rebuild chapter 4 on the same pictures.
+- **A gentle opening** that introduces regression and classification. The talk shows both all the way through, so the new
+  chapter 4 needs both as well: boosting on the gaps (number), then on the chance of ice cream (class).
+- **OLS** may be called OLS on the slides and in the notes.
 - XGBoost, LightGBM and CatBoost appear as three frameworks for the same idea, with the message that they are fairly equal.
 - Walmart (M5) is the hook. M5 is also the competition Emir meant when saying that boosting does well in challenges.
 
@@ -186,8 +211,12 @@ Time series is one application among many. We take it because it leads back to W
 | What each framework adds; who made it | XGBoost paper §§1–2; LightGBM paper, abstract; CatBoost paper (arXiv:1706.09516), abstract | Checked |
 | The three are fairly equal in accuracy (Emir's view) | Two benchmarks disagree on the order. McElfresh et al. 2023, Table 1, mean rank among 19 methods (lower is better): CatBoost 5.50, XGBoost 6.87, LightGBM 8.46. TabArena (arXiv:2506.16791): CatBoost first after normal tuning, LightGBM ahead of it once several tuned versions are combined | Checked. Say "fairly equal, CatBoost often a little ahead", not "identical" |
 | LightGBM reaches "almost the same accuracy" as ordinary boosting, but faster | LightGBM paper, abstract | Checked; the authors' own claim |
-| The shop | Made-up data; label "illustrative" on every slide | |
-| Error on the shop (RMSE against the true pattern, mean of 8 runs): 200 trees of depth 2 as a forest 13.9; boosted with ν = 0.1: 4.2 after 100 trees, 5.2 after 200, 6.4 after 400; with ν = 1: 6.9 after 10 trees, 12.4 after 400; forest of full trees 6.2; one tree of depth 2 16.1, full 15.6 | Computed: `node presentation/web/tools/shop_simulation.mjs` | Rough check of the story; recompute with the final shop data |
+| The shop | Made-up data, said on the slides. The settings were chosen so that every correction is easy to see; the models are real | |
+| The day and the guest we ask about | 27 degrees: OLS says 127. Guest at 33 degrees, 11:00: logistic regression says ice cream, the tree coffee, the forest coffee with 97 to 3 votes. Computed, same script | On the slides |
+| Wrong about the 80 guests | Logistic regression 12, tree with two questions 5 (these 5 are the unusual guests). Computed, same script | On the slides (12) |
+| Average gap on year one after 1, 2, 3, 4 trees with full steps | 15.2, 12.9, 11.9, 11.7 items per day. Computed: `node presentation/web/tools/shop_simulation.mjs` | On the slides |
+| Average gap on year two (unseen) | Full steps: lowest 11.4 after 3 trees, 13.1 after 300. Steps of 10 %: lowest 10.5 after 82, 10.8 after 300. Pure noise: 10.0. Computed, same script | On the slides |
+| Distance from the true pattern, 100 trees | Forest of depth 2: 10.8 (10.2 to 11.5 with other settings); boosting of depth 2, 10 % steps: 3.1; forest of full trees: 5.1 (4.4 to 5.9). Computed, same script | On the slides |
 
-Say it fairly: a normal random forest uses deep trees and does well (6.2). The comparison with small trees shows the
+Say it fairly: a normal random forest uses deep trees and does well (5.1). The comparison with small trees shows the
 *idea*, not that forests are bad.

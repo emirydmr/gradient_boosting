@@ -10,6 +10,10 @@
     // [key, name, old key]. The key prefixes the ids of the chapter's slides (forest-vote) and is the id of its divider.
     // Add the chapters of the story between these two; the appendix stays last (tools/check_deck.mjs counts on it).
     ['opening', 'Opening'],
+    ['line', 'Ask a line'],
+    ['tree', 'Ask one tree'],
+    ['forest', 'Ask many at once'],
+    ['boost', 'Ask one after another'],
     ['appendix', 'Appendix']
   ].map(function (entry, index) {
     chapter[entry[0]] = index;

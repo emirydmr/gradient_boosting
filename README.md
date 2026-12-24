@@ -1,6 +1,6 @@
 # Gradient Boosting, Emir's seminar talk
 
-A browser deck. Status: story draft, no content slides yet.
+A browser deck. Status: story draft; opening and chapters 1 to 3 built, chapter 4 in a first version.
 
 | File | Contents |
 |---|---|

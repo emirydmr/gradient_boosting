@@ -1,5 +1,7 @@
 /* Gradient Boosting: talk-specific pieces on top of deck.css. The y- classes come from the YOLO deck.
-   Colour code: still open; decide it with the story and note it here. */
+   Colour code: black dots = the data; green = the true pattern; blue = the forest; orange = boosting (the prediction, the
+   next tree); red = the gap that is left; purple = neural networks; slate = the straight line. The two classes have their own
+   pair and their own shape: ice cream = pink cone, coffee = brown cup (checked for colour blindness, light and dark). */
 
 @font-face {
   font-family: "Noto Sans CJK SC";
@@ -10,8 +12,8 @@
 .name-zh { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: normal; }
 .title-by .name-zh { font-size: 22px; }
 
-:root { --bb: #4f5b67; --bb-soft: #e4e8ec; --neck: #7a55d0; --neck-soft: #ece6fa; --grad: #e34948; }
-:root[data-theme="dark"] { --bb: #9aa7b4; --bb-soft: #232a31; --neck: #a68af0; --neck-soft: #271f3d; --grad: #f0706f; }
+:root { --ice: #d6409f; --coffee: #95591c; --z: #0c8599; --bb: #4f5b67; --bb-soft: #e4e8ec; --neck: #7a55d0; --neck-soft: #ece6fa; --grad: #e34948; }
+:root[data-theme="dark"] { --ice: #e667b8; --coffee: #bd7f34; --z: #3bc9db; --bb: #9aa7b4; --bb-soft: #232a31; --neck: #a68af0; --neck-soft: #271f3d; --grad: #f0706f; }
 
 /* ---------- SVG colour utilities ---------- */
 svg .f-q { fill: var(--q); } svg .f-k { fill: var(--k); } svg .f-v { fill: var(--v); } svg .f-neg { fill: var(--neg); }
@@ -124,9 +126,37 @@ svg .tag text { font: 600 15px/1 var(--mono); fill: #fff; }
 .y-group ul { list-style: none; margin: 0; padding: 0; font-size: 26px; line-height: 1.45; }
 .y-group li { display: flex; justify-content: space-between; gap: 28px; }
 
-/* Slides that show no chapter and title on the stage: list them here as
-   .scene[data-group="<id>"] .scene-head { display: none; }
-   (the title stays for the control tab and screen readers). */
+/* Slides that show no chapter and title on the stage (the title stays for the control tab and screen readers). */
+.scene[data-group^="opening-"] .scene-head, .scene[data-group^="line-"] .scene-head, .scene[data-group^="tree-"] .scene-head, .scene[data-group^="forest-"] .scene-head,
+.scene[data-group="boost-loop"] .scene-head, .scene[data-group="boost-steps"] .scene-head,
+.scene[data-group="boost-forest"] .scene-head { display: none; }
+
+/* ---------- The shop charts (L.ice in js/lib.js, js/scenes-4-boost.js) ---------- */
+svg .g-dot { fill: var(--ink); }
+svg .g-gap { stroke: var(--neg); stroke-width: 6; stroke-linecap: round; }
+svg .g-line { fill: none; stroke: var(--k); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
+svg .g-line.forest { stroke: var(--q); }
+svg .g-line.plain { stroke: var(--bb); }
+svg .g-line.thin { stroke-width: 2; opacity: .3; }
+svg .g-truth { fill: none; stroke: var(--v); stroke-width: 3; stroke-linejoin: round; }
+svg .g-miss { fill: var(--neg); fill-opacity: .32; stroke: none; }
+svg .g-stick { stroke: var(--neg); stroke-width: 3; stroke-linecap: round; opacity: .75; }
+svg .m-ice { fill: var(--ice); } svg .m-ice .wafer { opacity: .55; }
+svg .m-coffee { fill: var(--coffee); } svg .m-coffee .open { fill: none; stroke: var(--coffee); stroke-width: 2.4; stroke-linecap: round; } svg .m-coffee .steam { stroke-width: 1.3; opacity: .6; }
+svg .g-ice { fill: var(--ice); stroke: none; } svg .g-coffee { fill: var(--coffee); stroke: none; }
+svg .g-new { fill: var(--bg); stroke: var(--ink); stroke-width: 3; }
+svg .g-wrong { fill: none; stroke: var(--neg); stroke-width: 3.5; }
+svg .g-team { fill: none; stroke: var(--ink2); stroke-width: 6; stroke-linecap: round; }
+svg .g-axis { stroke: var(--ink2); stroke-width: 2; }
+svg .g-tick { stroke: var(--rule); stroke-width: 1.5; }
+svg .g-week { fill: var(--panel); }
+svg .g-mark { fill: var(--bb); }
+svg .g-node { fill: var(--bg); stroke: var(--ink2); stroke-width: 2; }
+svg .g-node.idle { stroke: var(--neg); stroke-width: 3; }
+svg .g-leaf { fill: var(--k-soft); }
+svg .g-leaf.forest { fill: var(--q-soft); }
+svg .g-dot.other { fill: var(--bg); stroke: var(--ink); stroke-width: 2.5; }
+svg .g-edge { stroke: var(--faint); stroke-width: 2.5; }
 
 /* Chinese additions placed per slide (js/lang-cn.js) */
 .cn-extra { font: 500 22px/1.4 var(--text); color: var(--ink2); z-index: 5; }
