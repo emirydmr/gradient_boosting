@@ -44,17 +44,16 @@
 
   L.scene({
     id: 'boost-learning-rate', ch: Deck.chapter.boost, title: 'Learning rate',
-    stepCount: 3,
+    stepCount: 2,
     build: function (body, ctx) {
-      var N = 100, c = L.sales(body, 'A hundred small trees one after another come close to the true pattern; the average of a hundred small trees does not'), model = Store.boost(c.rows, .1, N);
+      var N = 100, c = L.sales(body, 'A hundred small trees one after another come close to the true pattern'), model = Store.boost(c.rows, .1, N);
       var after = [c.grid.map(function () { return model.start; })];   // the prediction after 0, 1, 2, ... trees on the grid
       model.trees.forEach(function (tree, m) { after.push(c.grid.map(function (g, j) { return after[m][j] + model.rate * Store.ask(tree, { week: g }); })); });
-      var forest = Store.forest(c.rows, N, 1, 1, 3), blue = c.path('.forest'), truth = s('path', { class: 'g-truth', d: c.level(Store.truth), show: '1' }), line = c.path('');
-      blue.setAttribute('d', c.level(function (w) { return forest.reduce(function (sum, tree) { return sum + Store.ask(tree, { week: w }); }, 0) / N; })); blue.setAttribute('data-show', '2');
-      c.layer.insertBefore(truth, line); line.style.strokeWidth = 7; blue.style.strokeWidth = 5;
+      var truth = s('path', { class: 'g-truth', d: c.level(Store.truth), show: '1' }), line = c.path('');
+      c.layer.insertBefore(truth, line); line.style.strokeWidth = 7;
       var grove = L.grove(CX - 171, 80, 10, N, 38, 'var(--k)'), number = mid(510, '', 44, BOLD);
       c.svg.append(name(), grove, number, mid(552, 'learning rate 0.1', 26, '', 't-ink2'),
-        s('g', { show: '1' }, L.type(c.X(46), c.Y(104), 'true pattern', 24, { 'text-anchor': 'end', class: 't-v', style: BOLD })), s('g', { show: '2' }, mid(612, 'random forest, one split per tree', 24, BOLD, 't-q')));
+        s('g', { show: '1' }, L.type(c.X(46), c.Y(104), 'true pattern', 24, { 'text-anchor': 'end', class: 't-v', style: BOLD })));
       c.dots.forEach(function (e) { e.style.opacity = .3; });
       function show(k) {
         var n = Math.min(Math.floor(k), N - 1), t = k - n;
@@ -79,22 +78,33 @@
     return { svg: svg, X: X, Y: Y, area: A, curve: function (values, colour) { var d = ''; values.forEach(function (v, k) { if (v <= max) d += (d ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1); }); return s('path.g-line', { d: d, pathLength: 1, style: 'stroke:' + colour }); } };
   }
 
-  // Deeper trees than before (three levels), as people use them in practice: they learn faster and overfit earlier.
+  // Deeper trees than before (three levels). The trees above the curves are the ones the model really built; after the lowest error on new data they are left out.
   L.scene({
     id: 'boost-early-stopping', ch: Deck.chapter.boost, title: 'Early stopping',
     stepCount: 2,
     build: function (body, ctx) {
-      var N = 200, c = treeAxis(body, 'Average error against the number of trees: on the training data it keeps falling, on new data it rises again', N, 50, 12, [3, 6, 9, 12], '', 'average error, thousand $', 'made-up store'), rows = L.weeks();
-      var model = Store.boost(rows, .1, N, 3), seen = Store.errors(model, rows), fresh = Store.errors(model, Store.weeks(8, 99)), best = fresh.indexOf(Math.min.apply(null, fresh));
-      var known = c.curve(seen, 'var(--k)'), unknown = c.curve(fresh, 'var(--ink)'); unknown.setAttribute('data-show', '1');
-      var stop = s('g.tween', L.line(c.X(best), c.Y(0), c.X(best), c.Y(fresh[best]), { style: 'stroke:var(--ink);stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round' }), s('circle', { cx: c.X(best), cy: c.Y(fresh[best]), r: 11, style: 'fill:var(--ink);stroke:var(--bg);stroke-width:3' }), mid(230, 'early stopping', 40, BOLD), mid(280, 'at ' + best + ' trees', 34));
-      c.svg.append(name(), mid(64, 'trees with up to 8 leaves', 28, '', 't-ink2'), known, unknown, L.type(c.X(N), c.Y(seen[N]) + 42, 'training data, 2 years', 26, { 'text-anchor': 'end', style: ORANGE }),
-        s('g', { show: '1' }, L.type(c.X(N), c.Y(fresh[N]) - 24, 'new data, 8 years', 26, { 'text-anchor': 'end', style: BOLD }), stop));
+      var N = 150, SHOW = [1, 25, 50, 75, 100, 125, 150], svg = L.full(body, 1456, 656, 'Trees of the model in the order they were added, above the error on the training data and on new data'), A = { x: 90, y: 180, w: 1290, h: 380 }, MAX = 12;
+      var rows = L.weeks(), model = Store.boost(rows, .05, N, 3), seen = Store.errors(model, rows), fresh = Store.errors(model, Store.weeks(8, 99)), best = fresh.indexOf(Math.min.apply(null, fresh));
+      function X(n) { return A.x + A.w * n / N; }
+      function Y(v) { return A.y + A.h * (1 - v / MAX); }
+      function curve(values, colour) { return s('path.g-line', { d: values.map(function (v, k) { return (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(''), pathLength: 1, style: 'stroke:' + colour }); }
+      var trees = SHOW.map(function (n) {
+        var g = s('g.tween', L.tree(model.trees[n - 1], { x: X(n) - 80, y: -50, w: 160, h: 120, levels: 3, r: 7, colour: 'var(--k)' }).g, mid2(X(n), 112, 'tree ' + n));
+        svg.appendChild(g); return { n: n, g: g };
+      });
+      function mid2(x, y, str) { return at(x, y, str, 24, '', 't-ink2'); }
+      [3, 6, 9, 12].forEach(function (v) { svg.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), L.type(A.x - 14, Y(v) + 7, String(v), 20, { 'text-anchor': 'end', class: 't-muted t-mono' })); });
+      var known = curve(seen, 'var(--k)'), unknown = curve(fresh, 'var(--ink)'); unknown.setAttribute('data-show', '1');
+      var stop = s('g.tween', L.line(X(best), 134, X(best), Y(0), { style: 'stroke:var(--ink);stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round' }), s('circle', { cx: X(best), cy: Y(fresh[best]), r: 11, style: 'fill:var(--ink);stroke:var(--bg);stroke-width:3' }),
+        L.type(X(best) + 22, 240, 'early stopping', 38, { style: BOLD }), L.type(X(best) + 22, 278, 'the later trees are not used', 26, { class: 't-ink2' }));
+      svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), at(A.x + A.w / 2, Y(0) + 42, 'number of trees', 24, '', 't-ink2'), L.type(A.x, A.y - 12, 'average error', 24, { class: 't-ink2' }), L.type(1380, Y(0) + 42, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }),
+        L.type(1380, 240, 'Gradient boosting', 38, { 'text-anchor': 'end', style: ORANGE }), known, unknown, L.type(1380, Y(seen[N]) + 40, 'training data', 26, { 'text-anchor': 'end', style: ORANGE }), s('g', { show: '1' }, L.type(1380, Y(fresh[N]) - 20, 'new data', 26, { 'text-anchor': 'end', style: BOLD }), stop));
+      function fade(on) { trees.forEach(function (e) { e.g.style.opacity = on && e.n > best ? .16 : 1; }); }
       return { step: function (i) {
-        stroke(known, 1); stroke(unknown, 1); stop.style.opacity = 1;
+        stroke(known, 1); stroke(unknown, 1); stop.style.opacity = 1; fade(i);
         if (!ctx.animate || !ctx.forward) return;
-        var p = i ? unknown : known; stroke(p, 0); if (i) stop.style.opacity = 0;
-        ctx.later(300, function () { ctx.run(2000, function (t) { stroke(p, t); }, Kit.ease.inOut, function () { stop.style.opacity = 1; }); });
+        if (!i) { stroke(known, 0); trees.forEach(function (e) { e.g.style.opacity = 0; }); ctx.later(300, function () { ctx.run(3000, function (t) { stroke(known, t); trees.forEach(function (e) { if (e.n <= t * N + .01) e.g.style.opacity = 1; }); }, Kit.ease.linear); }); }
+        else { stroke(unknown, 0); stop.style.opacity = 0; fade(false); ctx.later(300, function () { ctx.run(2000, function (t) { stroke(unknown, t); }, Kit.ease.inOut, function () { stop.style.opacity = 1; fade(true); }); }); }
       } };
     }
   });
@@ -143,22 +153,6 @@
         show(100);
         if (ctx.animate && ctx.forward) { show(0); ctx.later(700, function () { ctx.run(4000, function (t) { show(100 * t); }); }); }
       } };
-    }
-  });
-
-  L.scene({
-    id: 'boost-compare', ch: Deck.chapter.boost, title: 'Spam filter: tree, forest and boosting',
-    stepCount: 1,
-    build: function (body) {
-      var svg = L.full(body, 1456, 656, 'Errors on new mails and size of the three models'), COLOUR = ['--q', '--q', '--k'], X0 = 760, W = 480, max = Spam.models[0].wrong;
-      svg.append(L.type(0, -30, 'Spam filter', 46, { style: BOLD }), L.type(520, 60, 'size', 28, { 'text-anchor': 'middle', class: 't-ink2' }), L.type(X0, 60, 'wrong on ' + Spam.test.toLocaleString('en-US') + ' new mails', 28, { class: 't-ink2' }),
-        s('g', Spam.models.map(function (m, i) {
-          var y = 150 + i * 140, w = W * m.wrong / max;
-          return s('g', L.line(0, y - 60, 1456, y - 60, { class: 'g-tick' }), L.type(0, y + 14, m.name.charAt(0).toUpperCase() + m.name.slice(1), 38, { style: BOLD + ';fill:var(' + COLOUR[i] + ')' }), at(520, y + 2, m.leaves.toLocaleString('en-US') + ' leaves', 32, BOLD), at(520, y + 38, m.trees === 1 ? '1 tree' : m.trees + ' trees', 24, '', 't-ink2'),
-            L.rect(X0, y - 24, w, 50, { rx: 4, style: 'fill:var(' + COLOUR[i] + ')' }), L.type(X0 + w + 16, y + 13, m.wrong.toFixed(1) + ' %', 34, { style: BOLD }));
-        })),
-        L.type(1456, 600, 'computed on Spambase, ' + Spam.train.toLocaleString('en-US') + ' mails for training', 20, { 'text-anchor': 'end', class: 't-muted' }));
-      return {};
     }
   });
 })();

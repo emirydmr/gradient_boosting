@@ -10,6 +10,10 @@
     ['Spambase', 'Hopkins, Reeber, Forman, Suermondt. Spambase. UCI Machine Learning Repository, 1999. CC BY 4.0'],
     ['XGBoost', 'Chen, Guestrin. XGBoost: A Scalable Tree Boosting System. KDD 2016. arXiv:1603.02754'],
     ['LightGBM', 'Ke, Meng, Finley, Wang, Chen, Ma, Ye, Liu. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NIPS 2017'],
+    ['Tables', 'McElfresh, Khandagale, Valverde, Prasad, Feuer, Hegde, Ramakrishnan, Goldblum, White. When Do Neural Nets Outperform Boosted Trees on Tabular Data? NeurIPS 2023. arXiv:2305.02997'],
+    ['Tuning', 'Grinsztajn, Oyallon, Varoquaux. Why do tree-based models still outperform deep learning on tabular data? NeurIPS 2022. arXiv:2207.08815'],
+    ['Optuna', 'Akiba, Sano, Yanase, Ohta, Koyama. Optuna: A Next-generation Hyperparameter Optimization Framework. KDD 2019. arXiv:1907.10902'],
+    ['ISL', 'James, Witten, Hastie, Tibshirani. An Introduction to Statistical Learning. Springer, 2013 (collinearity: 3.3.3, trees and boosting: chapter 8)'],
     ['Trees', 'How the libraries grow a tree by default: xgboost.readthedocs.io (grow_policy), lightgbm.readthedocs.io (Features), catboost.ai/docs (Parameter tuning)'],
     ['M5', 'Makridakis, Spiliotis, Assimakopoulos. M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting 38(4), 2022, 1346–1364']
   ];

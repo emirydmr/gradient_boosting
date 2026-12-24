@@ -5,18 +5,17 @@
 [TalkScript_GradientBoosting.md](TalkScript_GradientBoosting.md).
 **Main paper:** Friedman, *Greedy Function Approximation: A Gradient Boosting Machine*, Annals of Statistics 2001
 ([paper/](paper/Friedman_2001_GradientBoostingMachine.pdf)).
-**Status:** chapters 0 to 5 are built, chapters 6 and 7 are planned here.
+**Status:** all chapters are built.
 
 ## The idea in one paragraph
 
 Gradient boosting builds a strong model from small decision trees. The first tree gives a rough prediction, the second tree is
-trained on its errors, the third on the errors that remain, and all of them are added up. The talk says this on the second slide
-and then goes there model by model. OLS is too linear for the sales data, multiple linear regression only adds effects up, and
-quadratic regression needs a shape chosen by hand. A decision tree is nonlinear without that, but a deep one overfits. A random
-forest averages many independent trees and removes the random errors, but not the errors all its trees share. Gradient boosting
-trains the trees one after another, each on what is still wrong, which is gradient descent in function space. The second part covers
-the libraries people use (XGBoost, LightGBM, CatBoost), where gradient boosting does well, with the Walmart sales competition M5 as
-the main example, and when a neural network is the better choice.
+trained on its errors, the third on the errors that remain, and all of them are added up. The talk goes there model by model. OLS is
+too linear for sales data, multiple linear regression only adds effects up and cannot use correlated features together, and quadratic
+regression needs a shape chosen by hand. A decision tree is nonlinear and picks its features itself, but a deep one overfits. A random
+forest averages many independent trees and removes the random errors, but not the errors all its trees share. Gradient boosting trains
+the trees one after another, each on what is still wrong, which is gradient descent in function space. XGBoost, LightGBM and CatBoost
+build their trees in different ways. How good the models are is shown with research papers only, and the talk ends with tuning.
 
 ## The thread: one model fixes the weakness of the one before
 
@@ -25,12 +24,12 @@ the main example, and when a neural network is the better choice.
 | 1 Linear models | OLS | sales | too linear, the Christmas weeks disappear |
 | | multiple linear regression | sales with promotions | effects are only added up, a promotion is worth the same in every week |
 | | quadratic regression | sales | one bend, and the terms are chosen by hand: 57 inputs give 1,653 of them |
-| 2 Decision tree | one tree (CART, 1984) | support chatbot, sales, spam filter | a deep tree overfits and changes with the data |
+| | multiple regression with many features | sales data set | correlated features make the coefficients unstable, some have to go |
+| 2 Decision tree | one tree (CART, 1984) | support chatbot, sales, sales data set, spam filter | a deep tree overfits and changes with the data |
 | 3 Random forest | many independent trees (Breiman, 2001) | sales (average), spam (vote) | an error that all trees share stays, so it needs many large trees |
 | 4 Gradient boosting | many trees in sequence (Friedman, 2001) | sales, spam | needs a learning rate and early stopping |
-| 5 XGBoost, LightGBM, CatBoost | the same method as a library | spam | |
-| 6 Results | M5 and other applications | Walmart sales, fraud, physics events | trends beyond the training data |
-| 7 Trees and neural networks | | tables; pictures, sound, text | |
+| 5 XGBoost, LightGBM, CatBoost | the same method, different trees | first tree of each library | |
+| 6 Results | research papers | 98 data sets, M5, tuning | |
 
 ## Style (Emir)
 
@@ -50,11 +49,16 @@ The YOLO talk is the model: [Story_YOLO.md](../you_only_look_once/Story_YOLO.md)
 - **Classification: spam filter.** Spambase, 4,601 real e-mails collected at Hewlett-Packard in 1999, 57 inputs per mail
   ([data/spambase/](data/spambase/README.md)). 3,067 mails for training, 1,534 for testing. One spam mail from the test set is
   followed through the random forest and gradient boosting.
+- **Sales data set.** The same store day by day: date, temperature, discount, public holiday, sales, and the features that follow
+  (month, week, weekday, days to Christmas, sales one week ago). Made up. The kind of features is the usual one, see the M5 paper.
+- **These examples explain, they never compare.** No scores, no "model A beats model B" from our own small models (Emir): they are not
+  tuned and the problems are too simple. Every comparison comes from a paper.
 - **Support chatbot.** Only the way into decision trees: a tree of rules written by hand. Invented for the slide.
 
 Sales: chart `L.sales` in `js/lib.js`, data and models in `js/store.js`, numbers for the notes from
 `node presentation/web/tools/store_simulation.mjs`. Spam: `node presentation/web/tools/spam_models.mjs` trains the models and writes
-`js/spam-data.js`. The three libraries: `tools/library_models.py` (needs Python packages, see the file) writes `js/library-data.js`.
+`js/spam-data.js`. `tools/library_trees.py` (needs Python packages, see the file)
+writes the first tree of each library to `js/library-data.js`.
 
 ## Colour code
 
@@ -74,103 +78,101 @@ Sales: chart `L.sales` in `js/lib.js`, data and models in `js/store.js`, numbers
 
 | # | Chapter | Minutes of speech | Content |
 |---|---|---|---|
-| 0 | Opening | 2.5 | The topic, the method in one picture, regression and classification, the sales data |
-| 1 | Linear models | 2.5 | OLS, multiple linear regression, quadratic regression |
-| 2 | Decision tree | 3.5 | Support chatbot, splits and leaves, several inputs, spam filter, overfitting |
-| 3 | Random forest | 2 | Average, vote, the error that averaging cannot remove |
-| 4 | Gradient boosting | 5 | Trees on the errors, learning rate, early stopping, gradient descent in function space, spam filter |
-| 5 | XGBoost, LightGBM, CatBoost | 2 | Who made them, what each one adds, fairly equal in accuracy |
-| 6 | Results | 3.5 | M5, other applications, time series |
-| 7 | Trees and neural networks | 1.5 | When to use which |
+| 0 | Opening | 2.5 | The topic, regression and classification, a sales data set and its features, the weekly sales |
+| 1 | Linear models | 4 | OLS, multiple linear regression, quadratic regression, each with its coefficients, many features |
+| 2 | Decision tree | 4.5 | Support chatbot, splits and leaves, all features, difference to the regression, spam filter, overfitting |
+| 3 | Random forest | 2 | Many different trees, average, vote, the error that averaging cannot remove |
+| 4 | Gradient boosting | 4 | Trees on the errors, learning rate, early stopping, gradient descent in function space, spam |
+| 5 | XGBoost, LightGBM, CatBoost | 2 | One real tree per library, what each paper adds |
+| 6 | Results | 2.5 | 98 data sets, M5, tuning and Optuna |
 
-Chapters 0 to 5 are measured (2,181 words at 130 words per minute, about 17 minutes), 6 and 7 are estimated. Together about 22
-minutes, so for a 20 minute talk something has to go.
+Measured with the notes: 2,898 words, about 22 minutes at 130 words per minute.
 
 ---
 
 ## 0 · Opening
 
-1. **Title.** Names the topic, the main paper and the libraries, and says what the talk covers.
-2. **Gradient boosting in one picture.** The sales with a model of 1, 3, 10 and 100 trees. Second click: the order of the talk,
-   linear models → decision tree (1984) → random forest (2001) → gradient boosting (2001). Breiman and Friedman are co-authors of
-   the 1984 book; in 2001 Breiman published the random forest and Friedman gradient boosting.
-3. **Regression and classification.** Regression predicts a number (week 50 → 98 thousand dollars), classification predicts a class
-   (mail → spam). Third click: other tasks of both kinds.
-4. **Sales data**, first one week, then all 104.
+1. **Title.** Names the topic, the main paper and the libraries, and says what the talk covers. Gradient boosting itself is not shown
+   before the tree is explained (Emir).
+2. **Regression and classification** side by side: a number (week 50 → 98 thousand dollars) and a class (mail → spam). Second click:
+   other tasks of both kinds.
+3. **Sales data set.** Three rows. Then the features from the date (year, month, week, day, weekday, weekend, days to Christmas), then
+   those from the other columns (promotion, sales one week ago, 4-week average).
+4. **Weekly sales**, first one week, then all 104. Only one feature, so that the models can be drawn.
 
 ## 1 · Linear models
 
+Every regression shows what it learned (Emir): b₀, b₁, b₂ with their standard errors, and the residual standard error in red like the
+errors in the chart. The tables explain one model, the talk does not rank the models by these numbers.
+
 1. **OLS.** The line with the smallest sum of squared errors, the errors drawn in red. Too linear: 69 in week 50, really 98 and 111.
-2. **Multiple linear regression.** Promotion as a second input gives two parallel lines, plus 7 in every week. Really it is plus 6 in
-   most weeks and plus 30 before Christmas. Said in the notes: correlated inputs make the coefficients unstable.
+2. **Multiple linear regression.** Promotion as a second input gives two parallel lines, plus 7.4 in every week. Really it is plus 6 in
+   most weeks and plus 30 before Christmas. A small table puts both next to each other, and these weeks are marked in the chart.
 3. **Quadratic regression.** 78 in week 50, but a parabola also goes up in January. Shapes are chosen by hand, and 57 inputs already
    give 1,653 quadratic terms.
+4. **Many features.** Correlated features are connected in red (month and week 0.96). The coefficients get unstable, so one of each
+   group stays. A table shows the coefficients with all features and with one of each group, in dollars per day. Said in the notes: the credit example of the textbook ISL, standard error twelve times larger, no longer significant.
 
 ## 2 · Decision tree
 
 1. **Support chatbot.** A simple chatbot from the time before language models, next to its decision tree, written by hand.
 2. **One split** after week 46, average 50 and 88. **Three splits, four leaves**: the weak start of the year and the end of the season.
-3. **Several inputs.** The tree finds on its own that a promotion before Christmas is worth more, 92 without and 118 with one.
-4. **Spam filter.** Splits on the dollar sign, "remove" and "hp". 11.5 percent of the test mails are wrong.
-5. **Overfitting.** 52 leaves, one for every week. A tree from two other years differs in many weeks.
+3. **All features.** A learned tree with eleven features. It picks days to Christmas, discount and weekday. The way of one Friday in
+   December is drawn.
+4. **Difference to the multiple regression** as a table: correlated features, weekday, temperature, discount before Christmas.
+5. **Spam filter.** Splits on the dollar sign, "remove" and "hp".
+6. **Overfitting.** The complete tree with 52 leaves, then its line on the chart. A tree from two other years differs in many weeks.
 
 ## 3 · Random forest
 
-1. **Average of many trees.** 100 deep trees, each on its own random sample of the weeks, close to the true pattern.
-2. **Vote of many trees.** A real spam mail without a dollar sign and without "remove", missed by the small tree. 89 of 100 trees
+1. **Many different trees.** Six real trees of the forest and what each says for week 50 (78 to 99), average of all 100: 91.
+2. **Average of many trees.** 100 deep trees, each on its own random sample of the weeks, close to the true pattern.
+3. **Vote of many trees.** A real spam mail without a dollar sign and without "remove", missed by the small tree. 89 of 100 trees
    say spam.
-3. **What averaging cannot fix.** 100 trees with one split each make the same error, and the average keeps it. The trees are
-   independent, no tree corrects another, so a forest needs many large trees.
+4. **What averaging cannot fix.** 100 trees with one split each make the same error, and the average keeps it. The trees are
+   independent, no tree corrects another. A normal forest uses deep trees for that reason.
 
 ## 4 · Gradient boosting
 
 1. **Trees on the errors.** Start with the average, 55. Tree 1 is trained on the errors: −4 up to week 46, +34 after. Tree 2 is
    trained on the remaining errors: −7 up to week 11, +2 after.
-2. **Learning rate.** 100 trees, each counted with 10 percent. For comparison the true pattern and the forest with one split per tree.
-   Said in the notes: a normal forest with deep trees does about as well on this small example.
-3. **Early stopping.** Trees with up to 8 leaves. The training error keeps falling, the error on 8 new years is lowest at 22 trees.
+2. **Learning rate.** 100 trees, each counted with 10 percent, then the true pattern.
+3. **Early stopping.** Seven real trees of the model above the error curves. On new data the error is lowest at tree 51 of 150, the
+   later trees fade out.
 4. **Gradient descent in function space.** Left gradient descent on the parameters, right the same step on the prediction: for the
    squared loss the negative gradient is the error, and the next tree approximates it. Then the sentence from the CatBoost paper and
    Friedman's wording from 2001.
 5. **Spam probability of one mail.** The mail from chapter 3, from 40 to 98 percent in 100 trees, with log loss.
-6. **Spam filter compared.** One deep tree 8.6 percent wrong, random forest 3.8, gradient boosting 4.6. The forest has 23,289 leaves,
-   boosting 387. Forest and boosting are close in accuracy, the difference is the size.
 
 ## 5 · XGBoost, LightGBM, CatBoost
 
-1. **Three libraries for the same method**, one per click, each with a small tree that shows the order of the splits by default.
+One slide per library. Left the first tree it really builds on the spam mails with eight leaves, numbered in the order of the splits,
+right what its paper adds. Nothing is compared here.
 
-   | Library | From | Grows a tree | What its paper adds |
-   |---|---|---|---|
-   | XGBoost (2016) | University of Washington | level by level | a penalty for complex trees, and a system that scales to very large data |
-   | LightGBM (2017) | Microsoft | the best leaf first | speed: skip most rows with a small error, bundle columns that are rarely used together |
-   | CatBoost (2018) | Yandex | the same split on a whole level | categories (city, product) without preparing them by hand, and protection against leaking the target |
+| Library | From | Grows a tree | What its paper adds |
+|---|---|---|---|
+| XGBoost (2016) | University of Washington | level by level | penalty γ · leaves + ½ λ · Σ w², a default side for missing values |
+| LightGBM (2017) | Microsoft | leaf by leaf, where the loss drops most | GOSS (keep rows with large gradients, sample the others), EFB (bundle features) |
+| CatBoost (2018) | Yandex | the same split on a whole level | categories as average target of earlier rows, ordered boosting |
 
-2. **Compared on the spam mails.** All three with default settings on ten random splits into training and test mails, one dot per run.
-   On average 4.7, 4.4 and 4.4 percent wrong, and the runs of one library are much further apart (3.7 to 5.5) than the libraries.
-   The message is Emir's: they are fairly equal. Said in the notes: published benchmarks disagree on the order, CatBoost is often a
-   little ahead, so start with the one you know.
+## 6 · Results
 
-## 6 · Results (planned)
-
-1. **M5, 2020.** Forecast 42,840 Walmart sales series for 28 days, 5,507 teams. 1st place: 220 LightGBM models, by an undergraduate
-   student. 2nd: LightGBM, with a neural network for the trend. 3rd: 43 neural networks. Shown as a plain results table.
-2. **Other applications** from the papers: Higgs events, insurance claims, malware, ad clicks, search ranking. What they have in
-   common is data in tables.
-3. **Time series.** The past becomes columns (sales yesterday, a week ago, weekday). A tree cannot predict values beyond the range
-   it was trained on, so a trend needs extra care, for example predicting the change.
-
-## 7 · Trees and neural networks (planned)
-
-For tables gradient boosting is a strong and cheap first choice. For pictures, sound and text neural networks learn the features
-themselves. On tables the difference is often small, and pretrained networks do very well on small tables. Closing: when to
-start with which model.
+1. **98 data sets.** McElfresh et al. 2023, average rank of the models of this talk after tuning. Said in the notes: the order of the
+   three libraries changes between benchmarks, they are fairly equal (Emir); neural networks are close; pictures, sound and text are a
+   task for neural networks.
+2. **M5, 2020.** 42,840 Walmart sales series, 28 days ahead, 5,507 teams. Four of the best five teams used LightGBM.
+3. **Hyperparameter tuning.** The original figure of Grinsztajn et al. 2022: with default settings the classic gradient boosting is
+   behind the random forest, after about 25 tried settings it is ahead. Then Optuna. End of the talk.
 
 ---
 
 ## Decided (Emir, 24 December 2026)
 
 - Say directly what the talk is about. No mystery, no question-and-answer style, no chapter slides (see Style).
+- Our own small models only explain, they are never scored or compared. Comparisons come from papers with tuned models.
+- Real trees are drawn: with all features, complete, in the forest, for early stopping and for each library.
+- The sales data set and its features are shown, then why a regression cannot use all of them.
+- Optuna and tuning come last.
 - The examples: sales for regression, something entirely different for classification. No ice cream, no coffee.
 - Order: OLS, multiple linear and quadratic regression with their problems, decision trees with simple chatbots as the way in,
   random forest and its limits, gradient boosting.
@@ -209,18 +211,22 @@ start with which model.
 | "Gradient boosting is essentially a process of constructing an ensemble predictor by performing gradient descent in a functional space." | CatBoost paper (NeurIPS 2018), §1 Introduction | Checked word for word, on the slides |
 | "numerical optimization in function space, rather than parameter space" | Friedman 2001, abstract | Checked word for word, on the slides |
 | Spambase: 4,601 mails, 57 inputs, Hewlett-Packard, 1999 | UCI, `data/spambase/spambase.DOCUMENTATION` | Checked, on the slides |
-| Spam filter, wrong on 1,534 test mails | Four leaves 11.5 %, one deep tree 8.6 % (226 leaves), random forest 3.8 % (100 trees, 23,289 leaves), boosting 4.6 % (100 trees with up to 4 leaves, rate 0.1, 387 leaves). `tools/spam_models.mjs` | Computed, own code, one split into training and test. Not a benchmark |
 | The spam mail | money 6.0 %, free 4.3 %, your 4.3 %, you 3.4 % of its words; forest 89 of 100 votes; boosting 40 → 98 % | Computed, on the slides |
 | The store | Made-up data, said on the slides; the models are real. Everything below: `tools/store_simulation.mjs` | Computed |
-| Week 50 | Real 98 and 111, true pattern 98. OLS 69, quadratic 78, four leaves 92, forest 91, boosting 94 | Computed; 69 and 78 on the slides |
 | Promotion | Multiple regression 7.4 in every week; true 6, and 30 in weeks 47 to 51; tree with depth 3 before Christmas 92 and 118 | Computed, on the slides |
 | How each library grows a tree by default | XGBoost parameter docs (`grow_policy`: depthwise), LightGBM docs, Features (leaf-wise, best-first), CatBoost docs, Parameter tuning (symmetric trees, also in the paper: "oblivious decision trees") | Checked 24 December 2026, on the slides. All three can be set to other ways |
 | XGBoost's penalty for complex trees | XGBoost paper, §2.1: number of leaves and size of the leaf values | Checked. By default only the second part is switched on, so say "can add" |
-| Three libraries on the spam mails | XGBoost 3.2.0 4.70 %, LightGBM 4.7.0 4.41 %, CatBoost 1.2.10 4.43 % wrong, average of ten random splits, each library from 3.7 to 5.5 %. Default settings. `tools/library_models.py` | Computed, on the slides. On the split of the slide before (split 1) all three get 3.7 %, by chance the same |
 | Quadratic terms for 57 inputs | 57 squares and 57 · 56 / 2 products = 1,653 | Computed, on the slides |
-| Distance from the true pattern | OLS 7.3, quadratic 7.2, four leaves 3.5, deep tree 3.1, forest with one split per tree 4.6, forest of deep trees 2.4, boosting (rate 0.1, 100 trees) 2.3 | Computed, in the notes in words |
-| Early stopping | Lowest error on 416 new weeks 4.69 at 22 trees, 5.24 at 200; training error 4.09 and 3.33 | Computed, on the slides |
-
-Say it fairly: a normal random forest uses deep trees and does as well as boosting, on the sales (2.4 against 2.3) and on the spam
-mails (3.8 against 4.6 percent). The advantage of boosting here is the much smaller model. The comparison with one split per tree
-only shows what averaging cannot fix.
+| Week 50 | Real 98 and 111; OLS 69, quadratic 78; first six trees of the forest 99, 90, 93, 78, 88, 92, average of 100 trees 91 | Computed, on the slides |
+| Correlations in the sales data set | month and week 0.96, month and days to Christmas −0.91, week and days to Christmas −0.94, weekday and weekend 0.79, discount and promotion 0.91 | Computed, on the slides |
+| Early stopping | Lowest error on new weeks at tree 51 of 150 (rate 0.05, up to 8 leaves) | Computed, on the slides |
+| Average ranks on 98 data sets: CatBoost 5.50, TabPFN 5.89, XGBoost 6.87, ResNet 7.65, random forest 8.26, LightGBM 8.46, decision tree 11.81, linear model 12.18 | McElfresh et al. 2023, Table 1 (accuracy, classification only, 19 models, at most 30 settings each: one default, 29 random with Optuna) | Checked, on the slides. By log loss (Table 6) the random forest is further behind: 10.57 against 8.38 for LightGBM. TabPFN is limited to training sets of 3,000 rows |
+| Default settings against tuning | Grinsztajn et al. 2022, Figure 1, regression (19 data sets, numerical features), original image `img/grinsztajn-2022-figure1-regression.jpg` | Checked, on the slides. With categorical features (Figure 2) the random forest is closer to boosting |
+| M5, best five: LightGBM 220 models; LightGBM 50 models adjusted with N-BEATS; 43 LSTM networks; LightGBM 40 models; LightGBM 7 models | M5 preprint, §4.2 | Checked, on the slides |
+| M5 data: date, weekday, week, month, year, special events and holidays, selling prices, SNAP days | M5 preprint, §3.2 | Checked, in the notes |
+| Correlated inputs: standard error of a coefficient 12 times larger, p-value 0.70, one variable dropped | James et al., An Introduction to Statistical Learning, §3.3.3, Table 3.11 (Credit data) | Checked, in the notes |
+| Trees need no dummy variables; boosting can overfit with too many trees, random forests do not | ISL, §§8.1.4 and 8.2 | Checked |
+| Optuna: tries settings, uses earlier results (TPE), stops unpromising trials early | Akiba et al. 2019, §3 | Checked, on the slides |
+| GOSS, EFB; ordered target statistics, ordered boosting; penalty, default direction for missing values | LightGBM paper §§3 and 4; CatBoost paper §§3 and 4; XGBoost paper §§2.1 and 3.4 | Checked, on the slides |
+| Regressions on the weekly sales, coefficient ± standard error, thousand dollars | OLS: b₀ 37.9 ± 2.3, week 0.631 ± 0.074, residual standard error 11.4. Multiple: b₀ 37.1 ± 2.2, week 0.660 ± 0.071, promotion 7.4 ± 2.5, residual 12.6 (139 weeks, so not the same data as OLS). Quadratic: b₀ 50.2 ± 3.1, week −0.74 ± 0.27, week² 0.0258 ± 0.0050, residual 10.2 | Computed, on the slides, same values with numpy |
+| Regression on the daily sales with all ten features or one of each group, dollars per day | Days to Christmas −7.1 ± 2.3 or −16.0 ± 0.8, weekday 362 ± 61 or 440 ± 38, discount 63 ± 18 or 82.1 ± 7.5; left out: month 172 ± 78, week 28 ± 23, weekend 412 ± 272, promotion 432 ± 382 | Computed, on the slides, same values with numpy. The weekday is a plain number 1 to 7 here |

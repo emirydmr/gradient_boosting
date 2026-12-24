@@ -75,21 +75,54 @@
     for (var y = 0; y < 2; y++) for (var w = 2 - y; w <= 52; w += 3) out.push({ week: w, promo: 1, sales: truth(w) + bonus(w) + 5 * normal(r) });
     return out;
   }
-  /** Least squares for sales = sum of coefficients times columns(row); returns the prediction, with .coef. */
+  /** The same store day by day, with the columns a sales data set has (date, temperature, discount, holiday) and what follows from them. */
+  function days(first, last, seed) {
+    var r = rng(seed), out = [], DAY = 864e5, HOLIDAYS = ['01-01', '05-01', '12-25', '12-26'], WEEKDAY = [.85, .85, .9, .95, 1.15, 1.35, .95], offer = 0, left = 0;
+    for (var t = Date.UTC(first, 0, 1); t <= Date.UTC(last, 11, 31); t += DAY) {
+      var d = new Date(t), y = d.getUTCFullYear(), weekday = d.getUTCDay() || 7, thursday = new Date(t + (4 - weekday) * DAY), day = Math.round((t - Date.UTC(y, 0, 1)) / DAY);
+      var xmas = Date.UTC(y, 11, 25); if (t > xmas) xmas = Date.UTC(y + 1, 11, 25);
+      if (!left && weekday === 1) { offer = r() < .3 ? [10, 20, 30][Math.floor(r() * 3)] : 0; left = 7; }   // promotions run from Monday to Sunday
+      if (left) left--;
+      var row = { date: d.toISOString().slice(0, 10), year: y, month: d.getUTCMonth() + 1, day: d.getUTCDate(), weekday: weekday, weekend: weekday > 5 ? 1 : 0,
+        week: Math.floor((thursday - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / DAY / 7) + 1, toChristmas: Math.round((xmas - t) / DAY),
+        temperature: Math.round(11 - 10 * Math.cos(2 * Math.PI * (day - 20) / 365) + 3 * normal(r)), discount: offer, promotion: offer ? 1 : 0, holiday: HOLIDAYS.indexOf(d.toISOString().slice(5, 10)) < 0 ? 0 : 1 };
+      var w = Math.min(52.5, day / 7 + .5);
+      row.sales = (truth(w) / 7 * WEEKDAY[weekday - 1] + bonus(w) / 7 * offer / 20) * (row.holiday ? .3 : 1) + .6 * normal(r);
+      out.push(row);
+    }
+    out.forEach(function (d, i) { d.lastWeek = out[Math.max(0, i - 7)].sales; });
+    return out;
+  }
+  /** Correlation of two columns. */
+  function correlation(rows, a, b) {
+    var x = rows.map(function (d) { return d[a]; }), y = rows.map(function (d) { return d[b]; }), mx = mean(x), my = mean(y), sxy = 0, sx = 0, sy = 0;
+    x.forEach(function (v, i) { sxy += (v - mx) * (y[i] - my); sx += (v - mx) * (v - mx); sy += (y[i] - my) * (y[i] - my); });
+    return sxy / Math.sqrt(sx * sy);
+  }
+  /** Least squares for sales = sum of coefficients times columns(row); returns the prediction, with .coef, their standard errors .se
+      and the residual standard error .sigma. */
   function leastSquares(rows, columns) {
-    var X = rows.map(columns), n = X[0].length, M = [];
-    for (var i = 0; i < n; i++) { M.push([]); for (var j = 0; j <= n; j++) M[i].push(X.reduce(function (s, x, k) { return s + x[i] * (j < n ? x[j] : rows[k].sales); }, 0)); }
-    for (var c = 0; c < n; c++) for (var q = 0; q < n; q++) if (q !== c) { var f = M[q][c] / M[c][c]; for (var m = c; m <= n; m++) M[q][m] -= f * M[c][m]; }
+    var X = rows.map(columns), n = X[0].length, M = [];   // M: X'X | X'y | identity, which becomes the inverse of X'X
+    for (var i = 0; i < n; i++) {
+      M.push([]); for (var j = 0; j <= n; j++) M[i].push(X.reduce(function (s, x, k) { return s + x[i] * (j < n ? x[j] : rows[k].sales); }, 0));
+      for (var u = 0; u < n; u++) M[i].push(u === i ? 1 : 0);
+    }
+    for (var c = 0; c < n; c++) for (var q = 0; q < n; q++) if (q !== c) { var f = M[q][c] / M[c][c]; for (var m = c; m <= 2 * n; m++) M[q][m] -= f * M[c][m]; }
     var coef = M.map(function (row, k) { return row[n] / row[k]; });
     function predict(row) { return columns(row).reduce(function (s, x, k) { return s + coef[k] * x; }, 0); }
-    predict.coef = coef; return predict;
+    predict.coef = coef;
+    predict.sigma = Math.sqrt(rows.reduce(function (s, d) { var e = d.sales - predict(d); return s + e * e; }, 0) / (rows.length - n));
+    predict.se = M.map(function (row, k) { return predict.sigma * Math.sqrt(row[n + 1 + k] / row[k]); });
+    return predict;
   }
   function sales(rows) { return rows.map(function (d) { return d.sales; }); }
 
   root.Store = {
-    truth: truth, bonus: bonus, weeks: weeks, promoWeeks: promoWeeks, ask: ask,
+    truth: truth, bonus: bonus, weeks: weeks, promoWeeks: promoWeeks, days: days, correlation: correlation, ask: ask,
     ols: function (rows) { return leastSquares(rows, function (d) { return [1, d.week]; }); },
     multiple: function (rows) { return leastSquares(rows, function (d) { return [1, d.week, d.promo]; }); },
+    /** Linear regression on any columns of the data set; coef[0] is the intercept. */
+    regression: function (rows, keys) { return leastSquares(rows, function (d) { return [1].concat(keys.map(function (k) { return d[k]; })); }); },
     quadratic: function (rows) { return leastSquares(rows, function (d) { return [1, d.week, d.week * d.week]; }); },
     tree: function (rows, depth, minLeaf, columns) { columns = columns || ['week']; return grow(rows, sales(rows), all(rows), depth, minLeaf || 1, columns.length, null, columns); },
     /** `count` trees, each on its own random sample of the weeks. */

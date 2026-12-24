@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270, BOLD = 'font-weight:700', BLUE = BOLD + ';fill:var(--q)';
-  Deck.sections('tree', [['Chatbots with fixed rules', 'tree-chatbot'], ['Splits and leaves', 'tree-split'], ['Several inputs', 'tree-inputs'], ['Spam filter', 'tree-spam'], ['Overfitting', 'tree-overfitting']]);
+  Deck.sections('tree', [['Chatbots with fixed rules', 'tree-chatbot'], ['Splits and leaves', 'tree-split'], ['All features', 'tree-features'], ['Spam filter', 'tree-spam'], ['Overfitting', 'tree-grown']]);
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   function name() { return L.name('Decision tree', 'var(--q)'); }
   function leaf(x, y, v) { return s('g', L.rect(x - 41, y - 26, 82, 52, { rx: 8, class: 'g-leaf forest' }), L.type(x, y + 10, String(Math.round(v)), 28, { 'text-anchor': 'middle', class: 't-mono t-q', style: 'font-weight:600' })); }
@@ -56,29 +56,44 @@
     }
   });
 
-  // The data of the multiple regression again. The right column shows the path of the tree that ends at the promotion.
+  /** A big learned tree: rules in boxes, predictions in the leaves. */
+  function big(tree, box, size) {
+    return L.tree(tree, Object.assign({ yesno: true, mark: function (e) {
+      if (e.leaf) return s('g', L.rect(e.x - 48, e.y - 30, 96, 60, { rx: 8, class: 'g-leaf forest' }), L.type(e.x, e.y + 11, e.node.value.toFixed(1), 30, { 'text-anchor': 'middle', class: 't-mono t-q', style: 'font-weight:600' }));
+      var str = L.rule(e.node), w = str.length * size * .5 + 40;
+      return s('g', L.rect(e.x - w / 2, e.y - 32, w, 64, { rx: 8, class: 'g-node' }), mid(e.x, e.y + size / 3, str, size));
+    } }, box));
+  }
   L.scene({
-    id: 'tree-inputs', ch: Deck.chapter.tree, title: 'Several inputs',
+    id: 'tree-features', ch: Deck.chapter.tree, title: 'A tree with all features',
     stepCount: 2,
     build: function (body, ctx) {
-      var c = L.sales(body, 'A tree with two inputs: the promotion counts more in the weeks before Christmas', 150), promos = L.promos(), tree = Store.tree(c.rows.concat(promos), 3, 2, ['week', 'promo']);
-      var season = tree.yes, promo = season.no;
-      if (tree.feature !== 'week' || season.feature !== 'week' || promo.feature !== 'promo') throw new Error('tree-inputs: the tree changed');
-      c.dots.forEach(function (e) { e.style.opacity = .3; });
-      var low = c.path('.forest'), high = c.path('.forest'); high.style.stroke = 'var(--z)';
-      [[low, 0], [high, 1]].forEach(function (k) { k[0].style.strokeWidth = 6; k[0].setAttribute('d', c.level(function (w) { return Store.ask(tree, { week: w, promo: k[1] }); })); });
-      c.layer.appendChild(low);
-      c.svg.appendChild(s('g', promos.map(function (d) { return s('circle', { cx: c.X(d.week), cy: c.Y(d.sales), r: 7, style: 'fill:var(--z)' }); })));
-      var x = [CX - 40, CX + 40, CX - 20], y = [120, 255, 390, 520];
-      c.svg.append(name(), mid(CX, 64, 'path to the weeks before Christmas', 24, '', 't-ink2'),
-        s('g', { show: '1' }, edge(x[0], y[0], x[1], y[1]), edge(x[1], y[1], x[2], y[2]), edge(x[2], y[2], x[2] - 80, y[3]), edge(x[2], y[2], x[2] + 80, y[3]),
-          L.type(x[0] + 60, 192, 'yes', 20, { class: 't-muted' }), L.type(x[1] - 50, 326, 'no', 20, { 'text-anchor': 'end', class: 't-muted' }), yesno(x[2], 460, 62),
-          box(x[0], y[0], week(tree), 160), box(x[1], y[1], week(season), 160), box(x[2], y[2], 'promotion', 160), leaf(x[2] - 80, y[3], promo.no.value),
-          s('g', L.rect(x[2] + 39, y[3] - 26, 82, 52, { rx: 8, class: 'g-leaf forest' }), L.type(x[2] + 80, y[3] + 10, String(Math.round(promo.yes.value)), 28, { 'text-anchor': 'middle', class: 't-mono', style: 'font-weight:600;fill:var(--z)' }))));
+      var svg = L.full(body, 1456, 656, 'A decision tree that was trained with all features of the sales data and picked four of them');
+      var FEATURES = ['year', 'month', 'week', 'day', 'weekday', 'weekend', 'toChristmas', 'temperature', 'discount', 'promotion', 'holiday'], tree = Store.tree(L.days(), 3, 10, FEATURES);
+      var drawn = big(tree, { x: 0, y: 70, w: 1456, h: 460 }, 28), day = L.days().filter(function (d) { return d.date === '2025-12-12'; })[0];
+      var way = L.way(drawn, function (n) { return day[n.feature] > n.cut ? 'yes' : 'no'; }, 'var(--q)', 9); way.path.setAttribute('data-show', '1');
+      drawn.g.insertBefore(way.path, drawn.g.lastChild);
+      svg.append(mid(728, -36, 'Decision tree with all features', 42, BLUE), drawn.g,
+        s('g', { show: '1' }, L.type(0, 612, 'Friday, 12 December, ' + day.discount + ' % discount: ' + way.end.node.value.toFixed(1) + ' thousand $', 30, { style: BOLD })),
+        L.type(1456, 612, 'sales per day, thousand $, made-up store', 20, { 'text-anchor': 'end', class: 't-muted' }));
       return { step: function (i) {
-        c.draw(low, 1); c.draw(high, 1);
-        if (i === 0 && ctx.animate && ctx.forward) { c.draw(low, 0); c.draw(high, 0); ctx.later(500, function () { ctx.run(1500, function (t) { c.draw(low, t); c.draw(high, t); }); }); }
+        drawn.only(function () { return true; });
+        if (i === 0 && ctx.animate && ctx.forward) for (var k = 0; k <= drawn.depth; k++) (function (k) { if (k) ctx.later(700 * k, function () { drawn.only(function (e) { return e.depth <= k; }); }); else drawn.only(function (e) { return !e.depth; }); })(k);
       } };
+    }
+  });
+
+  L.scene({
+    id: 'tree-regression', ch: Deck.chapter.tree, title: 'Multiple regression and decision tree',
+    stepCount: 1,
+    build: function (body) {
+      var svg = L.full(body, 1456, 656, 'How a multiple regression and a decision tree use the same features'), X = [0, 480, 1000];
+      svg.append(L.type(X[1], -20, 'Multiple regression', 40, { style: BOLD + ';fill:var(--bb)' }), L.type(X[2], -20, 'Decision tree', 40, { style: BLUE }), L.line(0, 16, 1456, 16, { class: 'g-axis' }),
+        [['correlated features', 'leave some out', 'takes the best split'], ['weekday', 'six yes/no columns', 'one column'], ['temperature', 'one straight line', 'any threshold'], ['discount before Christmas', 'extra term, by hand', 'two splits in a row']].map(function (r, k) {
+          var y = 100 + k * 124;
+          return s('g', L.type(X[0], y, r[0], 32, { class: 't-ink2' }), L.type(X[1], y, r[1], 36, {}), L.type(X[2], y, r[2], 36, {}), L.line(0, y + 52, 1456, y + 52, { class: 'g-tick' }));
+        }).reduce(function (g, e) { g.appendChild(e); return g; }, s('g')));
+      return {};
     }
   });
 
@@ -104,6 +119,22 @@
         L.rect(0, 612, 22, 22, { class: 'g-spam' }), L.type(32, 631, 'spam', 24, { class: 't-ink2' }), L.rect(110, 612, 22, 22, { class: 'g-ham' }), L.type(142, 631, 'other mails', 24, { class: 't-ink2' }),
         L.type(1456, 631, t.n.toLocaleString('en-US') + ' of ' + Spam.mails.toLocaleString('en-US') + ' real mails, Spambase, 1999', 20, { 'text-anchor': 'end', class: 't-muted' }));
       return {};
+    }
+  });
+
+  // The tree of the next slide, drawn completely. Thick: the first two levels, the small tree from before.
+  L.scene({
+    id: 'tree-grown', ch: Deck.chapter.tree, title: 'A tree that keeps splitting',
+    stepCount: 1,
+    build: function (body, ctx) {
+      var svg = L.full(body, 1456, 656, 'The complete decision tree for the weekly sales, split until every week has its own leaf'), full = Store.tree(L.weeks(), 99);
+      var drawn = L.tree(full, { x: 0, y: 40, w: 1456, h: 520, r: 8, colour: 'var(--q)' });
+      svg.append(L.type(0, -28, 'Decision tree', 42, { style: BLUE }), L.type(0, 16, 'split until every week has its own leaf', 28, { class: 't-ink2' }), drawn.g,
+        L.type(1456, -28, Store.leaves(full) + ' leaves', 42, { 'text-anchor': 'end', style: BOLD }), L.type(1456, 616, 'weekly sales, made-up store', 20, { 'text-anchor': 'end', class: 't-muted' }));
+      return { step: function () {
+        drawn.only(function () { return true; });
+        if (ctx.animate && ctx.forward) for (var k = 0; k <= drawn.depth; k++) (function (k) { if (k) ctx.later(260 * k, function () { drawn.only(function (e) { return e.depth <= k; }); }); else drawn.only(function (e) { return !e.depth; }); })(k);
+      } };
     }
   });
 

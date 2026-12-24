@@ -1,4 +1,4 @@
-/* Opening: title, agenda, the method in one picture, regression and classification, and the sales data. */
+/* Opening: title, agenda, regression and classification, and the sales data. */
 (function () {
   'use strict';
   var h = Kit.h, s = Kit.s, L = Deck.lib, CX = 1270;
@@ -58,42 +58,45 @@
   });
 
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
-  var BOLD = 'font-weight:700';
-
-  // The method in one picture, on the sales data of the regression slides, then the models of the talk in order.
-  L.scene({
-    id: 'opening-overview', ch: Deck.chapter.opening, title: 'Gradient boosting in one picture',
-    stepCount: 2,
-    build: function (body, ctx) {
-      var svg = L.full(body, 1456, 656, 'The same sales data with a model of 1, 3, 10 and 100 small trees'), rows = L.weeks(), model = Store.boost(rows, .5, 100);
-      var W = 316, H = 230, GAP = 64, TOP = 80;
-      var panels = [1, 3, 10, 100].map(function (n, k) {
-        var x0 = k * (W + GAP), X = function (w) { return x0 + W * w / 53; }, Y = function (v) { return TOP + H * (1 - (v - 25) / 90); }, d = '';
-        for (var w = .5; w <= 52.5; w += .1) d += (d ? 'L' : 'M') + X(w).toFixed(1) + ' ' + Y(model.at(w, n)).toFixed(1);
-        return s('g.tween', rows.map(function (e) { return s('circle', { cx: X(e.week), cy: Y(e.sales), r: 3.5, class: 'g-dot', style: 'opacity:.4' }); }), s('path', { d: d, class: 'g-line' }),
-          L.line(x0, TOP + H, x0 + W, TOP + H, { class: 'g-axis' }), mid(x0 + W / 2, TOP + H + 46, n + (n === 1 ? ' tree' : ' trees'), 32, BOLD));
-      });
-      var way = [['Linear models', '', 170, '--bb'], ['Decision tree', '1984', 520, '--q'], ['Random forest', '2001', 860, '--q'], ['Gradient boosting', '2001', 1240, '--k']];
-      svg.append(mid(728, -40, 'Gradient boosting', 50, BOLD + ';fill:var(--k)'), mid(728, 8, 'each new tree is trained on the remaining errors', 32, '', 't-ink2'), s('g', panels),
-        s('g', { show: '1' }, way.map(function (w) { return [mid(w[2], 530, w[0], 40, BOLD + ';fill:var(' + w[3] + ')'), mid(w[2], 570, w[1], 26, '', 't-ink2')]; }), [347, 690, 1035].map(function (x) { return mid(x, 530, '→', 40, '', 't-muted'); })));
-      return { step: function (i) {
-        panels.forEach(function (e) { e.style.opacity = 1; });
-        if (i === 0 && ctx.animate && ctx.forward) panels.forEach(function (e, k) { e.style.opacity = 0; ctx.later(500 + 900 * k, function () { e.style.opacity = 1; }); });
-      } };
-    }
-  });
+  var BOLD = 'font-weight:700', BLUE = BOLD + ';fill:var(--q)';
 
   L.scene({
     id: 'opening-tasks', ch: Deck.chapter.opening, title: 'Regression and classification',
-    stepCount: 3,
+    stepCount: 2,
     build: function (body) {
       var svg = L.full(body, 1456, 656, 'Regression predicts a number, classification predicts a class'), A = 344, B = 1112;
       function examples(x, list) { return list.map(function (str, i) { return mid(x, 430 + i * 46, str, 32, '', 't-ink2'); }); }
       svg.append(
         mid(A, -10, 'Regression', 54, BOLD), mid(A, 40, 'predicts a number', 32, '', 't-ink2'), mid(A, 210, 'week 50  →  ' + Math.round(L.weeks().filter(function (d) { return d.week === 50; })[0].sales), 66, BOLD), mid(A, 270, 'sales of a store, thousand $', 28),
-        s('g', { show: '1' }, L.line(728, -60, 728, 560, { class: 'g-tick' }), mid(B, -10, 'Classification', 54, BOLD), mid(B, 40, 'predicts a class', 32, '', 't-ink2'),
+        s('g', L.line(728, -60, 728, 560, { class: 'g-tick' }), mid(B, -10, 'Classification', 54, BOLD), mid(B, 40, 'predicts a class', 32, '', 't-ink2'),
           L.mail(B - 140, 188, 2.2, true), mid(B + 70, 210, '→  spam', 66, BOLD), mid(B, 270, 'spam filter for e-mails', 28)),
-        s('g', { show: '2' }, examples(A, ['house prices', 'delivery times', 'electricity demand']), examples(B, ['payment fraud', 'medical diagnosis', 'customer churn'])));
+        s('g', { show: '1' }, examples(A, ['house prices', 'delivery times', 'electricity demand']), examples(B, ['payment fraud', 'medical diagnosis', 'customer churn'])));
+      return {};
+    }
+  });
+
+  // Three days of the made-up store as a table, then what follows from one of them.
+  L.scene({
+    id: 'opening-dataset', ch: Deck.chapter.opening, title: 'A sales data set',
+    stepCount: 3,
+    build: function (body) {
+      var svg = L.full(body, 1456, 656, 'Three rows of a sales data set and the features that follow from the date and from the other columns');
+      var all = L.days(), at = all.findIndex(function (d) { return d.date === '2025-12-12'; }), d = all[at], X = [0, 380, 700, 960, 1456];
+      function row(y, cells, style, cls) { return s('g', cells.map(function (c, k) { return L.type(X[k], y, c, 32, { 'text-anchor': k === 4 ? 'end' : 'start', style: style || '', class: cls || '' }); })); }
+      function yes(v) { return v ? 'yes' : 'no'; }
+      svg.append(L.type(0, -28, 'Sales data set', 46, { style: BOLD }), row(48, ['date', 'temperature', 'discount', 'public holiday', 'sales, thousand $'], '', 't-ink2'), L.line(0, 68, 1456, 68, { class: 'g-axis' }),
+        L.rect(-16, 134, 1488, 58, { rx: 8, show: '1', style: 'fill:var(--q-soft)' }),
+        all.slice(at - 1, at + 2).map(function (e, k) { return row(116 + 58 * k, [e.date, String(e.temperature).replace('-', '−') + ' °C', e.discount + ' %', yes(e.holiday), e.sales.toFixed(1)], k === 1 ? BOLD : ''); }).reduce(function (g, e) { g.appendChild(e); return g; }, s('g')));
+      function features(y, head, list, show) {
+        return s('g', { show: show }, L.type(0, y, head, 28, { style: BLUE }), list.map(function (f, k) {
+          var x = k * 210, w = 196;
+          return s('g', L.rect(x, y + 22, w, 92, { rx: 10, style: 'fill:none;stroke:var(--q);stroke-width:2.5' }), mid(x + w / 2, y + 58, f[0], 22, '', 't-ink2'), mid(x + w / 2, y + 97, f[1], 32, BOLD));
+        }));
+      }
+      var month = all.slice(at - 28, at).reduce(function (a, e) { return a + e.sales; }, 0) / 28;
+      svg.append(features(322, 'from the date', [['year', d.year], ['month', d.month], ['week', d.week], ['day', d.day], ['weekday', L.weekday(d.weekday)], ['weekend', yes(d.weekend)], ['days to Christmas', d.toChristmas]].map(function (f) { return [f[0], String(f[1])]; }), '1'));
+      var more = features(502, 'from the other columns', [['promotion', yes(d.promotion)], ['one week ago', d.lastWeek.toFixed(1)], ['4-week average', month.toFixed(1)]], '2');
+      svg.append(more, L.type(1456, 616, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
       return {};
     }
   });

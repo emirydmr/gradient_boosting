@@ -199,6 +199,42 @@
       draw: function (p, t) { p.style.strokeDasharray = t < 1 ? '1 1' : ''; p.style.strokeDashoffset = t < 1 ? 1 - t : ''; }
     };
   };
+  /** Draws a learned tree ({no, yes} in every node, leaves without them) into the box {x, y, w, h}: leaves evenly spread, every node
+      above the middle of its children. mark(entry) draws a node or leaf (default: dots and small squares in `colour`), yesno: labels on
+      the branches. Returns {g, list, depth, only(test)}; entry: {node, leaf, depth, parent, side, x, y}. */
+  L.tree = function (root, o) {
+    var list = [], leaves = 0, depth = 0, edges = s('g'), marks = s('g'), r = o.r || 6;
+    (function walk(n, d, parent, side) {
+      var e = { node: n, depth: d, parent: parent, side: side, leaf: !n.no }; list.push(e); depth = Math.max(depth, d);
+      if (e.leaf) e.u = leaves++; else { var a = walk(n.no, d + 1, e, 'no'), b = walk(n.yes, d + 1, e, 'yes'); e.u = (a.u + b.u) / 2; }
+      return e;
+    })(root, 0, null, '');
+    list.forEach(function (e) { e.x = o.x + o.w * (e.u + .5) / leaves; e.y = o.y + o.h * e.depth / Math.max(1, o.levels || depth); });
+    list.forEach(function (e) {
+      var p = e.parent, small = { style: 'fill:' + o.colour + (e.leaf ? ';fill-opacity:.35;stroke:' + o.colour + ';stroke-width:' + r / 4 : '') };
+      e.edge = p ? s('g.tween', L.line(p.x, p.y, e.x, e.y, { class: 'g-edge', style: o.mark ? '' : 'stroke-width:' + Math.max(1, r / 3) }),
+        o.yesno ? L.type(Kit.lerp(p.x, e.x, .5) + (e.side === 'no' ? -24 : 24), Kit.lerp(p.y, e.y, .5) + 2, e.side, 18, { 'text-anchor': e.side === 'no' ? 'end' : 'start', class: 't-muted' }) : null) : null;
+      e.mark = s('g.tween', o.mark ? o.mark(e) : e.leaf ? L.rect(e.x - r, e.y - r, 2 * r, 2 * r, Object.assign({ rx: r / 3 }, small)) : s('circle', Object.assign({ cx: e.x, cy: e.y, r: r }, small)));
+      if (e.edge) edges.appendChild(e.edge);
+      marks.appendChild(e.mark);
+    });
+    return { g: s('g', edges, marks), list: list, depth: depth,
+      only: function (test) { list.forEach(function (e) { var v = test(e) ? 1 : 0; e.mark.style.opacity = v; if (e.edge) e.edge.style.opacity = v; }); } };
+  };
+  /** A thick line along the way of one row through a drawn tree; next(node): 'yes' or 'no'. */
+  L.way = function (tree, next, colour, width) {
+    var e = tree.list[0], d = 'M' + e.x + ' ' + e.y;
+    while (!e.leaf) { var side = next(e.node); e = tree.list.filter(function (c) { return c.parent === e && c.side === side; })[0]; d += 'L' + e.x.toFixed(1) + ' ' + e.y.toFixed(1); }
+    return { path: s('path', { d: d, style: 'fill:none;stroke:' + colour + ';stroke-width:' + width + ';stroke-linejoin:round;stroke-linecap:round' }), end: e };
+  };
+  /** Name of a column of the sales data on the slides, and of a split on it. */
+  var DAYS = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], COLUMN = { toChristmas: 'days to Christmas', lastWeek: 'sales one week ago', holiday: 'public holiday' };
+  L.column = function (key) { return COLUMN[key] || key; };
+  L.rule = function (n) { return L.column(n.feature) + ' > ' + (n.feature === 'weekday' ? DAYS[Math.floor(n.cut)] : Math.floor(n.cut) + (n.feature === 'discount' ? ' %' : '')); };
+  L.weekday = function (k) { return DAYS[k]; };
+  var DAILY = null;
+  /** The made-up store day by day, two years. */
+  L.days = function () { return DAILY || (DAILY = Store.days(2024, 2025, 7)); };
   /** An envelope centred on (x, y), 60 x 42 at k = 1; spam in its colour, other mails grey. */
   L.mail = function (x, y, k, spam) {
     return L.place(s('g.m-mail' + (spam ? '.spam' : ''), L.rect(-30, -21, 60, 42, { rx: 5 }), s('path', { d: 'M-28 -18L0 4L28 -18' })), x, y, k || 1);

@@ -7,60 +7,67 @@ Edit the speaker notes below. Keep each scene ID comment. Text before the first 
 ### Gradient Boosting
 <!-- scene: title -->
 
-Hey everyone. My topic today is gradient boosting. The main paper is Greedy Function Approximation: A Gradient Boosting Machine, by Jerome Friedman, from 2001, and you probably know it through libraries like XGBoost, LightGBM and CatBoost. It's one of the standard methods for data that comes in tables. I'll show you how it works step by step, how it's different from a random forest, and when you'd pick it over a neural network.
+Hey everyone. My topic today is gradient boosting. The main paper is Greedy Function Approximation: A Gradient Boosting Machine, by Jerome Friedman, from 2001, and you probably know it through libraries like XGBoost, LightGBM and CatBoost. It's one of the standard methods for data that comes in tables. We'll start with linear regression, then look at a single decision tree, then at many trees, first the random forest and then gradient boosting. At the end I'll show you what research papers say about how good these models are.
 
 ### Agenda
 <!-- scene: agenda hidden -->
 
 Quick roadmap: linear models, decision trees, random forests, and then gradient boosting.
 
-### Gradient boosting in one picture
-<!-- scene: opening-overview -->
-
-This is the whole method in one picture. The dots are data, in this case weekly sales, and the orange line is the model. With one small tree the model is very rough. Every new tree is trained on the errors that are still left, and with a hundred trees the line follows the data pretty well.
-
-▶ We'll go there in this order: linear models, a single decision tree, the random forest, and gradient boosting. Fun detail: Leo Breiman and Jerome Friedman wrote the decision tree book together in 1984. In 2001 Breiman published the random forest and Friedman published gradient boosting.
-
 ### Regression and classification
 <!-- scene: opening-tasks -->
 
-Gradient boosting works for two kinds of tasks. The first one is regression, where the model predicts a number. My example for that is sales, so how much a store sells in a given week.
-
-▶ The second one is classification, where the model predicts a class. My example for that is a spam filter, so a mail is either spam or not.
+All the models today work for two kinds of tasks. In regression the model predicts a number, and my example for that is sales, so how much a store sells in a given week. In classification the model predicts a class, and my example is a spam filter, so a mail is either spam or not.
 
 ▶ Other regression tasks are house prices, delivery times or electricity demand. Other classification tasks are payment fraud, medical diagnosis, or whether a customer is about to leave.
 
-### Regression data: weekly sales
+### A sales data set
+<!-- scene: opening-dataset -->
+
+This is what a sales data set looks like. One row per day, with the date, the temperature, the discount, whether it's a public holiday, and the sales. The numbers are from a store I made up, but real ones have the same kind of columns. Walmart for example published theirs for a competition, with dates, events, prices and promotions.
+
+▶ You can get a lot more out of these columns. From the date alone we get the year, the month, the week, the weekday, whether it's a weekend, and how many days are left until Christmas. These are called features.
+
+▶ The other columns give us more of them, like whether there's a promotion, what we sold one week ago, or the average of the last four weeks.
+
+### Weekly sales
 <!-- scene: opening-sales -->
 
-Let's start with the sales. This dot is one week, week fifty, so shortly before Christmas, and the store sold for ninety-eight thousand dollars.
+To be able to draw the models, I start with only one feature, the week of the year. This dot is week fifty, shortly before Christmas, and the store sold for ninety-eight thousand dollars.
 
-▶ And these are two years, a hundred and four weeks. I made this store up, so I know the true pattern behind it: January is weak, there's a small dip in summer, and before Christmas sales almost double.
+▶ And these are two years, a hundred and four weeks. January is weak, there's a small dip in summer, and before Christmas sales almost double.
 
 ## Linear models
 
 ### OLS
 <!-- scene: line-ols -->
 
-The first model everybody tries is a straight line, fitted with OLS, ordinary least squares. The red lines are the errors, the distance between each week and the line. OLS squares them, adds them up, and picks the line where this sum is the smallest.
+The first model everybody tries is a straight line, fitted with OLS, ordinary least squares. The red lines are the errors, the distance between each week and the line. OLS squares them, adds them up, and picks the line where this sum is the smallest. b zero is where the line starts, about thirty-eight thousand dollars, and b one says that every week adds about six hundred and thirty dollars. The standard error next to it tells us how uncertain a coefficient is. And the residual standard error is the typical distance between the real sales and the line, about eleven thousand dollars.
 
-▶ For our data it's too linear. In week fifty it predicts sixty-nine, and the store really sold ninety-eight and a hundred and eleven. The line goes up a little over the year, and the Christmas weeks just disappear in it.
+▶ For our data it's too linear. In week fifty it predicts sixty-nine, and the store really sold ninety-eight and a hundred and eleven, so it's off by around thirty and forty, much more than the typical error. The line goes up a little over the year, and the Christmas weeks just disappear in it.
 
 ### Multiple linear regression
 <!-- scene: line-multiple -->
 
-The next step is multiple linear regression, so we add more inputs. Here I added weeks with a promotion, in teal. The model gets one more coefficient for the promotion, and what comes out is two parallel lines.
+The next step is multiple linear regression, so we add more inputs. Here I added weeks with a promotion, in teal. The model gets one more coefficient, b two, for the promotion. It's seven point four with a standard error of two point five, and what comes out is two parallel lines.
 
-▶ That's the problem with it. The effects are only added up, so a promotion is worth plus seven in every week of the year. In reality it's plus six in most weeks and plus thirty before Christmas. You can add such a combination by hand, but then you have to know it before. And when the inputs are correlated with each other, the coefficients also get unstable.
+▶ That's the problem with it. The effects are only added up, so a promotion is worth plus seven point four in every week of the year. In reality it's plus six in most weeks and plus thirty in the marked weeks before Christmas. You can add such a combination by hand, but then you have to know it before.
 
 ### Quadratic regression
 <!-- scene: line-quadratic -->
 
-We can also bend the line by adding week squared, that's quadratic regression. It's still least squares, only with one more column.
+We can also bend the line by adding week squared, that's quadratic regression. It's still least squares, only with one more column. b two is positive, so the curve bends upwards. b one is negative now, but both columns contain the week, so you can only read the two together.
 
 ▶ It's a bit better, seventy-eight in week fifty. But a parabola only has one bend, and it's symmetric, so to get higher in December it also has to go up in January, which is the weakest month.
 
 ▶ You can go on with higher powers, but you always have to choose the shape by hand. And it gets out of control with many inputs. The spam data I'll show you later has fifty-seven inputs, and that's already more than sixteen hundred quadratic terms.
+
+### Multiple linear regression with many features
+<!-- scene: line-features -->
+
+Now back to all the features from before. It would be nice to put every feature into the regression that has a significant effect, but that doesn't work so easily. Many of them say almost the same thing. If I know the week, I also know the month, and the red numbers show how strongly they're correlated.
+
+▶ With correlated features the regression can't tell which one the effect belongs to, so the coefficients get unstable. With all features, the week and the promotion have a standard error almost as large as the coefficient itself, so they don't look significant. If I keep only one of each group, the coefficient for the days to Christmas goes from minus seven to minus sixteen dollars, and its standard error is only a third. In a textbook example with credit data, one similar input makes the standard error even twelve times larger. So you leave features out, and the information in them is lost.
 
 ## Decision tree
 
@@ -85,12 +92,17 @@ Back to the sales. The algorithm goes through all possible weeks and takes the s
 
 Then it splits each side again in the same way. It finds the weak weeks at the beginning of the year, and it finds that everything is over after week fifty-one. The boxes at the bottom are called leaves, and each leaf holds one prediction. So the model is nonlinear, and we didn't have to tell it any shape.
 
-### Several inputs
-<!-- scene: tree-inputs -->
+### A tree with all features
+<!-- scene: tree-features -->
 
-It also works with several inputs. This is the promotion data again, with one tree for both inputs.
+It works the same way with many features. This tree got all eleven of them from the calendar, the weather and the promotions, and at every node the algorithm tried all of them and took the best split. It starts with the days until Christmas, then it looks at the discount or the weekday. It never used the month or the week, and that's no problem.
 
-▶ This is one path through the tree. It first goes to the weeks before Christmas, and only there it splits on the promotion, ninety-two without and a hundred and eighteen with one. The regression needed that combination written in by hand, the tree finds it on its own. That's why trees are good for complex problems with many inputs.
+▶ This is the way of one day through the tree, a Friday in December with a twenty percent discount. The discount only matters on the Christmas side here. In the regression we'd have to add that combination by hand, the tree finds it on its own.
+
+### Multiple regression and decision tree
+<!-- scene: tree-regression -->
+
+So here's the difference in short. In the regression I leave out correlated features, the tree just takes the one with the best split. The weekday as a plain number only gets one straight line from Monday to Sunday, so normally it becomes six yes-no columns, and in the tree it stays one column. The temperature gets one straight line, the tree can split it anywhere. And a combination like discount and Christmas is an extra term in the regression, in the tree it's two splits in a row. That's why trees are good for complex, nonlinear problems.
 
 ### Spam filter
 <!-- scene: tree-spam -->
@@ -99,44 +111,56 @@ The same algorithm works for classification. This is real data, forty-six hundre
 
 ▶ The first split is the dollar sign. Mails with dollar signs are mostly spam.
 
-▶ On the left the next split is the word remove, as in, reply with remove to leave this list. On the right it's hp, because mails that talk about HP were normal work mails there. Each leaf predicts the majority. This small tree already gets almost ninety percent of new mails right.
+▶ On the left the next split is the word remove, as in, reply with remove to leave this list. On the right it's hp, because mails that talk about HP were normal work mails there. Each leaf predicts the majority.
+
+### A tree that keeps splitting
+<!-- scene: tree-grown -->
+
+These trees were small because I stopped them early. If we let the tree for the weekly sales split as long as it wants, it looks like this, with fifty-two leaves, one for every week.
 
 ### Overfitting
 <!-- scene: tree-overfitting -->
 
-The weakness of a single tree is overfitting. If we let it split as long as it wants, every week gets its own leaf, and the tree learns the random ups and downs too.
+On the chart it goes through the average of every single week, so it learns the random ups and downs too. That's overfitting.
 
 ▶ This is the same store in two other years. In many weeks the tree now says something different, although the pattern behind it is the same. So a single deep tree isn't very reliable.
 
 ## Random forest
 
+### Many different trees
+<!-- scene: forest-trees -->
+
+The proven solution for that is the random forest, published by Leo Breiman in 2001. We train a hundred trees, and each one gets its own random sample of the weeks. These are six of them, and they all look different.
+
+▶ For a prediction we ask every tree. For week fifty these six say something between seventy-eight and ninety-nine, and the forest takes the average of all hundred trees.
+
 ### Average of many trees
 <!-- scene: forest-average -->
 
-The proven solution for that is the random forest. We train a hundred deep trees, each one on its own random sample of the weeks. The thin lines are single trees, the thick line is their average, and it gets calmer with more trees.
+On the chart the thin lines are single trees and the thick line is their average. It gets calmer with more trees.
 
-▶ Green is the true pattern. The forest is quite close to it, because the random errors of the single trees cancel out. Only the sharp drop in the last week gets lost.
+▶ Green is the true pattern, which I know because I made the store up. The random errors of the single trees cancel out, and the average is closer to the pattern than one tree.
 
 ### Vote of many trees
 <!-- scene: forest-vote -->
 
-In classification the trees vote. This is a real spam mail that the forest has never seen. It has a lot of money and free in it, but no dollar sign and no remove, so the small tree from before misses it.
+In classification the trees vote. This is a real spam mail. It has a lot of money and free in it, but no dollar sign and no remove, so the small tree from before misses it.
 
 ▶ In the forest eighty-nine of a hundred trees say spam. Each tree looks at other words, so together they recognise it.
 
 ### What averaging cannot fix
 <!-- scene: forest-shared-error -->
 
-Random forests are a safe choice, but they have one weakness. All trees are trained independently, and averaging only removes random errors. To make that visible, these are a hundred very small trees with only one split each.
+There's one thing averaging can't do. The trees are trained independently, so no tree knows what the others got wrong. To make that visible, these are a hundred very small trees with only one split each.
 
-▶ They all make the same error, so it's still there in the average, in red. January is too high and the Christmas peak is too low, and more trees don't help, because no tree knows what the others got wrong. That's why a forest needs big, deep trees, and it becomes a large model.
+▶ They all make the same error, in red, so it's still there in the average, no matter how many trees we add. A normal forest avoids that by using deep trees. Gradient boosting has another idea.
 
 ## Gradient boosting
 
 ### Tree 1 on the errors of the average
 <!-- scene: boost-tree-1 -->
 
-Gradient boosting takes the same small trees, but trains them one after another. We start with the simplest prediction, the average of all weeks, fifty-five thousand. The red lines are the errors.
+Gradient boosting, published by Jerome Friedman in the same year, takes these small trees and trains them one after another. We start with the simplest prediction, the average of all weeks, fifty-five thousand. The red lines are the errors.
 
 ▶ The first tree is trained on these errors, not on the sales. It splits after week forty-six. Before that the average was about four too high, and in the Christmas weeks it was thirty-four too low.
 
@@ -157,16 +181,14 @@ We add that as well, and the model already has three levels with only two splits
 
 In practice we don't add the full correction. Here each tree only counts ten percent, and that number is called the learning rate. We need more trees that way, but a single tree can't do much damage, and the model usually does better on new data. This is the model with a hundred trees.
 
-▶ In green again the true pattern.
-
-▶ And in blue the random forest from before with the same kind of tree, one split each. Averaging keeps the shared error, boosting corrects it step by step. To be fair, a forest with deep trees does about as well as boosting on this small example.
+▶ In green again the true pattern. The small trees can follow it now, because each one works on what is still wrong.
 
 ### Early stopping
 <!-- scene: boost-early-stopping -->
 
-Boosting can overfit too, if we add too many trees. For this I took slightly bigger trees, with up to eight leaves, like people use in practice. The error on the training data keeps falling with every tree.
+Boosting can overfit too, if we add too many trees. At the top you see some of the trees the model really built, the first one, the twenty-fifth, and so on. They're slightly bigger now, with up to eight leaves. The error on the training data keeps falling with every tree.
 
-▶ On new data the error falls at first, and after about twenty trees it rises again. So you keep some data aside, watch this curve, and stop at the lowest point. That's called early stopping. A random forest doesn't need this, because more trees don't make it overfit.
+▶ On new data the error falls at first, and then it slowly rises again. The later trees only learn the noise. So you keep some data aside, watch this curve, stop at the lowest point, and don't use the trees after it. That's called early stopping. A random forest doesn't need this, because more trees don't make it overfit.
 
 ### Gradient descent in function space
 <!-- scene: boost-gradient -->
@@ -182,26 +204,49 @@ Now to the name. You know gradient descent from neural networks. The loss depend
 
 For the spam filter we use the log loss, and the trees move a probability. This is the spam mail from before. It starts at forty percent, because that's the share of spam in the training data. Every tree moves it a little, and after a hundred trees the model says ninety-eight percent spam.
 
-### Spam filter: tree, forest and boosting
-<!-- scene: boost-compare -->
-
-And this is the comparison on fifteen hundred new mails. A single deep tree gets eight point six percent wrong. The forest and boosting are close together, three point eight and four point six, and with so few mails I wouldn't call that a clear difference. But look at the size. The forest has more than twenty-three thousand leaves, boosting has less than four hundred. Small trees are enough, because each one works on what the others got wrong.
-
 ## Libraries
 
-### XGBoost, LightGBM and CatBoost
-<!-- scene: library-three -->
+### XGBoost
+<!-- scene: library-xgboost -->
 
-In practice you don't program this yourself. There are three popular libraries, and all of them do what I just showed you, trees trained on the errors with a learning rate. The first one is XGBoost, from the University of Washington. Kaggle published twenty-nine winning solutions in 2015, and seventeen of them used it. By default it grows a tree level by level, and it can add a penalty for complex trees to the loss, so it overfits less.
+In practice you don't program this yourself. There are three popular libraries, and all of them do what I just showed you. The difference is in how they build the trees. This is the first tree each of them builds on the spam mails. XGBoost, from the University of Washington, grows level by level, so it finishes one level before it starts the next.
 
-▶ LightGBM came from Microsoft one year later. It always splits the leaf where the loss drops the most, so a tree can get deep on one side. It's built for speed, which helps when you have millions of rows.
+▶ Its paper adds a penalty for complex trees to the loss, with the number of leaves and the size of their values. And it can deal with missing values, every split learns to which side they should go.
 
-▶ CatBoost is from Yandex. It uses the same split on a whole level, so the trees are symmetric and very fast when they predict. And it can handle categories, like a city or a product, without us turning them into numbers first.
+### LightGBM
+<!-- scene: library-lightgbm -->
 
-### Three libraries on the spam mails
-<!-- scene: library-equal -->
+LightGBM is from Microsoft and grows leaf by leaf. It always splits the leaf where the loss drops the most, no matter on which level. You can see it here, after the fourth split it goes deeper on one side.
 
-In accuracy I think they're fairly equal. I trained all three on the spam mails with their default settings, ten times, every time with another random split into training and test mails. Each dot is one of these runs. On average they get between four point four and four point seven percent wrong, and the runs of one library are much further apart than the libraries are from each other. In published benchmarks the order changes too, CatBoost is often a little ahead. So I'd start with the one you already know, and look at LightGBM for very large tables and at CatBoost when there are many categories.
+▶ It's built for speed. GOSS means that it keeps the rows with large gradients, so the ones that are still wrong, and only takes a sample of the others. EFB bundles features that are almost never used at the same time.
+
+### CatBoost
+<!-- scene: library-catboost -->
+
+CatBoost is from Yandex. It uses the same split on a whole level, so the trees are symmetric, which makes predictions very fast.
+
+▶ The name comes from categories, like a city or a product. CatBoost replaces them with the average target of the rows that came before, so a row never sees its own answer. Ordered boosting uses the same idea for the errors.
+
+## Results
+
+### Models compared on 98 data sets
+<!-- scene: results-models -->
+
+To see how good these models are, I'd rather look at research than at my own small examples. This study from 2023 compares nineteen models on ninety-eight classification data sets, and every model was tuned with up to thirty settings. You see the average rank, so further left is better. The linear model and the single tree are at the end. The random forest is in the middle, about level with LightGBM, and XGBoost and CatBoost are ahead of it. Between the three libraries the order changes from benchmark to benchmark, so I'd call them fairly equal. Neural networks aren't far behind, and a pretrained one, TabPFN, is in second place, but it's made for small tables. For pictures, sound and text you'd take a neural network anyway.
+
+### M5: forecasting Walmart sales
+<!-- scene: results-m5 -->
+
+And this is the real sales problem. In the M5 competition Walmart gave out more than forty-two thousand time series, and over five thousand teams had to forecast the next twenty-eight days.
+
+▶ Four of the best five teams used LightGBM. The winner was an undergraduate student who averaged several LightGBM models. The second one used a neural network on top to get the trend right, and the third one used only neural networks.
+
+### Hyperparameter tuning
+<!-- scene: results-tuning -->
+
+One last thing, because it matters for all these comparisons. Gradient boosting has many settings, like the learning rate, the number of trees and their depth. This is the original figure from a paper with nineteen regression data sets. From left to right they try more and more settings for each model, and the dotted lines are the defaults. With the default settings the classic gradient boosting is behind the random forest, and after about twenty-five tries it's ahead. XGBoost also gets a lot better. So a comparison with default settings doesn't tell you much.
+
+▶ You don't do that by hand. Optuna is a library for it. You tell it which settings it may change, it tries one combination after another on validation data, uses the results to choose the next one, and stops bad ones early. That's it from me, thank you, and I'm happy to take questions.
 
 ## Appendix
 

@@ -2,9 +2,28 @@
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270, BOLD = 'font-weight:700', COUNTS = [1, 2, 3, 5, 8, 12, 20, 35, 60, 100];
-  Deck.sections('forest', [['Average of many trees', 'forest-average'], ['Vote of many trees', 'forest-vote'], ['What averaging cannot fix', 'forest-shared-error']]);
+  Deck.sections('forest', [['Many different trees', 'forest-trees'], ['Average of many trees', 'forest-average'], ['Vote of many trees', 'forest-vote'], ['What averaging cannot fix', 'forest-shared-error']]);
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   function name() { return L.name('Random forest', 'var(--q)'); }
+
+  // Six real trees of the forest. The blue way is the one week 50 takes through each of them.
+  L.scene({
+    id: 'forest-trees', ch: Deck.chapter.forest, title: 'Many different trees',
+    stepCount: 2,
+    build: function (body) {
+      var svg = L.full(body, 1456, 656, 'Six of a hundred trees, each trained on its own random sample of the weeks, and their predictions for week 50'), rows = L.weeks(), trees = Store.forest(rows, 100, 99, 5, 3), W = 456;
+      function predict(t) { return Store.ask(t, { week: 50 }); }
+      svg.append(L.type(0, -28, 'Random forest', 42, { style: BOLD + ';fill:var(--q)' }), L.type(0, 14, 'every tree gets its own random sample of the weeks', 28, { class: 't-ink2' }),
+        trees.slice(0, 6).map(function (t, k) {
+          var x = (k % 3) * (W + 44), y = 60 + Math.floor(k / 3) * 262, drawn = L.tree(t, { x: x, y: y, w: W - 90, h: 200, levels: 8, r: 6.5, colour: 'var(--q)' });
+          var way = L.way(drawn, function (n) { return 50 > n.cut ? 'yes' : 'no'; }, 'var(--q)', 6); drawn.g.insertBefore(way.path, drawn.g.lastChild); way.path.setAttribute('data-show', '1');
+          return s('g', drawn.g, s('g', { show: '1' }, L.type(x + W - 66, y + 110, String(Math.round(predict(t))), 40, { style: BOLD + ';fill:var(--q)' })));
+        }).reduce(function (g, e) { g.appendChild(e); return g; }, s('g')),
+        s('g', { show: '1' }, L.type(0, 608, 'week 50, average of all 100 trees: ' + Math.round(trees.reduce(function (a, t) { return a + predict(t); }, 0) / 100), 34, { style: BOLD })),
+        L.type(1456, 608, 'six of 100 trees, made-up store', 20, { 'text-anchor': 'end', class: 't-muted' }));
+      return {};
+    }
+  });
 
   /** Trees join one by one: thin lines for the first twelve, the thick line is the average. */
   function crowd(def, depth, minLeaf, note) {
