@@ -4,6 +4,8 @@
   var h = Kit.h, L = Deck.lib;
   var SOURCES = [
     ['GBM', 'Friedman. Greedy Function Approximation: A Gradient Boosting Machine. The Annals of Statistics 29(5), 2001, 1189–1232'],
+    ['CART', 'Breiman, Friedman, Stone, Olshen. Classification and Regression Trees. 1984'],
+    ['Forest', 'Breiman. Random Forests. Machine Learning 45(1), 2001, 5–32'],
     ['XGBoost', 'Chen, Guestrin. XGBoost: A Scalable Tree Boosting System. KDD 2016. arXiv:1603.02754'],
     ['M5', 'Makridakis, Spiliotis, Assimakopoulos. M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting 38(4), 2022, 1346–1364']
   ];

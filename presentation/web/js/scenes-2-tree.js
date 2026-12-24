@@ -1,9 +1,9 @@
-/* Ask one tree: one question, two more, the same for classes, then one answer per day. */
+/* Decision tree: one question, two more, the same for classes, then one answer per day. */
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270;
-  Deck.divider('tree', [['One question', 'tree-question'], ['The same for classes', 'tree-class'], ['Too many questions', 'tree-too-many']]);
-  function question(n) { return 'Over ' + Math.round(n.cut) + '°?'; }
+  Deck.sections('tree', [['Splits and leaves', 'tree-split'], ['Classification', 'tree-class'], ['Overfitting', 'tree-overfitting']]);
+  function question(n) { return 'temp > ' + Math.round(n.cut) + '°'; }
   function leaf(c, x, y, v) { return s('g', L.rect(x - 41, y - 26, 82, 52, { rx: 8, class: 'g-leaf forest' }), c.text(x, y + 10, String(Math.round(v)), 28, { 'text-anchor': 'middle', class: 't-mono t-q', style: 'font-weight:600' })); }
   function box(c, x, y, n) { return s('g', L.rect(x - 68, y - 28, 136, 56, { rx: 8, class: 'g-node' }), c.text(x, y + 9, question(n), 26, { 'text-anchor': 'middle' })); }
   function edge(x0, y0, x1, y1) { return L.line(x0, y0 + 28, x1, y1 - 27, { class: 'g-edge' }); }
@@ -13,8 +13,8 @@
 
   // Colder is on the left in the chart, so "no" is on the left in the tree.
   L.scene({
-    id: 'tree-questions', ch: Deck.chapter.tree, title: 'A tree asks questions',
-    slides: [{ id: 'tree-question', label: 'One question', steps: 2 }, { id: 'tree-more-questions', label: 'Two more questions', steps: 1 }],
+    id: 'tree-questions', ch: Deck.chapter.tree, title: 'Splits and leaves',
+    slides: [{ id: 'tree-split', label: 'One split', steps: 2 }, { id: 'tree-more-splits', label: 'Three splits, four leaves', steps: 1 }],
     stepCount: 3,
     build: function (body, ctx) {
       var c = L.ice(body, 'A tree cuts the temperature into ranges and answers with the average of each range'), one = Shop.icetree(c.days, 1), two = Shop.icetree(c.days, 2, 3);
@@ -23,6 +23,7 @@
       var line = c.path('.forest');
       var Y0 = 110, Y1 = 250, Y2 = 390;
       c.svg.append(
+        L.name('Decision tree', 'var(--q)'),
         s('g', { show: '-1' }, s('g', { show: '1' }, edge(CX, Y0, CX - 98, Y1), edge(CX, Y0, CX + 98, Y1), yesno(c, 182), leaf(c, CX - 98, Y1, one.no.value), leaf(c, CX + 98, Y1, one.yes.value))),
         s('g', { show: '2' }, edge(CX, Y0, CX - 98, Y1), edge(CX, Y0, CX + 98, Y1), yesno(c, 182),
           [[two.no, CX - 98], [two.yes, CX + 98]].map(function (k) { return s('g', edge(k[1], Y1, k[1] - 47, Y2), edge(k[1], Y1, k[1] + 47, Y2), leaf(c, k[1] - 47, Y2, k[0].no.value), leaf(c, k[1] + 47, Y2, k[0].yes.value), box(c, k[1], Y1, k[0])); })),
@@ -38,7 +39,7 @@
   });
 
   L.scene({
-    id: 'tree-class', ch: Deck.chapter.tree, title: 'The same for classes',
+    id: 'tree-class', ch: Deck.chapter.tree, title: 'Classification tree',
     stepCount: 2,
     build: function (body, ctx) {
       var c = L.guests(body, 'A tree cuts the chart into boxes; in every box the majority decides: ice cream or coffee'), A = c.area;
@@ -49,17 +50,17 @@
       c.layer.append(L.line(c.X(two.cut), c.Y(A.h0), c.X(two.cut), c.Y(A.h1), { style: dash }), L.line(c.X(two.cut), c.Y(hour.cut), c.X(A.t1), c.Y(hour.cut), { style: dash, show: '1' }));
       function node(x, y, str, w) { return s('g', L.rect(x - w / 2, y - 28, w, 56, { rx: 8, class: 'g-node' }), c.text(x, y + 9, str, 26, { 'text-anchor': 'middle' })); }
       function end(x, y, n) { return s('g', L.rect(x - 38, y - 30, 76, 60, { rx: 8, class: 'g-leaf forest' }), L.order(n.value > .5, x, y, 1.6)); }
-      var Y0 = 40, Y1 = 180, Y2 = 320, R = CX + 92, W = CX - 98;
-      c.svg.append(edge(CX, Y0, W, Y1), edge(CX, Y0, R, Y1), yesno(c, 112), node(CX, Y0, 'Over ' + Math.round(two.cut) + '°?', 136), end(W, Y1, two.no),
+      var Y0 = 110, Y1 = 250, Y2 = 390, R = CX + 92, W = CX - 98;
+      c.svg.append(L.name('Decision tree', 'var(--q)'), edge(CX, Y0, W, Y1), edge(CX, Y0, R, Y1), yesno(c, 182), node(CX, Y0, 'temp > ' + Math.round(two.cut) + '°', 152), end(W, Y1, two.no),
         s('g', { show: '-0' }, end(R, Y1, one.yes)),
-        s('g', { show: '1' }, edge(R, Y1, R - 50, Y2), edge(R, Y1, R + 50, Y2), node(R, Y1, 'After ' + Math.floor(clock) + ':' + (clock % 1 ? '30' : '00') + '?', 168), end(R - 50, Y2, hour.no), end(R + 50, Y2, hour.yes)),
-        s('g', { show: '1' }, c.guest(), c.text(CX - 40, 470, '33°, 11:00 →', 36, { 'text-anchor': 'middle', style: 'font-weight:700' }), L.order(Shop.ask(two, c.ask) > .5, CX + 128, 460, 3)));
+        s('g', { show: '1' }, edge(R, Y1, R - 50, Y2), edge(R, Y1, R + 50, Y2), node(R, Y1, 'time > ' + Math.floor(clock) + ':' + (clock % 1 ? '30' : '00'), 172), end(R - 50, Y2, hour.no), end(R + 50, Y2, hour.yes)),
+        s('g', { show: '1' }, c.guest(), c.text(CX - 40, 530, '33°, 11:00 →', 36, { 'text-anchor': 'middle', style: 'font-weight:700' }), L.order(Shop.ask(two, c.ask) > .5, CX + 128, 520, 3)));
       return { step: function (i) { a.style.opacity = i ? 0 : 1; b.style.opacity = i ? 1 : 0; } };
     }
   });
 
   L.scene({
-    id: 'tree-too-many', ch: Deck.chapter.tree, title: 'Too many questions',
+    id: 'tree-overfitting', ch: Deck.chapter.tree, title: 'Overfitting',
     stepCount: 2,
     build: function (body, ctx) {
       var c = L.ice(body, 'A tree that asks until every day has its own answer, and the same for forty other days'), other = Shop.icedays(40, 5);
@@ -68,8 +69,8 @@
       a.setAttribute('d', c.level(function (t) { return Shop.ask(full, { temp: t }); })); b.setAttribute('d', c.level(function (t) { return Shop.ask(again, { temp: t }); }));
       b.style.stroke = 'var(--z)';
       var dots = s('g.tween', other.map(function (d) { return s('circle', { cx: c.X(d.temp), cy: c.Y(d.sales), r: 6.5, class: 'g-dot other' }); })); c.svg.append(dots);
-      c.svg.append(s('g', c.text(CX, 170, c.days.length + ' days', 44, { 'text-anchor': 'middle', style: 'font-weight:700' }), c.text(CX, 226, Shop.leaves(full) + ' answers', 44, { 'text-anchor': 'middle', class: 't-q', style: 'font-weight:700' })),
-        s('g', { show: '1' }, c.text(CX, 350, 'Other days,', 36, { 'text-anchor': 'middle', style: 'font-weight:700' }), c.text(CX, 396, 'another tree.', 36, { 'text-anchor': 'middle', style: 'font-weight:700;fill:var(--z)' })));
+      c.svg.append(L.name('Decision tree', 'var(--q)'), s('g', c.text(CX, 64, 'overfitting', 28, { 'text-anchor': 'middle', class: 't-ink2' }), c.text(CX, 200, c.days.length + ' days, ' + Shop.leaves(full) + ' leaves', 40, { 'text-anchor': 'middle', class: 't-q', style: 'font-weight:700' })),
+        s('g', { show: '1' }, c.text(CX, 290, 'tree from 40 other days', 32, { 'text-anchor': 'middle', style: 'font-weight:700;fill:var(--z)' })));
       return { step: function (i) {
         var play = ctx.animate && ctx.forward;
         c.draw(a, 1); c.draw(b, 1); b.style.opacity = i; dots.style.opacity = i; a.style.opacity = i ? .35 : 1;

@@ -160,6 +160,8 @@
   /** One chart that stays on screen: temperature to the right, ice creams upwards, one dot per day. The models are lines on it.
       Returns {svg, days, X, Y, dots, level(f), miss(f), path(cls), draw(path, t), text}. Column for words: x from 1090 to 1456. */
   L.type = function (x, y, str, size, attrs) { attrs = Object.assign({}, attrs || {}); attrs.style = 'font-size:' + size + 'px;' + (attrs.style || ''); return L.text(x, y, str, attrs); };
+  /** The name of the method, always at the top of the right column. */
+  L.name = function (str, colour) { return L.type(1270, 20, str, 42, { 'text-anchor': 'middle', style: 'font-weight:700;fill:' + colour }); };
   var ICE = null;
   L.ice = function (body, label) {
     var svg = L.full(body, 1456, 656, label), A = { x: 96, y: -70, w: 900, h: 650, t0: 6, t1: 36, max: 210 };
@@ -182,6 +184,11 @@
         var d = '', last = null;
         grid.forEach(function (g) { var v = f(g); d += last === null ? 'M' + X(g).toFixed(1) + ' ' + Y(v).toFixed(1) : (Math.abs(v - last) > 3 ? 'H' + X(g).toFixed(1) + 'V' + Y(v).toFixed(1) : 'L' + X(g).toFixed(1) + ' ' + Y(v).toFixed(1)); last = v; });
         return d;
+      },
+      /** Red sticks between the days and a model: set(f) with f(day). */
+      gaps: function () {
+        var sticks = days.map(function (d) { var e = L.line(X(d.temp), Y(d.sales), X(d.temp), Y(d.sales), { class: 'g-stick' }); layer.appendChild(e); return e; });
+        return { set: function (f) { sticks.forEach(function (e, i) { var y = Y(f(days[i])); e.setAttribute('y2', y); e.style.visibility = Math.abs(y - Y(days[i].sales)) < 1 ? 'hidden' : ''; }); } };
       },
       /** The area between a model and the true pattern. */
       miss: function (f) {
@@ -217,13 +224,13 @@
     svg.appendChild(layer);
     var marks = rows.map(function (d) { var e = L.order(d.ice, X(d.temp), Y(d.hour)); svg.appendChild(e); return e; });
     /** Area behind the icons; share: how many of the answers there say ice cream (one half: no colour). */
-    function area(d, share) { return s('path', { d: d, class: share > .5 ? 'g-ice' : 'g-coffee', style: 'fill-opacity:' + (.2 * Math.abs(2 * share - 1)).toFixed(3) }); }
+    function area(d, share, strength) { return s('path', { d: d, class: share > .5 ? 'g-ice' : 'g-coffee', style: 'fill-opacity:' + ((strength || .2) * Math.abs(2 * share - 1)).toFixed(3) }); }
     return {
       svg: svg, back: back, layer: layer, rows: rows, marks: marks, X: X, Y: Y, text: text, area: A,
       /** The guest we ask about on every slide. */
       ask: { temp: 33, hour: 11 },
-      guest: function (attrs) { var x = X(33), y = Y(11); return s('g', attrs || {}, s('circle', { cx: x, cy: y, r: 21, class: 'g-new' }), text(x, y + 10, '?', 30, { 'text-anchor': 'middle', style: 'font-weight:700' })); },
-      paint: function (points, share) { return area('M' + points.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('L') + 'Z', share); },
+      guest: function (attrs) { var x = X(33), y = Y(11); return s('g', attrs || {}, s('circle', { cx: x, cy: y, r: 17, class: 'g-new' }), s('circle', { cx: x, cy: y, r: 6, class: 'g-dot' })); },
+      paint: function (points, share, strength) { return area('M' + points.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('L') + 'Z', share, strength); },
       /** One area per answer of a tree, with its majority as colour. */
       rects: function (tree) {
         var out = s('g');

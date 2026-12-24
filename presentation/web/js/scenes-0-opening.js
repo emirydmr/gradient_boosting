@@ -1,4 +1,4 @@
-/* Opening: title, agenda, the puzzle, and the two kinds of questions (a number, a class) with one picture each. */
+/* Opening: title, agenda, the method in one picture, regression and classification, and the two data sets of the talk. */
 (function () {
   'use strict';
   var h = Kit.h, s = Kit.s, L = Deck.lib, CX = 1270;
@@ -60,46 +60,51 @@
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   var BOLD = 'font-weight:700';
 
-  // One dot per team of the M5 accuracy competition; which dot is the winner is only a picture.
+  /** The day and the guest that stand for their data set on the next slides. */
+  function sampleDay(days) { return days.findIndex(function (d) { return d.temp > 24; }); }
+  function sampleGuest(rows) { return rows.findIndex(function (d) { return d.ice && d.temp > 25 && d.hour > 15; }); }
+  function clock(hour) { var m = 15 * Math.round(hour * 4); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }   // to a quarter of an hour
+
+  // The method in one picture, on the forty days of the regression slides, then the models of the talk in order.
   L.scene({
-    id: 'opening-teams', ch: Deck.chapter.opening, title: 'One student against thousands of teams',
+    id: 'opening-overview', ch: Deck.chapter.opening, title: 'Gradient boosting in one picture',
     stepCount: 2,
     build: function (body, ctx) {
-      var svg = L.full(body, 1456, 656, '5,507 dots, one per team, and one of them is the winner'), TEAMS = 5507, COLS = 137, STEP = 10.6, WIN = [96, 17], rows = [];
-      for (var n = 0; n < TEAMS; n += COLS) {
-        var d = ''; for (var k = 0; k < Math.min(COLS, TEAMS - n); k++) d += 'M' + (7 + k * STEP).toFixed(1) + ' ' + (4 + n / COLS * STEP).toFixed(1) + 'h.01';
-        rows.push(s('path', { d: d, class: 'g-team' }));
-      }
-      var field = s('g.tween', rows), wx = 7 + WIN[0] * STEP, wy = 4 + WIN[1] * STEP;
-      svg.append(mid(728, -62, 'How much will Walmart sell in the next 28 days?', 46, BOLD + ';word-spacing:.05em'), field,
-        s('g', { show: '1' }, s('circle', { cx: wx, cy: wy, r: 26, style: 'fill:var(--bg)' }), s('circle', { cx: wx, cy: wy, r: 14, style: 'fill:var(--k)' })),
-        mid(728, 506, '5,507 teams', 46, BOLD),
-        s('g', { show: '1' }, s('circle', { cx: 366, cy: 566, r: 14, style: 'fill:var(--k)' }), L.type(396, 580, 'The winner: an undergraduate student', 40, { style: BOLD + ';word-spacing:.05em' })),
-        L.type(1456, 640, 'M5 competition, 2020', 18, { 'text-anchor': 'end', class: 't-muted' }));
-      function show(k) { rows.forEach(function (e, i) { e.style.opacity = i < k ? 1 : 0; }); }
+      var svg = L.full(body, 1456, 656, 'The same data with a model of 1, 2, 5 and 30 small trees'), days = Shop.icedays(40, 3), model = Shop.iceboost(days, 1, 30);
+      var W = 316, H = 230, GAP = 64, TOP = 80;
+      var panels = [1, 2, 5, 30].map(function (n, k) {
+        var x0 = k * (W + GAP), X = function (t) { return x0 + W * (t - 6) / 30; }, Y = function (v) { return TOP + H * (1 - v / 210); }, d = '';
+        for (var t = 6.5; t <= 35.5; t += .1) d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(model.at(t, n)).toFixed(1);
+        return s('g.tween', days.map(function (e) { return s('circle', { cx: X(e.temp), cy: Y(e.sales), r: 4, class: 'g-dot', style: 'opacity:.45' }); }), s('path', { d: d, class: 'g-line' }),
+          L.line(x0, TOP + H, x0 + W, TOP + H, { class: 'g-axis' }), mid(x0 + W / 2, TOP + H + 46, n + (n === 1 ? ' tree' : ' trees'), 32, BOLD));
+      });
+      var way = [['OLS', '', 130, '--bb'], ['Decision tree', '1984', 440, '--q'], ['Random forest', '2001', 810, '--q'], ['Gradient boosting', '2001', 1230, '--k']];
+      svg.append(mid(728, -40, 'Gradient boosting', 50, BOLD + ';fill:var(--k)'), mid(728, 8, 'each new tree is trained on the remaining errors', 32, '', 't-ink2'), s('g', panels),
+        s('g', { show: '1' }, way.map(function (w) { return [mid(w[2], 530, w[0], 40, BOLD + ';fill:var(' + w[3] + ')'), mid(w[2], 570, w[1], 26, '', 't-ink2')]; }), [245, 625, 1000].map(function (x) { return mid(x, 530, '→', 40, '', 't-muted'); })));
       return { step: function (i) {
-        show(rows.length); field.style.opacity = i ? .22 : 1;
-        if (i === 0 && ctx.animate && ctx.forward) { show(0); ctx.later(900, function () { ctx.run(2200, function (t) { show(Math.round(t * rows.length)); }, Kit.ease.linear); }); }
+        panels.forEach(function (e) { e.style.opacity = 1; });
+        if (i === 0 && ctx.animate && ctx.forward) panels.forEach(function (e, k) { e.style.opacity = 0; ctx.later(500 + 900 * k, function () { e.style.opacity = 1; }); });
       } };
     }
   });
 
   L.scene({
-    id: 'opening-questions', ch: Deck.chapter.opening, title: 'Two kinds of questions',
-    stepCount: 4,
+    id: 'opening-tasks', ch: Deck.chapter.opening, title: 'Regression and classification',
+    stepCount: 3,
     build: function (body) {
-      var svg = L.full(body, 1456, 656, 'How many ice creams: a number, regression. Ice cream or coffee: a class, classification'), A = 344, B = 1112;
-      function examples(x, list) { return list.map(function (str, i) { return mid(x, 502 + i * 44, str, 30, '', 't-ink2'); }); }
+      var svg = L.full(body, 1456, 656, 'Regression predicts a number, classification predicts a class'), A = 344, B = 1112;
+      var days = Shop.icedays(40, 3), day = days[sampleDay(days)], rows = Shop.guests(10, 8, 3), guest = rows[sampleGuest(rows)];
+      function examples(x, list) { return list.map(function (str, i) { return mid(x, 430 + i * 46, str, 32, '', 't-ink2'); }); }
       svg.append(
-        mid(A, -20, 'How many ice creams?', 50, BOLD), L.cone(A - 74, 146, 7.5), mid(A + 78, 182, '× ?', 100, BOLD),
-        s('g', { show: '1' }, mid(B, -20, 'Ice cream or coffee?', 50, BOLD), L.cone(B - 138, 146, 7.5), mid(B - 4, 168, 'or', 44, '', 't-ink2'), L.cup(B + 140, 158, 7.5, true)),
-        s('g', { show: '2' }, L.line(728, -60, 728, 610, { class: 'g-tick' }), mid(A, 368, 'Regression', 50, BOLD), mid(A, 414, 'the answer is a number', 30), mid(B, 368, 'Classification', 50, BOLD), mid(B, 414, 'the answer is a class', 30)),
-        s('g', { show: '3' }, examples(A, ['house price', 'delivery time', 'electricity demand']), examples(B, ['spam or not', 'which disease', 'fraud or not'])));
+        mid(A, -10, 'Regression', 54, BOLD), mid(A, 40, 'predicts a number', 32, '', 't-ink2'), mid(A, 210, Math.round(day.temp) + '°  →  ' + day.sales, 66, BOLD), mid(A, 270, 'ice creams sold on one day', 28),
+        s('g', { show: '1' }, L.line(728, -60, 728, 560, { class: 'g-tick' }), mid(B, -10, 'Classification', 54, BOLD), mid(B, 40, 'predicts a class', 32, '', 't-ink2'),
+          mid(B - 60, 210, Math.round(guest.temp) + '°, ' + clock(guest.hour) + '  →', 66, BOLD), L.cone(B + 218, 186, 4.2), mid(B, 270, 'what one guest orders', 28)),
+        s('g', { show: '2' }, examples(A, ['house prices', 'delivery times', 'electricity demand']), examples(B, ['spam filter', 'medical diagnosis', 'payment fraud'])));
       return {};
     }
   });
 
-  /** Both charts start the same way: one example with its two guides, then all of them, then the question. */
+  /** Both charts start the same way: one example with its two guides, then all of them. */
   function introduce(c, ctx, marks, first, x, y) {
     var guide = 'stroke:var(--ink2);stroke-width:2.5;stroke-dasharray:3 8;stroke-linecap:round';
     var guides = s('g.tween', L.line(x, y, x, c.area.y + c.area.h, { style: guide }), L.line(x, y, c.area.x, y, { style: guide }));
@@ -112,29 +117,29 @@
   }
 
   L.scene({
-    id: 'opening-number', ch: Deck.chapter.opening, title: 'Regression: how many?',
-    stepCount: 3,
+    id: 'opening-regression', ch: Deck.chapter.opening, title: 'Regression data: 40 days',
+    stepCount: 2,
     build: function (body, ctx) {
-      var c = L.ice(body, 'Forty days of an ice cream shop: temperature against ice creams sold'), ASK = 27;
-      var first = c.days.findIndex(function (d) { return d.temp > 24; }), d = c.days[first];
+      var c = L.ice(body, 'Forty days of an ice cream shop: temperature against ice creams sold');
+      var first = sampleDay(c.days), d = c.days[first];
       c.svg.append(
-        s('g', { show: '=0' }, mid(CX, 190, 'One day', 40, BOLD), mid(CX, 250, Math.round(d.temp) + '°, ' + d.sales + ' ice creams', 34)),
-        s('g', { show: '=1' }, mid(CX, 190, c.days.length + ' days', 40, BOLD)),
-        s('g', { show: '2' }, L.line(c.X(ASK), c.Y(0), c.X(ASK), c.area.y + 10, { style: 'stroke:var(--ink);stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round' }), mid(CX, 190, 'Tomorrow: 27°', 40, BOLD), mid(CX, 330, '?', 130, BOLD)));
+        L.name('Regression', 'var(--ink)'),
+        s('g', { show: '=0' }, mid(CX, 190, 'one day', 40, BOLD), mid(CX, 250, Math.round(d.temp) + '°, ' + d.sales + ' ice creams', 34)),
+        s('g', { show: '1' }, mid(CX, 190, c.days.length + ' days', 40, BOLD), mid(CX, 250, 'sales against temperature', 30)));
       return { step: introduce(c, ctx, c.dots, first, c.X(d.temp), c.Y(d.sales)) };
     }
   });
 
   L.scene({
-    id: 'opening-class', ch: Deck.chapter.opening, title: 'Classification: which one?',
-    stepCount: 3,
+    id: 'opening-classification', ch: Deck.chapter.opening, title: 'Classification data: 80 guests',
+    stepCount: 2,
     build: function (body, ctx) {
       var c = L.guests(body, 'Eighty guests: temperature and time of day, and whether they order ice cream or coffee');
-      var first = c.rows.findIndex(function (d) { return d.ice && d.temp > 25 && d.hour > 15; }), d = c.rows[first], m = 15 * Math.round(d.hour * 4);   // the time to a quarter of an hour
+      var first = sampleGuest(c.rows), d = c.rows[first];
       c.svg.append(
-        s('g', { show: '=0' }, mid(CX, 190, 'One guest', 40, BOLD), mid(CX, 250, Math.round(d.temp) + '°, ' + Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'), 34), L.cone(CX, 330, 3)),
-        s('g', { show: '=1' }, mid(CX, 190, c.rows.length + ' guests', 40, BOLD)),
-        s('g', { show: '2' }, c.guest(), mid(CX, 190, 'New guest: 33°, 11:00', 36, BOLD), L.cone(CX - 80, 290, 3.6), mid(CX, 302, 'or', 34, '', 't-ink2'), L.cup(CX + 82, 294, 3.6), mid(CX, 440, '?', 110, BOLD)));
+        L.name('Classification', 'var(--ink)'),
+        s('g', { show: '=0' }, mid(CX, 190, 'one guest', 40, BOLD), mid(CX, 250, Math.round(d.temp) + '°, ' + clock(d.hour), 34), L.cone(CX, 330, 3)),
+        s('g', { show: '1' }, mid(CX, 190, c.rows.length + ' guests', 40, BOLD), mid(CX, 250, 'ice cream or coffee', 30)));
       return { step: introduce(c, ctx, c.marks, first, c.X(d.temp), c.Y(d.hour)) };
     }
   });

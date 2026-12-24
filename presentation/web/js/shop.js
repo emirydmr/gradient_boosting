@@ -1,15 +1,10 @@
-/* The running example: daily sales of one small shop, and the models that learn from it. Made-up data, real models:
-   every tree, curve and error on the slides is computed here, nothing is drawn by hand. No DOM, so the tools can load it too.
+/* The running example: one made-up ice cream shop, and the models that learn from it. Made-up data, real models: every line,
+   tree, area and number on the slides is computed here, nothing is drawn by hand. No DOM, so the tools can load it too.
 
-   Four things decide a day: weekday, promotion, temperature, holiday. A promotion brings much more on a weekend than on a
-   workday (the pair a straight line cannot see), hot days bring more, a holiday empties the shop. Noise comes on top.
-   The table has a fifth column, the day of the month. It has no effect at all: a model that asks for it is learning noise.
-   Shop.days is the year the models learn from, Shop.next the following year, which they never see. */
+   Two questions. The days (regression): how many ice creams at this temperature? The guests (classification): ice cream or
+   coffee, at this temperature and time of day? */
 (function (root) {
   'use strict';
-  var YEAR = 364, NOISE = 12, FEATURES = ['weekday', 'promo', 'temp', 'holiday', 'date'];
-  var MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-
   function rng(seed) {   // mulberry32
     return function () {
       seed = (seed + 0x6D2B79F5) | 0;
@@ -20,25 +15,6 @@
   }
   function normal(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
 
-  /** The true pattern: expected sales of a day. The models never see it. */
-  function truth(d) {
-    if (d.holiday) return 30;
-    var weekend = d.weekday >= 5;
-    return 100 + [0, 0, 0, 5, 15, 45, 30][d.weekday] + (d.promo ? (weekend ? 60 : 15) : 0) + (d.temp > 22 ? 6 * (d.temp - 22) : 0);
-  }
-  function year(first, r) {
-    var days = [], month = 0, date = 0;
-    for (var n = 0; n < YEAR; n++) {
-      if (++date > MONTHS[month]) { month++; date = 1; }
-      var d = { n: first + n, date: date, weekday: n % 7, promo: r() < 0.22 ? 1 : 0, holiday: r() < 0.03 ? 1 : 0,
-        temp: Math.round(14 - 12 * Math.cos(2 * Math.PI * (n + 10) / YEAR) + 3 * normal(r)) };
-      if (d.holiday) d.promo = 0;
-      d.truth = truth(d);
-      d.sales = Math.max(0, Math.round(d.truth + NOISE * normal(r)));
-      days.push(d);
-    }
-    return days;
-  }
 
   // ---- Trees ------------------------------------------------------------------------------------------------------------
   function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
@@ -49,7 +25,7 @@
     for (i = 0; i < n; i++) sum += y[idx[i]];
     var node = { value: sum / n, count: n }, best = null;
     if (!depth || n < 2 * minLeaf) return node;
-    var features = (columns || FEATURES).slice();
+    var features = columns.slice();
     while (features.length > tries) features.splice(Math.floor(r() * features.length), 1);
     features.forEach(function (f) {
       var count = {}, total = {}, values = [];
@@ -78,7 +54,7 @@
   }
   function all(rows) { return rows.map(function (_, i) { return i; }); }
 
-  // ---- The simple picture of chapters 1 to 3: one input only, the temperature ----------------------------------------------
+  // ---- The days: temperature against ice creams -------------------------------------------------------------------------
   /** Expected ice creams on a day: few when it is cool, many when it is warm, fewer again when it is too hot to go out. */
   function icecream(temp) {
     var P = [[5, 14], [16, 40], [21, 78], [27, 178], [30, 186], [36, 70]], sum = 0;
@@ -98,7 +74,7 @@
     return days;
   }
 
-  // The second question of the same shop: what does a guest order, ice cream (1) or coffee (0)?
+  // ---- The guests: ice cream (1) or coffee (0) --------------------------------------------------------------------------
   var WARM = 21, NOON = 12.5;
   /** Ice cream when it is warm and after lunch, coffee otherwise; about one guest in fifteen wants the other thing. */
   function icelover(temp, hour) { return temp > WARM && hour > NOON ? 1 : 0; }
@@ -112,42 +88,9 @@
     return all;
   }
 
-  var cache = {};
-  function once(key, make) { return cache[key] || (cache[key] = make()); }
-
-  var random = rng(6);
   var Shop = {
-    YEAR: YEAR, NOISE: NOISE, WEEKDAYS: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    days: year(0, random), next: null, truth: truth, ask: ask,
-    /** One tree on the sales of the first year. */
-    tree: function (depth, minLeaf) {
-      return grow(Shop.days, Shop.days.map(function (d) { return d.sales; }), all(Shop.days), depth, minLeaf || 1, FEATURES.length);
-    },
-    /** Gradient boosting with squared loss: {start, rate, trees}. With rate 1 the first tree equals a plain tree. */
-    boost: function (rate, count, depth) {
-      return once('b' + [rate, count, depth], function () {
-        var y = Shop.days.map(function (d) { return d.sales; }), start = mean(y), f = y.map(function () { return start; }), trees = [];
-        for (var m = 0; m < count; m++) {
-          var gaps = y.map(function (v, i) { return v - f[i]; });
-          var tree = grow(Shop.days, gaps, all(Shop.days), depth, 5, FEATURES.length);
-          trees.push(tree);
-          for (var i = 0; i < f.length; i++) f[i] += rate * ask(tree, Shop.days[i]);
-        }
-        return { start: start, rate: rate, trees: trees };
-      });
-    },
-    /** Random forest: every tree on its own bootstrap sample, `tries` features per split. */
-    forest: function (count, depth, tries, minLeaf) {
-      return once('f' + [count, depth, tries, minLeaf], function () {
-        var r = rng(11), y = Shop.days.map(function (d) { return d.sales; }), trees = [];
-        for (var m = 0; m < count; m++) {
-          var sample = Shop.days.map(function () { return Math.floor(r() * Shop.days.length); });
-          trees.push(grow(Shop.days, y, sample, depth, minLeaf || 1, tries, r));
-        }
-        return { trees: trees };
-      });
-    },
-    // Chapters 1 to 3: temperature against ice creams
+    ask: ask,
+    // The days
     icecream: icecream, icedays: icedays,
     /** The straight line with the smallest squared error: {a, b} for a + b * temp. */
     iceline: function (days) {
@@ -162,7 +105,24 @@
       for (var m = 0; m < count; m++) trees.push(grow(days, y, days.map(function () { return Math.floor(r() * days.length); }), depth, minLeaf || 1, 1, null, ['temp']));
       return trees;
     },
-    // The guests: ice cream or coffee
+    /** Gradient boosting for a number: start with the average, every tree asks one question about the gaps that are left, and
+        `rate` of its answer is added. at(temp, n): prediction after n trees. */
+    iceboost: function (days, rate, count) {
+      var start = mean(days.map(function (d) { return d.sales; })), f = days.map(function () { return start; }), trees = [];
+      for (var m = 0; m < count; m++) {
+        var tree = grow(days, days.map(function (d, i) { return d.sales - f[i]; }), all(days), 1, 1, 1, null, ['temp']);
+        trees.push(tree);
+        for (var i = 0; i < f.length; i++) f[i] += rate * ask(tree, days[i]);
+      }
+      return { start: start, rate: rate, trees: trees, at: function (temp, n) { var v = start; for (var k = 0; k < n; k++) v += rate * ask(trees[k], { temp: temp }); return v; } };
+    },
+    /** Average gap to `days` after 0, 1, 2, ... trees. */
+    icegaps: function (model, days) {
+      var f = days.map(function () { return model.start; });
+      function gap() { return mean(days.map(function (d, i) { return Math.abs(d.sales - f[i]); })); }
+      return [gap()].concat(model.trees.map(function (tree) { days.forEach(function (d, i) { f[i] += model.rate * ask(tree, d); }); return gap(); }));
+    },
+    // The guests
     guests: guests, icelover: icelover,
     /** Logistic regression: chance of ice cream = 1 / (1 + exp(-(a + b temp + c hour))). Newton steps until it stands still. */
     guestline: function (rows) {
@@ -197,39 +157,26 @@
       for (var m = 0; m < count; m++) trees.push(grow(rows, y, rows.map(function () { return Math.floor(r() * rows.length); }), depth, minLeaf || 1, 1, r, ['temp', 'hour']));
       return trees;
     },
-    leaves: function (tree) { return tree.feature ? Shop.leaves(tree.yes) + Shop.leaves(tree.no) : 1; },
-    /** Prediction of a boosted model after `count` trees, or of a forest that averages its first `count` trees. */
-    predict: function (model, day, count) {
-      var sum = 0, n = count == null ? model.trees.length : count;
-      for (var m = 0; m < n; m++) sum += ask(model.trees[m], day);
-      return model.rate ? model.start + model.rate * sum : sum / n;
-    },
-    /** Mean absolute miss against the real sales after 1, 2, ... trees: [items per day]. */
-    curve: function (model, days) {
-      var sum = days.map(function () { return 0; });
-      return model.trees.map(function (tree, m) {
-        var miss = 0;
-        days.forEach(function (d, i) {
-          sum[i] += ask(tree, d);
-          miss += Math.abs(d.sales - (model.rate ? model.start + model.rate * sum[i] : sum[i] / (m + 1)));
+    /** Gradient boosting for a class (log loss): the gap of a guest is 1 or 0 minus the chance so far. Every tree asks one question
+        about the gaps; its answers move the log-odds (Newton step). chance(guest, n): chance of ice cream after n trees. */
+    guestboost: function (rows, rate, count, minLeaf) {
+      var p0 = mean(rows.map(function (d) { return d.ice; })), start = Math.log(p0 / (1 - p0)), z = rows.map(function () { return start; }), trees = [];
+      function sigmoid(v) { return 1 / (1 + Math.exp(-v)); }
+      for (var m = 0; m < count; m++) {
+        var p = z.map(sigmoid), gap = rows.map(function (d, i) { return d.ice - p[i]; });
+        var tree = grow(rows, gap, all(rows), 1, minLeaf || 1, 2, null, ['temp', 'hour']);
+        if (!tree.feature) break;
+        ['no', 'yes'].forEach(function (side) {
+          var up = 0, down = 0;
+          rows.forEach(function (d, i) { if (d[tree.feature] > tree.cut === (side === 'yes')) { up += gap[i]; down += p[i] * (1 - p[i]); } });
+          tree[side].value = up / down;
         });
-        return miss / days.length;
-      });
-    },
-    /** What is left even if you know the true pattern: the noise. */
-    floor: function (days) { return mean(days.map(function (d) { return Math.abs(d.sales - d.truth); })); },
-    /** The question a split asks, as words. */
-    question: function (node) {
-      if (node.feature === 'promo') return 'Promotion?';
-      if (node.feature === 'holiday') return 'Holiday?';
-      if (node.feature === 'temp') return 'Over ' + Math.floor(node.cut) + ' °C?';
-      if (node.feature === 'date') {
-        var c = Math.floor(node.cut);
-        return 'After the ' + c + (c % 10 === 1 && c !== 11 ? 'st' : c % 10 === 2 && c !== 12 ? 'nd' : c % 10 === 3 && c !== 13 ? 'rd' : 'th') + '?';
+        trees.push(tree);
+        for (var i = 0; i < z.length; i++) z[i] += rate * ask(tree, rows[i]);
       }
-      return { 4: 'Weekend?', 3: 'Fri, Sat, Sun?', 5: 'Sunday?' }[Math.floor(node.cut)] || 'After ' + Shop.WEEKDAYS[Math.floor(node.cut)] + '?';
-    }
+      return { start: start, rate: rate, trees: trees, chance: function (d, n) { var v = start; for (var k = 0; k < n; k++) v += rate * ask(trees[k], d); return sigmoid(v); } };
+    },
+    leaves: function (tree) { return tree.feature ? Shop.leaves(tree.yes) + Shop.leaves(tree.no) : 1; }
   };
-  Shop.next = year(YEAR, random);
   root.Shop = Shop;
 })(typeof window === 'undefined' ? globalThis : window);

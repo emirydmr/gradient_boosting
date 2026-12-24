@@ -1,10 +1,10 @@
 # Gradient Boosting, Emir's seminar talk
 
-A browser deck. Status: story draft; opening and chapters 1 to 3 built, chapter 4 in a first version.
+A browser deck. Status: opening and chapters 1 to 4 built, chapters 5 to 7 planned in the story.
 
 | File | Contents |
 |---|---|
-| [Story_GradientBoosting.md](Story_GradientBoosting.md) | Story draft, open decisions, fact register |
+| [Story_GradientBoosting.md](Story_GradientBoosting.md) | The story, open decisions, fact register |
 | [TalkScript_GradientBoosting.md](TalkScript_GradientBoosting.md) | Editable speaker notes, one note per click step |
 | `paper/` | The main paper and key references, named `Author_Year_Title.pdf` |
 | `presentation/web/` | The deck: `index.html` (audience), `presenter.html` (control tab) |

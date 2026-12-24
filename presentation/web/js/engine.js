@@ -7,13 +7,13 @@
   var presenter = { name: 'Emir Aydemir', chinese: '松岳' };
   var chapter = Object.create(null);
   var chapters = [
-    // [key, name, old key]. The key prefixes the ids of the chapter's slides (forest-vote) and is the id of its divider.
+    // [key, name, old key]. The key prefixes the ids of the chapter's slides (forest-vote).
     // Add the chapters of the story between these two; the appendix stays last (tools/check_deck.mjs counts on it).
     ['opening', 'Opening'],
-    ['line', 'Ask a line'],
-    ['tree', 'Ask one tree'],
-    ['forest', 'Ask many at once'],
-    ['boost', 'Ask one after another'],
+    ['line', 'Linear models'],
+    ['tree', 'Decision tree'],
+    ['forest', 'Random forest'],
+    ['boost', 'Gradient boosting'],
     ['appendix', 'Appendix']
   ].map(function (entry, index) {
     chapter[entry[0]] = index;
@@ -38,17 +38,9 @@
     if (!def.steps || !def.steps.length) def.steps = [{ note: '' }];
     Deck.scenes.push(def);
   };
-  /** Black chapter slide of the template: centred chapter headline, sections "A | B | C" below. */
-  Deck.divider = function (id, sections, extra) {
-    var ch = Deck.chapter[id], chapterInfo = Deck.chapters[ch], title = chapterInfo.name;
-    chapterInfo.sections = sections;          // [[label, id of the scene where the section starts]]
-    Deck.add({
-      id: id, ch: ch, title: title, kind: 'divider', extra: extra, was: chapterInfo.was ? { id: chapterInfo.was, from: 0 } : null,
-      build: function (body) {
-        body.appendChild(h('h1.divider-title', { text: title }));
-      }
-    });
-  };
+  /** The sections of a chapter for the agenda: [[label, id of the scene where the section starts]]. No chapter slides in this
+      talk (Emir): the name of the method stands on its slides instead. */
+  Deck.sections = function (id, sections) { Deck.chapters[Deck.chapter[id]].sections = sections; };
   /** Page number among the scenes that are shown; hidden scenes have none (0). */
   Deck.pageOf = function (i) {
     if (!Deck.scenes[i] || Deck.scenes[i].hidden) return 0;

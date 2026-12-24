@@ -128,12 +128,10 @@ svg .tag text { font: 600 15px/1 var(--mono); fill: #fff; }
 
 /* Slides that show no chapter and title on the stage (the title stays for the control tab and screen readers). */
 .scene[data-group^="opening-"] .scene-head, .scene[data-group^="line-"] .scene-head, .scene[data-group^="tree-"] .scene-head, .scene[data-group^="forest-"] .scene-head,
-.scene[data-group="boost-loop"] .scene-head, .scene[data-group="boost-steps"] .scene-head,
-.scene[data-group="boost-forest"] .scene-head { display: none; }
+.scene[data-group^="boost-"] .scene-head { display: none; }
 
-/* ---------- The shop charts (L.ice in js/lib.js, js/scenes-4-boost.js) ---------- */
+/* ---------- The shop charts (L.ice and L.guests in js/lib.js) ---------- */
 svg .g-dot { fill: var(--ink); }
-svg .g-gap { stroke: var(--neg); stroke-width: 6; stroke-linecap: round; }
 svg .g-line { fill: none; stroke: var(--k); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
 svg .g-line.forest { stroke: var(--q); }
 svg .g-line.plain { stroke: var(--bb); }
@@ -149,10 +147,7 @@ svg .g-wrong { fill: none; stroke: var(--neg); stroke-width: 3.5; }
 svg .g-team { fill: none; stroke: var(--ink2); stroke-width: 6; stroke-linecap: round; }
 svg .g-axis { stroke: var(--ink2); stroke-width: 2; }
 svg .g-tick { stroke: var(--rule); stroke-width: 1.5; }
-svg .g-week { fill: var(--panel); }
-svg .g-mark { fill: var(--bb); }
 svg .g-node { fill: var(--bg); stroke: var(--ink2); stroke-width: 2; }
-svg .g-node.idle { stroke: var(--neg); stroke-width: 3; }
 svg .g-leaf { fill: var(--k-soft); }
 svg .g-leaf.forest { fill: var(--q-soft); }
 svg .g-dot.other { fill: var(--bg); stroke: var(--ink); stroke-width: 2.5; }
