@@ -1,106 +1,129 @@
-/* Gradient boosting: small trees one after another, each trained on the remaining errors (sales), learning rate, early stopping,
-   the gradient descent view with the quotes from the papers, and the spam filter. */
+/* Gradient boosting: the residuals of the average, the line that separates them best, two trees, one histogram per feature, 100 trees.
+   Hidden: early stopping, the gradient descent view with the quotes from the papers, and the spam filter. */
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270, BOLD = 'font-weight:700', ORANGE = BOLD + ';fill:var(--k)', DASH = 'stroke:var(--k);stroke-width:3;stroke-dasharray:8 7';
-  Deck.sections('boost', [['Trees on the errors', 'boost-tree-1'], ['Finding the split', 'boost-histogram'], ['Learning rate', 'boost-learning-rate'], ['Early stopping', 'boost-early-stopping'], ['Gradient descent in function space', 'boost-gradient'], ['Spam filter', 'boost-spam']]);
+  Deck.sections('boost', [['Residuals', 'boost-residuals'], ['Two groups', 'boost-histogram'], ['Two trees', 'boost-trees'], ['All columns', 'boost-features'], ['100 trees', 'boost-learning-rate'], ['Early stopping', 'boost-early-stopping'], ['Gradient descent in function space', 'boost-gradient'], ['Spam filter', 'boost-spam']]);
   function at(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   function mid(y, str, size, style, cls) { return at(CX, y, str, size, style, cls); }
   function name() { return L.name('Gradient boosting', 'var(--k)'); }
   function signed(v) { v = Math.round(v); return (v < 0 ? '−' : '+') + Math.abs(v); }
-  /** A tree with one split at height y; its leaves hold corrections. */
+  /** A tree with one split at height y, yes left and no right; its leaves hold corrections. */
   function stump(y, tree) {
     var a = CX - 88, b = CX + 88, low = y + 108;
     function leaf(x, n) { return s('g', L.rect(x - 52, low - 27, 104, 54, { rx: 8, class: 'g-leaf' }), L.type(x, low + 10, signed(n.value), 28, { 'text-anchor': 'middle', class: 't-mono', style: 'font-weight:600;fill:var(--k)' })); }
     return s('g', L.line(CX, y + 27, a, low - 27, { class: 'g-edge' }), L.line(CX, y + 27, b, low - 27, { class: 'g-edge' }),
-      L.type(CX - 72, y + 60, 'no', 20, { 'text-anchor': 'end', class: 't-muted' }), L.type(CX + 72, y + 60, 'yes', 20, { class: 't-muted' }),
-      L.rect(CX - 88, y - 27, 176, 54, { rx: 8, class: 'g-node' }), mid(y + 9, 'week > ' + Math.floor(tree.cut), 26), leaf(a, tree.no), leaf(b, tree.yes));
+      L.type(CX - 72, y + 60, 'yes', 20, { 'text-anchor': 'end', class: 't-muted' }), L.type(CX + 72, y + 60, 'no', 20, { class: 't-muted' }),
+      L.rect(CX - 88, y - 27, 176, 54, { rx: 8, class: 'g-node' }), mid(y + 9, 'week ≤ ' + Math.floor(tree.cut), 26), leaf(a, tree.no), leaf(b, tree.yes));
   }
   function plus(y) { return mid(y, '+', 40, BOLD, 't-muted'); }
   function stroke(p, t) { p.style.strokeDasharray = t < 1 ? '1 1' : ''; p.style.strokeDashoffset = t < 1 ? 1 - t : ''; }
 
-  // Steps 0 to 4: the average, tree 1 on its errors, tree 1 added, tree 2 on the new errors, tree 2 added. Full steps, so every correction is easy to see.
+  // The weeks and their average, then the residuals: sales minus average.
   L.scene({
-    id: 'boost-trees', ch: Deck.chapter.boost, title: 'Each tree is trained on the errors',
-    slides: [{ id: 'boost-tree-1', label: 'Tree 1 on the errors of the average', steps: 2 }, { id: 'boost-tree-2', label: 'Tree 2 on the remaining errors', steps: 2 }, { id: 'boost-sum', label: 'Average + tree 1 + tree 2', steps: 1 }],
-    stepCount: 5,
+    id: 'boost-residuals', was: 'boost-tree-1', ch: Deck.chapter.boost, title: 'The average and the residuals',
+    stepCount: 2,
     build: function (body, ctx) {
-      var c = L.sales(body, 'Start with the average; every tree is trained on the red errors, and its correction is added'), model = Store.boost(c.rows, 1, 2), one = model.trees[0], two = model.trees[1];
-      function cut(tree, when) { return L.line(c.X(tree.cut), c.Y(0), c.X(tree.cut), c.area.y + 10, { style: DASH, show: when }); }
-      var gaps = c.gaps(), line = c.path(''); line.style.strokeWidth = 6;
-      c.layer.append(cut(one, '=1'), cut(two, '=3'));
-      c.svg.append(name(), mid(90, 'average: ' + Math.round(model.start), 32, BOLD), s('g', { show: '1' }, plus(142), stump(198, one)), s('g', { show: '3' }, plus(386), stump(442, two)));
-      function blend(k) { var n = Math.floor(k), t = k - n; return function (w) { return Kit.lerp(model.at(w, n), model.at(w, Math.min(n + 1, 2)), t); }; }
-      function show(k) { var f = blend(k); line.setAttribute('d', c.level(f)); gaps.set(function (d) { return f(d.week); }); }
+      var c = L.sales(body, 'The sales of every week, the average of all weeks, and the residuals between them'), mean = Store.boost(c.rows, 1, 1).start, gaps = c.gaps(), line = c.path(''); line.style.strokeWidth = 6;
+      line.setAttribute('d', c.level(function () { return mean; }));
+      var top = c.rows.reduce(function (a, d) { return d.sales > a.sales ? d : a; }), low = c.rows.filter(function (d) { return d.week === 1; }).reduce(function (a, d) { return d.sales < a.sales ? d : a; });
+      var rings = s('g.tween', [low, top].map(function (d) { return s('circle', { cx: c.X(d.week), cy: c.Y(d.sales), r: 13, style: 'fill:none;stroke:var(--neg);stroke-width:4' }); }));
+      function example(y, d) { return s('g', mid(y, 'week ' + d.week, 26, '', 't-ink2'), s('text', { x: CX, y: y + 42, 'text-anchor': 'middle', style: 'font-size:38px;' + BOLD }, s('tspan', { text: Math.round(d.sales) + ' − ' + Math.round(mean) + ' = ' }), s('tspan', { text: signed(d.sales - mean), style: 'fill:var(--neg)' }))); }
+      c.svg.append(name(), mid(90, 'average: ' + Math.round(mean), 32, BOLD), rings, s('g', { show: '1' }, mid(190, 'residual', 38, BOLD + ';fill:var(--neg)'), mid(228, 'sales − average', 28), example(312, low), example(420, top)));
+      function pull(t) { gaps.set(function (d) { return Kit.lerp(d.sales, mean, t); }); }
       return { step: function (i) {
-        var n = i >> 1;
-        c.draw(line, 1); show(n);
+        c.draw(line, 1); pull(i ? 1 : 0); rings.style.opacity = i ? 1 : 0;
         if (!ctx.animate || !ctx.forward) return;
-        if (i === 0) { gaps.set(function (d) { return d.sales; }); c.draw(line, 0); ctx.later(400, function () { ctx.run(900, function (t) { c.draw(line, t); }, Kit.ease.inOut, function () { ctx.run(800, function (t) { gaps.set(function (d) { return Kit.lerp(d.sales, model.start, t); }); }); }); }); }
-        if (i === 2 || i === 4) { show(n - 1); ctx.later(300, function () { ctx.run(1400, function (t) { show(n - 1 + Math.min(t, .9999)); }, Kit.ease.inOut, function () { show(n); }); }); }
+        if (i === 0) { c.draw(line, 0); ctx.later(500, function () { ctx.run(1100, function (t) { c.draw(line, t); }, Kit.ease.inOut); }); }
+        if (i === 1) { pull(0); ctx.run(1200, pull); }
       } };
     }
   });
 
   function errorsOf(rows) { var mean = rows.reduce(function (a, d) { return a + d.sales; }, 0) / rows.length; return rows.map(function (d) { return d.sales - mean; }); }
-  function whole(v) { return (v < 0 ? '−' : '') + Math.abs(Math.round(v)).toLocaleString('en-US'); }
 
-  // How tree 1 finds its split: the errors of the average as a histogram, and the gain of every cut between two bars below it.
+  // The residuals as a histogram. One line makes two groups; the gain below says how well every possible line separates them.
   L.scene({
-    id: 'boost-histogram', ch: Deck.chapter.boost, title: 'How a tree finds its split',
+    id: 'boost-histogram', ch: Deck.chapter.boost, title: 'One line, two groups',
     stepCount: 3,
     build: function (body, ctx) {
-      var svg = L.full(body, 1456, 656, 'The errors of the average added up in bars of two weeks, and below how much every possible split reduces the squared error');
-      var rows = L.weeks(), h = Store.histogram(rows, errorsOf(rows), 'week', 2), best = h.cuts.indexOf(h.best), ZERO = 226, BASE = 552, LEFT = 1064, COLS = [1290, 1456];
+      var svg = L.full(body, 1456, 656, 'The residuals added up in bars of two weeks. A line separates the weeks into two groups, and the line after week 46 separates them best');
+      var rows = L.weeks(), errors = errorsOf(rows), h = Store.histogram(rows, errors, 'week', 2), best = h.cuts.indexOf(h.best), first = h.cuts.findIndex(function (c) { return c.to === 26; }), ZERO = 220, BASE = 600, UP = -30, DOWN = 330, CLEAR = 'paint-order:stroke;stroke:var(--bg);stroke-width:12px', SMALL = 'var(--q)', LARGE = 'var(--k)';
       function X(week) { return 96 + 900 * week / 53; }
-      var up = 250 / Math.max.apply(null, h.bins.map(function (b) { return b.sum; })), tall = 130 / h.best.gain;
-      svg.append(L.type(96, -44, 'errors of the average, added up, two weeks per bar', 24, { class: 't-ink2' }),
-        s('g', h.bins.map(function (b) { var y = up * b.sum; return L.rect(X(b.to - 1.5) + 2, ZERO - Math.max(0, y), X(2) - X(0) - 4, Math.max(2, Math.abs(y)), { rx: 3, style: 'fill:var(--neg);opacity:.75' }); })),
-        L.line(96, ZERO, 996, ZERO, { class: 'g-axis' }), L.line(96, BASE, 996, BASE, { class: 'g-axis' }),
-        [1, 10, 20, 30, 40, 50].map(function (w) { return at(X(w), BASE + 32, String(w), 20, '', 't-muted t-mono'); }).reduce(function (g, e) { g.appendChild(e); return g; }, s('g')),
-        at(546, BASE + 66, 'week of the year', 24, '', 't-ink2'), L.type(996, BASE + 66, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+      var up = 240 / Math.max.apply(null, h.bins.map(function (b) { return b.sum; })), tall = 120 / h.best.gain, near = 240 / Math.max.apply(null, errors);
+      var left = L.rect(X(.5), UP, 10, DOWN - UP, { style: 'fill:' + SMALL + ';fill-opacity:.13' }), right = L.rect(X(.5), UP, 10, DOWN - UP, { style: 'fill:' + LARGE + ';fill-opacity:.16' }), areas = s('g.tween', left, right);
+      var bars = h.bins.map(function (b) { return L.rect(X(b.to - 1.5) + 2, ZERO, X(2) - X(0) - 4, 2, { rx: 3, style: 'fill:var(--neg);opacity:.75' }); });
+      var sticks = s('g', rows.map(function (d, k) { return s('g', L.line(X(d.week), ZERO, X(d.week), ZERO - near * errors[k], { class: 'g-stick' }), s('circle', { cx: X(d.week), cy: ZERO - near * errors[k], r: 5, class: 'g-dot' })); }));
+      svg.append(areas, L.type(96, -44, 'residuals, added up, two weeks per bar', 24, { class: 't-ink2' }), s('g', bars), sticks, L.line(96, ZERO, 996, ZERO, { class: 'g-axis' }));
+      function rise(t) { h.bins.forEach(function (b, k) { var y = up * b.sum * t; bars[k].setAttribute('y', ZERO - Math.max(0, y)); bars[k].setAttribute('height', Math.max(2, Math.abs(y))); }); }
       function point(k) { return [X(h.cuts[k].to + .5), BASE - tall * h.cuts[k].gain]; }
-      var curve = s('path.g-line'), dots = h.cuts.map(function (c, k) { var p = point(k); return s('circle', { cx: p[0], cy: p[1], r: 5, style: 'fill:var(--k)' }); });
-      var line = L.line(0, -20, 0, BASE, { style: DASH }), top = s('circle', { r: 12, style: 'fill:var(--k);stroke:var(--bg);stroke-width:3' });
-      function cell(x, y, size, style) { return L.type(x, y, '', size || 28, { 'text-anchor': 'end', style: style || BOLD }); }
-      var heads = [cell(COLS[0], 130, 24, ''), cell(COLS[1], 130, 24, '')], count = [cell(COLS[0], 184), cell(COLS[1], 184)], sum = [cell(COLS[0], 228, 28, BOLD + ';fill:var(--neg)'), cell(COLS[1], 228, 28, BOLD + ';fill:var(--neg)')], leaf = [cell(COLS[0], 272, 28, ORANGE), cell(COLS[1], 272, 28, ORANGE)], after = L.type(LEFT, 396, '', 34, { style: BOLD });
-      svg.append(name(), mid(64, 'tree 1', 28, '', 't-ink2'), s('g', { show: '1' }, L.type(96, 384, 'gain of every possible split', 24, { class: 't-ink2' }), curve, dots, line, top, heads, L.line(LEFT, 146, 1456, 146, { class: 'g-axis' }),
-        L.type(LEFT, 184, 'weeks', 28), L.type(LEFT, 228, 'Σ errors', 28), L.type(LEFT, 272, 'leaf: average', 28), count, sum, leaf, L.type(LEFT, 352, 'sum of squared errors', 28, { class: 't-ink2' }), after));
-      function low(str, dy) { return s('tspan', { text: str, dy: dy, style: 'font-size:17px' }); }
-      function part(str, dy) { return s('tspan', { text: str, dy: dy || 0 }); }
-      svg.append(s('g', { show: '2' }, s('text', { x: LEFT, y: 480, style: 'font-size:27px;' + ORANGE }, part('gain = G'), low('L', 8), part('² / n', -8), low('L', 8), part(' + G', -8), low('R', 8), part('² / n', -8), low('R', 8), part(' − G² / n', -8)),
-        L.type(LEFT, 524, 'G: sum of errors, n: weeks', 26, { class: 't-ink2' }), L.type(LEFT, 560, 'L, R: left and right of the split', 26, { class: 't-ink2' })));
-      /** The cut after bar k with its numbers; the gain curve is drawn up to `upto`. */
+      var line = s('line.tween', { style: 'stroke:var(--ink);stroke-width:5;stroke-dasharray:12 8' }), curve = s('path.g-line'), dots = h.cuts.map(function (c, k) { var p = point(k); return s('circle', { cx: p[0], cy: p[1], r: 5, style: 'fill:var(--k)' }); }), top = s('circle', { r: 12, style: 'fill:var(--k);stroke:var(--bg);stroke-width:3' });
+      svg.append(line, s('g', [1, 10, 20, 30, 40, 50].map(function (w) { return at(X(w), DOWN + 30, String(w), 20, CLEAR, 't-muted t-mono'); })), at(546, DOWN + 64, 'week of the year', 24, CLEAR, 't-ink2'), L.type(996, DOWN + 64, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted', style: CLEAR }),
+        s('g', { show: '2' }, L.line(96, BASE, 996, BASE, { class: 'g-axis' }), L.type(96, 448, 'gain: how well this line separates the two groups', 24, { class: 't-ink2', style: CLEAR }), curve, dots, top));
+      function group(y, colour) {
+        var head = mid(y + 40, '', 30, BOLD), value = mid(y + 106, '', 62, BOLD), size = mid(y + 144, '', 24, '', 't-ink2');
+        return { g: s('g', L.rect(CX - 170, y, 340, 164, { rx: 14, style: 'fill:' + colour + ';fill-opacity:.15' }), head, value, size), set: function (words, v, n) { head.textContent = words; value.textContent = signed(v); size.textContent = 'average of ' + n + ' weeks'; } };
+      }
+      var one = group(86, SMALL), two = group(274, LARGE), verdict = s('g', { show: '2' }, mid(496, 'after week ' + h.best.to, 36, ORANGE), mid(536, 'the line separates best', 28));
+      svg.append(name(), s('g', { show: '1' }, one.g, two.g), verdict);
+      /** The line after bar k; the gain curve is drawn up to it. */
       function show(k, upto) {
         var c = h.cuts[k], p = point(k);
         line.setAttribute('x1', p[0]); line.setAttribute('x2', p[0]); top.setAttribute('cx', p[0]); top.setAttribute('cy', p[1]);
+        left.setAttribute('width', p[0] - X(.5)); right.setAttribute('x', p[0]); right.setAttribute('width', X(52.5) - p[0]);
         curve.setAttribute('d', h.cuts.slice(0, upto + 1).map(function (_, j) { return (j ? 'L' : 'M') + point(j).map(function (v) { return v.toFixed(1); }).join(' '); }).join('')); dots.forEach(function (e, j) { e.style.opacity = j <= upto ? 1 : 0; });
-        heads[0].textContent = 'week ≤ ' + c.to; heads[1].textContent = 'week > ' + c.to; count[0].textContent = c.n; count[1].textContent = c.rest; sum[0].textContent = signed(c.sum); sum[1].textContent = signed(c.other);
-        leaf[0].textContent = signed(c.sum / c.n); leaf[1].textContent = signed(c.other / c.rest); after.textContent = whole(h.loss) + '  →  ' + whole(h.loss - c.gain);
+        one.set('up to week ' + c.to, c.sum / c.n, c.n); two.set('after week ' + c.to, c.other / c.rest, c.rest);
       }
       return { step: function (i) {
-        var last = h.cuts.length - 1; show(best, last);
-        if (i !== 1 || !ctx.animate || !ctx.forward) return;
-        show(0, 0); ctx.later(500, function () { ctx.run(5000, function (t) { var k = Math.round(last * t); show(k, k); }, Kit.ease.linear, function () { ctx.later(300, function () { show(best, last); }); }); });
+        var last = h.cuts.length - 1; rise(1); sticks.style.opacity = 0; verdict.style.opacity = 1;
+        areas.style.opacity = i ? 1 : 0; line.style.opacity = i ? 1 : 0; line.setAttribute('y1', UP); line.setAttribute('y2', i === 2 ? BASE : DOWN); show(i === 2 ? best : first, i === 2 ? last : first);
+        if (!ctx.animate || !ctx.forward) return;
+        // The residuals of the last slide first, then they are added up.
+        if (i === 0) { rise(0); sticks.style.opacity = 1; ctx.later(900, function () { ctx.run(1300, function (t) { rise(t); sticks.style.opacity = 1 - t; }, Kit.ease.inOut); }); }
+        if (i === 2) { verdict.style.opacity = 0; show(0, 0); ctx.later(400, function () { ctx.run(5000, function (t) { var k = Math.round(last * t); show(k, k); }, Kit.ease.linear, function () { ctx.later(300, function () { show(best, last); verdict.style.opacity = 1; }); }); }); }
       } };
     }
   });
 
-  // The same search on the daily sales: one histogram per feature, and the largest gain wins the split.
+  // The decision is built in: tree 1 on the average, then tree 2 on the residuals that are left. Full steps, so every correction is easy to see.
   L.scene({
-    id: 'boost-features', ch: Deck.chapter.boost, title: 'One histogram per feature',
+    id: 'boost-trees', was: 'boost-tree-2', ch: Deck.chapter.boost, title: 'Tree 1 and tree 2',
+    stepCount: 2,
+    build: function (body, ctx) {
+      var c = L.sales(body, 'The average plus tree 1 plus tree 2; every tree is trained on the residuals that are left'), model = Store.boost(c.rows, 1, 2), one = model.trees[0], two = model.trees[1];
+      function cut(tree, when) { return L.line(c.X(tree.cut), c.Y(0), c.X(tree.cut), c.area.y + 10, { style: DASH, show: when }); }
+      var gaps = c.gaps(), line = c.path(''); line.style.strokeWidth = 6;
+      c.layer.append(cut(one, '=0'), cut(two, '=1'));
+      c.svg.append(name(), mid(90, 'average: ' + Math.round(model.start), 32, BOLD), s('g', plus(142), stump(198, one)), s('g', { show: '1' }, plus(386), stump(442, two)));
+      function show(k) { var n = Math.min(Math.floor(k), 1), f = function (w) { return Kit.lerp(model.at(w, n), model.at(w, n + 1), k - n); }; line.setAttribute('d', c.level(f)); gaps.set(function (d) { return f(d.week); }); }
+      return { step: function (i) {
+        show(i + 1);
+        if (ctx.animate && ctx.forward) { show(i); ctx.later(i ? 1500 : 900, function () { ctx.run(1500, function (t) { show(i + t); }, Kit.ease.inOut); }); }
+      } };
+    }
+  });
+
+  // The same search on the daily sales: one histogram per column with its values, yes left and no right. Then the best line of each.
+  L.scene({
+    id: 'boost-features', ch: Deck.chapter.boost, title: 'One histogram per column',
     stepCount: 2,
     build: function (body) {
-      var svg = L.full(body, 1456, 656, 'The errors of the average as one histogram per feature, with the best split of each'), rows = L.days(), errors = errorsOf(rows), W = 256, H = 130;
-      var all = [['toChristmas', 5], ['discount', 10], ['weekday', 1], ['temperature', 1], ['week', 1], ['month', 1], ['day', 1], ['weekend', 1], ['promotion', 1], ['holiday', 1]].map(function (f) { return { key: f[0], h: Store.histogram(rows, errors, f[0], f[1]) }; });
+      var svg = L.full(body, 1456, 656, 'The residuals as one histogram per column, with the line that separates each of them best'), rows = L.days(), errors = errorsOf(rows), W = 256, H = 130;
+      function minus(v) { return String(v).replace('-', '−'); }
+      var all = [['toChristmas', 5], ['discount', 10], ['weekday', 1], ['temperature', 1], ['week', 1], ['month', 1], ['day', 1], ['weekend', 1], ['promotion', 1], ['holiday', 1]].map(function (f) {
+        var h = Store.histogram(rows, errors, f[0], f[1]), values = rows.map(function (d) { return +d[f[0]]; }), unit = f[0] === 'discount' ? ' %' : f[0] === 'temperature' ? ' °C' : '';
+        var bins = h.bins.length === 2 ? h.bins.slice().reverse() : h.bins;
+        var names = h.bins.length === 2 ? ['yes', 'no'] : f[0] === 'weekday' ? bins.map(function (b) { return L.weekday(b.to).charAt(0); }) : bins.length < 6 ? bins.map(function (b) { return b.to + unit; }) : null;
+        return { key: f[0], h: h, bins: bins, names: names, unit: unit, ends: [Math.min.apply(null, values), Math.max.apply(null, values)].map(function (v) { return minus(v) + unit; }) };
+      });
       var most = all.reduce(function (a, b) { return b.h.best.gain > a.h.best.gain ? b : a; });
-      svg.append(L.type(0, -28, 'Gradient boosting', 46, { style: ORANGE }), L.type(0, 14, 'first split on the daily sales, errors of the average added up', 28, { class: 't-ink2' }), L.type(1456, 640, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+      svg.append(L.type(0, -28, 'Gradient boosting', 46, { style: ORANGE }), L.type(0, 14, 'residuals of the daily sales, added up for every column', 28, { class: 't-ink2' }), L.type(1456, 640, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
       all.forEach(function (f, k) {
-        var x = (k % 5) * 300, y = 80 + Math.floor(k / 5) * 280, bins = f.h.bins, w = W / bins.length, high = Math.max.apply(null, bins.map(function (b) { return Math.max(0, b.sum); })), deep = Math.max.apply(null, bins.map(function (b) { return Math.max(0, -b.sum); })), up = H / (high + deep), zero = y + 24 + up * high, wins = f === most, c = f.h.best, cut = x + w * (bins.findIndex(function (b) { return b.to === c.to; }) + 1);
-        var rule = f.key === 'weekday' ? '> ' + L.weekday(c.to) : bins.length === 2 ? 'yes or no' : '> ' + (c.to < 0 ? '−' : '') + Math.abs(c.to) + (f.key === 'discount' ? ' %' : f.key === 'temperature' ? ' °C' : '');
+        var x = (k % 5) * 300, y = 80 + Math.floor(k / 5) * 284, bins = f.bins, w = W / bins.length, high = Math.max.apply(null, bins.map(function (b) { return Math.max(0, b.sum); })), deep = Math.max.apply(null, bins.map(function (b) { return Math.max(0, -b.sum); })), up = H / (high + deep), zero = y + 24 + up * high, wins = f === most, c = f.h.best, cut = bins.length === 2 ? x + w : x + w * (bins.findIndex(function (b) { return b.to === c.to; }) + 1), low = y + H + 52;
         svg.append(L.type(x, y, L.column(f.key), 28, { style: BOLD }), s('g', bins.map(function (b, j) { var v = up * b.sum; return L.rect(x + w * j + Math.min(1, w / 8), zero - Math.max(0, v), Math.max(1, w - Math.min(2, w / 4)), Math.max(1, Math.abs(v)), { style: 'fill:var(--neg);opacity:.75' }); })), L.line(x, zero, x + W, zero, { class: 'g-axis' }),
-          s('g', { show: '1' }, L.line(cut, y + 14, cut, y + H + 34, { style: wins ? DASH + ';stroke-width:5' : 'stroke:var(--ink2);stroke-width:3;stroke-dasharray:8 7' }), L.type(x, y + H + 68, rule, 26, { style: wins ? ORANGE : '', class: wins ? '' : 't-ink2' }), L.type(x + W, y + H + 68, 'loss −' + Math.round(100 * c.gain / f.h.loss) + ' %', 26, { 'text-anchor': 'end', style: wins ? ORANGE : '', class: wins ? '' : 't-ink2' })));
-        if (wins) svg.appendChild(L.rect(x - 14, y - 38, W + 28, H + 124, { rx: 12, show: '1', style: 'fill:none;stroke:var(--k);stroke-width:4' }));
+          f.names ? s('g', f.names.map(function (n, j) { return at(x + w * (j + .5), low, n, 24, bins.length === 2 ? BOLD : '', bins.length === 2 ? '' : 't-ink2'); })) : s('g', L.type(x, low, f.ends[0], 24, { class: 't-ink2' }), L.type(x + W, low, f.ends[1], 24, { 'text-anchor': 'end', class: 't-ink2' })),
+          s('g', { show: '1' }, L.line(cut, y + 14, cut, y + H + 30, { style: wins ? DASH + ';stroke-width:6' : 'stroke:var(--ink);stroke-width:4;stroke-dasharray:8 6' }), at(x + W / 2, low + 34, 'gain ' + Math.round(100 * c.gain / f.h.loss) + ' %', 26, wins ? ORANGE : '', wins ? '' : 't-ink2')));
+        if (wins) svg.appendChild(L.rect(x - 14, y - 38, W + 28, H + 140, { rx: 12, show: '1', style: 'fill:none;stroke:var(--k);stroke-width:4' }));
       });
       return {};
     }

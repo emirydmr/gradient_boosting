@@ -26,6 +26,7 @@
     ['ResNet', 'He, Zhang, Ren, Sun. Deep Residual Learning for Image Recognition. CVPR 2016. arXiv:1512.03385'],
     ['HEFTCom', 'Browell et al. The Hybrid Renewable Energy Forecasting and Trading Competition 2024. 2025. arXiv:2507.01579'],
     ['TabArena', 'Erickson et al. TabArena: A Living Benchmark for Machine Learning on Tabular Data. 2025. arXiv:2506.16791'],
+    ['Time series', 'Kohyarnejadfard, Reavie. Cost-Aware Benchmarking of Local, Global, and Foundation Models for Time Series Forecasting. 2026. arXiv:2612.08361'],
     ['M5', 'Makridakis, Spiliotis, Assimakopoulos. M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting 38(4), 2022, 1346–1364']
   ];
   L.scene({

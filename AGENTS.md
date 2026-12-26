@@ -10,8 +10,8 @@ repository. Slides, notes and documentation are in English.
   `css/gb.css` and the port is 8793.
 - [Story_GradientBoosting.md](Story_GradientBoosting.md): the story draft, the open decisions and the fact register.
 
-**State**: the talk is being rebuilt after the new outline at the top of the story: use and spread first, theory later. Blocks 1 and 2 are
-built (`use`, `image`, `table`). The first version is complete (`line`, `tree`, `forest`, `boost`, `library`, `explain`, `results`); its slides are
+**State**: the talk is being rebuilt after the new outline at the top of the story: use and spread first, theory later. Blocks 1 to 4 are
+built (`use`, `image`, `table`, `boost`, `cost`). The first version is complete (`line`, `tree`, `forest`, `boost`, `library`, `explain`, `results`); its slides are
 reused or hidden, never deleted. In the first version two examples carry the talk: sales of a
 made-up store (regression, chart `L.sales`, drawn trees `L.tree` in `js/lib.js`) and a spam filter on real mails (classification). Emir
 does not want the earlier ice cream and coffee example back.
@@ -25,6 +25,9 @@ problems are too simple. Every comparison comes from a research paper, with its 
 - Say at the start what the talk is about. No riddles, no withheld answers.
 - No pairs of a short question and a short answer, no slogans, neither on slides nor in the notes. Emir reads that as AI
   gibberish. Full, casual sentences and the real terms (OLS, split, leaf, overfitting, learning rate).
+- Speaker notes (Emir, 26 December 2026): say what this slide and this click show, in plain statements with the real terms (feature, target
+  value, regression, ensemble, residual). "Our" and "we", never "my" and "I". No little stories, no side remarks, no hints at later
+  slides. Emir dictated the tone for `use-idea`, copy it. Do not take the casual tone of the YOLO notes for this talk.
 - No chapter slides. The name of the method stands on its slides (`L.name`).
 - Every regression that concludes something shows its values: b₀, b₁, ... with standard errors, and the residual standard error.
 - Keep slides simple: one picture, few words. Build in the order of the talk.

@@ -10,21 +10,26 @@
 ## New outline (Emir, 26 December 2026)
 
 First what gradient boosting is used for and why it is so common, then the theory with one worked example. The slides of the first
-version are used again where they fit. The others go hidden into the appendix: the regressions, random forest, learning rate, early
-stopping, function space, spam filter, tuning. Nothing is deleted.
+version are used again where they fit. The others stay in the deck, hidden: the regressions, the single tree, random forest, early
+stopping, function space, spam filter. Nothing of the first version is deleted.
 
-Blocks 1 and 2 are built. The regressions, the random forest, the first two opening slides and the old M5 slide are hidden.
+Blocks 1 to 4 are built. How it works comes right after the competitions (Emir), and the computing time follows from the histogram.
+The computing time slides show no accuracy and no photo, and the neural networks get their GPU (Emir).
+In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the hidden tree
+slides with their own drawing still have no on the left. The word on the slides is residual, not error.
+Block 3 is plain gradient boosting. The libraries follow in block 5.
 
 | # | Block | Min | Content | Slides |
 |---|---|---|---|---|
 | 1 | Everyday use | 2 | A supermarket as the example, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily` |
 | 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
-| 2b | Tables | 2.5 | Here we work on cars and computer vision, companies work with tables. Two competitions with their first three places. Fast, and trained without a GPU | `table-dataset` (was `opening-dataset`), `table-competitions`, `table-training`, `table-prediction` |
-| 3 | Who built it | 1.5 | Friedman 2001 in one sentence, then XGBoost as the version that made the method famous, LightGBM, CatBoost | library slides exist |
-| 4 | Science | 2 | Higgs boson, then the warning during surgery that also names the reason. This leads to the technique | new |
-| 5 | How it works | 7 | Errors and histogram, similarity score, the split becomes the first question of the tree, one day runs through the tree, zoom out to 100 trees, sum | histogram and chatbot tree exist |
-| 6 | Why this prediction | 1.5 | SHAP for the same day | exists for the made-up store |
-| 7 | Limits and outlook | 1.5 | No growth beyond the data, TabPFN | partly new |
+| 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places | `table-dataset` (was `opening-dataset`), `table-competitions` |
+| 3 | How it works | 5.5 | Average and residuals. Histogram of the residuals, one line makes two groups, the gain shows which line separates them best (no formula, Emir). Tree 1 with this decision, tree 2 on the residuals that are left. One histogram per column with its values, then the best line of each. 100 trees with a learning rate | `boost-residuals`, `boost-histogram`, `boost-trees`, `boost-features`, `boost-learning-rate` (first version, new order) |
+| 4 | Computing time | 1.5 | A CPU is enough for boosted trees: tables (trees on 8 cores, networks on a GPU), then a time series task on one computer | `cost-table`, `cost-series` |
+| 5 | Who built it | 1.5 | Friedman 2001 is named in block 3. XGBoost as the version that made the method famous, LightGBM, CatBoost | library slides exist |
+| 6 | Science | 2 | Higgs boson, then the warning during surgery that also names the reason. This leads to SHAP | new |
+| 7 | Why this prediction | 1.5 | SHAP for one day | exists for the made-up store |
+| 8 | Limits and outlook | 1.5 | No growth beyond the data, TabPFN | partly new |
 
 **The worked example** is one real day of one Walmart article (M5), from `tools/m5_example.py`, written to `js/m5-data.js`. On the
 slides two neutral bottles, Product A and Product B, because the articles are anonymous. Saturday, 3 October 2015: 127 sold, the model
@@ -329,8 +334,18 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | Higgs boson 2012: CMS used a boosted decision tree in the two-photon channel | CMS, arXiv:1207.7235 | Checked. Boosted trees, not XGBoost |
 | Warning before low oxygen during surgery: XGBoost, Shapley values, about 50,000 surgeries; doctors could foresee an estimated 30 instead of 15 % of the events | Lundberg et al. 2018, preprint bioRxiv 206540 | Checked in the preprint, not in the journal version |
 | Training time per 1,000 rows, median: LightGBM 0.34 s, XGBoost 0.37 s, CatBoost 2.08 s, ResNet 9.34 s, SAINT 146 s | McElfresh et al. 2023, Table 1 | Checked |
-| Boosted trees trained and tuned on eight CPU cores | TabArena, arXiv:2506.16791, §§2 and 3 | Checked |
-| A prediction with 100 trees of depth 6: at most 600 comparisons and about 100 additions. ResNet-50: 3.8 billion operations for one picture | Counted; He et al. 2015 | Checked. Different tasks: it explains why no GPU is needed, it is not a race |
+| CatBoost on Criteo (36 million rows): 1,060 s on a CPU (two Xeon E5-2650v2, 32 threads), 69.8 s on one V100, 15 times faster. Other GPUs in the same table: 2.8 to 12.9 times | Dorogush et al. 2018, arXiv:1810.11363, Table 2 | Checked, for questions. Test by the makers of CatBoost |
+| XGBoost `device="cuda"`, LightGBM `device="gpu"` (in the normal Python package for Windows and Linux; `cuda` needs an own build), CatBoost `task_type="GPU"` | Documentation of the three libraries, read on 26 December 2026 | Checked |
+| A GPU does not always help: over many settings the speedup was 7.3 (XGBoost), 3.7 (CatBoost) and 2.4 (LightGBM) on average, but 0.75 at the median for LightGBM | Anghel et al. 2018, arXiv:1809.04559, section 5 | Checked. Old versions, for questions only |
+| Hardware behind the training times of McElfresh et al.: every model had a V100 GPU, the neural networks too | arXiv:2305.02997 | Checked. The times are no longer on a slide |
+| Electricity use of 370 customers, next 24 hours, WAPE: TFT 5.5 %, XGBoost 6.7 %, DeepAR 7.0 %, DeepState 8.3 %. Road traffic: TFT 9.5 %, XGBoost 14.8 %, DeepState 16.7 %, DeepAR 17.0 % | Elsayed et al. 2021, arXiv:2101.02118, Table 5 | Checked, for questions. The numbers of the three networks are from Lim et al., same setting |
+| Weekly sales, first line: after week 46 the averages of the residuals are −4 (92 weeks) and +34 (12 weeks), after week 26 −6 and +6. After week 48 the distance is slightly larger (−3 and +36), but the gain is smaller, because the gain also counts how many weeks are in each group. So do not say "largest difference" | `js/store.js`, `Store.histogram` | Computed. The gain in percent on `boost-features` is the share of the squared residuals that disappears |
+| Training time per 1,000 rows, default and 200 random settings, median of 51 data sets: LightGBM 417 s, XGBoost 693 s, CatBoost 1,658 s (8 CPU cores), TabM 3,286 s, ModernNCA 4,622 s (Nvidia L40S). RealMLP 6,565 s, on the CPU, not on the slide because of that. Elo after tuning: CatBoost 1469, TabM 1447, LightGBM 1446, XGBoost 1404, ModernNCA 1396 | TabArena, arXiv:2506.16791, leaderboard table in the appendix and §3 | Checked. With ensembles RealMLP and TabM are ahead of LightGBM (1564, 1541, 1527) |
+| Computing time for weekly retail sales, 1,000 series, 4 weeks ahead, one computer with 8 vCPUs and a T4 GPU: LightGBM 5.8 s, DLinear 7.5 s, N-HiTS 16.8 s, TFT 45.2 s, PatchTST 54.4 s | Kohyarnejadfard and Reavie 2026, arXiv:2612.08361, Table 7 | Checked. All models trained once on all series. Not on the slide: Chronos-2 (pretrained, no training) 2.3 s, one LightGBM per series 318 s. The paper does not say if LightGBM used the GPU |
+| Median error (MASE) in the same test: Chronos-2 0.610, N-HiTS 0.623, TFT 0.659, DLinear 0.689, LightGBM 0.735, PatchTST 0.811. No prices and promotions as inputs; the paper names them as the reason why LightGBM won M5 | Same paper, Table 5 and discussion | Checked. Said in the notes in one sentence, so that the slide does not mislead |
+| Not used: retail study with XGBoost 4.83 and TFT 7.77 | arXiv:2506.05941 | The trees got the real sales of the day before, the networks had to forecast 182 days at once |
+| Boosted trees trained and tuned on eight CPU cores. TabM, ModernNCA and the foundation models ran on a GPU (Nvidia L40S), all other models on the CPU | TabArena, arXiv:2506.16791, §§2 and 3 | Checked |
+| A prediction with 100 trees of depth 6: at most 600 comparisons and about 100 additions. ResNet-50: 3.8 billion operations for one picture | Counted; He et al. 2015 | Checked. Different tasks: no longer on a slide, a photo is not a fair comparison for a table (Emir) |
 | Share of AI use cases in UK banks and insurers: gradient boosting 32 %, transformers 10 % | Bank of England and FCA, survey 2024, section 2.6 | Checked, on the slides. The report of 2026 gives no such split |
 | Loans: some UK firms use gradient boosting for pre-screening, scoring, pricing and provisioning | Bank of England, Financial Stability in Focus 2025 | Checked, on the slides |
 | Stripe: XGBoost together with a neural network until mid-2022, then only a neural network | Stripe, How we built it: Stripe Radar, 2023 | Checked, on the slides |

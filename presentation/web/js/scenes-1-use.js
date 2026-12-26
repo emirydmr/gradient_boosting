@@ -41,14 +41,14 @@
         var below = s('path', { style: 'fill:none;stroke:var(--k);stroke-linecap:round' });
         var box = s('g', L.rect(-190, -62, 380, 124, { rx: 12, style: 'fill:var(--bg);stroke:var(--ink);stroke-width:3' }), a.words(q.node.t).map(function (line, j) { return mid(0, -9 + 46 * j, line, 38, BOLD); }));
         var answers = kids.map(function (e) { var on = e === end; return s('g', L.rect(-96, -44, 192, 88, { rx: 10, style: 'fill:' + (on ? 'var(--k)' : 'var(--k-soft)') }), mid(0, 13, units(e.node.v) + ' units', 36, BOLD + (on ? ';fill:#fff' : ''))); });
-        var words = kids.map(function (e) { var left = e.side === 'no'; return L.type(X0 + (left ? -SIDE / 2 - 20 : SIDE / 2 + 20), TOP + DROP / 2 + 16, e.side, 28, { 'text-anchor': left ? 'end' : 'start', class: 't-ink2' }); });
+        var words = kids.map(function (e) { var left = e.side === 'yes'; return L.type(X0 + (left ? -SIDE / 2 - 20 : SIDE / 2 + 20), TOP + DROP / 2 + 16, e.side, 28, { 'text-anchor': left ? 'end' : 'start', class: 't-ink2' }); });
         /** t = 0: only the decision, large. t = 1: the whole tree. */
         function grow(t) {
           var near = Kit.ease.inOut(part(t, 0, .55)), gone = part(t, .4, .55);
           order.forEach(function (e) {
             var u = e === q || e.from === q && e.parent === q ? near : Kit.ease.inOut(part(t, .14 + .5 * (e.dist - 1) / far, .5 + .5 * (e.dist - 1) / far));
             if (e === q) { e.x = Kit.lerp(X0, q.x0, near); e.y = Kit.lerp(TOP, q.y0, near); e.seen = gone; }
-            else if (e.parent === q) { e.x = q.x + Kit.lerp(e.side === 'no' ? -SIDE : SIDE, e.x0 - q.x0, near); e.y = q.y + Kit.lerp(DROP, e.y0 - q.y0, near); e.seen = gone; }
+            else if (e.parent === q) { e.x = q.x + Kit.lerp(e.side === 'yes' ? -SIDE : SIDE, e.x0 - q.x0, near); e.y = q.y + Kit.lerp(DROP, e.y0 - q.y0, near); e.seen = gone; }
             else { e.x = Kit.lerp(e.from.x, e.x0, u); e.y = Kit.lerp(e.from.y, e.y0, u); e.seen = Math.min(1, 2 * u); }
             e.mark.setAttribute('transform', 'translate(' + (e.x - e.x0).toFixed(2) + ' ' + (e.y - e.y0).toFixed(2) + ')'); e.mark.style.opacity = e.seen;
           });
