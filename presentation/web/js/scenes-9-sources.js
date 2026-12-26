@@ -24,8 +24,7 @@
     ['MNIST', 'LeCun, Bottou, Bengio, Haffner. Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE 86(11), 1998'],
     ['CIFAR-10', 'Bertsimas et al. Deep Trees for (Un)structured Data. arXiv:2410.21595, 2024 (XGBoost on CIFAR-10: table 10)'],
     ['ResNet', 'He, Zhang, Ren, Sun. Deep Residual Learning for Image Recognition. CVPR 2016. arXiv:1512.03385'],
-    ['ASHRAE', 'Miller et al. The ASHRAE Great Energy Predictor III competition: Overview and results. 2020. arXiv:2007.06933'],
-    ['Higgs', 'Adam-Bourdarios et al. The Higgs boson machine learning challenge. PMLR 42, 2015'],
+    ['HEFTCom', 'Browell et al. The Hybrid Renewable Energy Forecasting and Trading Competition 2024. 2025. arXiv:2507.01579'],
     ['TabArena', 'Erickson et al. TabArena: A Living Benchmark for Machine Learning on Tabular Data. 2025. arXiv:2506.16791'],
     ['M5', 'Makridakis, Spiliotis, Assimakopoulos. M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting 38(4), 2022, 1346–1364']
   ];

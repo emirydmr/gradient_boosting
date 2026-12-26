@@ -1,8 +1,8 @@
-/* Tables: a sales data set, three competitions, training time and the work for one prediction. */
+/* Tables: a sales data set, two competitions, training time and the work for one prediction. */
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, BOLD = 'font-weight:700', BLUE = BOLD + ';fill:var(--q)', NET = 'var(--neck)', TREES = 'var(--k)';
-  Deck.sections('table', [['A sales data set', 'table-dataset'], ['Three competitions', 'table-competitions'], ['Training time', 'table-training'], ['One prediction', 'table-prediction']]);
+  Deck.sections('table', [['A sales data set', 'table-dataset'], ['Two competitions', 'table-competitions'], ['Training time', 'table-training'], ['One prediction', 'table-prediction']]);
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
 
   // Three days of the made-up store as a table, then what follows from one of them.
@@ -31,28 +31,27 @@
     }
   });
 
-  // Makridakis et al. 2022, section 4.2; Miller et al. 2020, table 2; Adam-Bourdarios et al. 2015, table 2 (second place: regularized greedy forest).
+  // Makridakis et al. 2022, section 4.2; Browell et al. 2025, section 3 and figure 6 (forecasting track; the library of the second place is not named).
   var N = 'neural network', RACES = [
     ['M5', '2020', 'Walmart sales', [['LightGBM'], ['LightGBM', N], [N + 's']]],
-    ['ASHRAE', '2019', 'energy of buildings', [['LightGBM, CatBoost', N], ['XGBoost, LightGBM, CatBoost', N], ['LightGBM, CatBoost', N]]],
-    ['Higgs', '2014', 'particle physics', [[N + 's'], ['boosted trees (RGF)'], [N + 's']]]];
+    ['HEFTCom', '2024', 'wind and solar power', [['CatBoost'], ['boosted trees'], [N + 's']]]];
   L.scene({
-    id: 'table-competitions', ch: Deck.chapter.table, title: 'Three competitions and their best three teams',
-    stepCount: 3,
+    id: 'table-competitions', ch: Deck.chapter.table, title: 'Two competitions and their best three teams',
+    stepCount: RACES.length,
     build: function (body) {
-      var svg = L.full(body, 1456, 656, 'The models of the first three places in the M5, ASHRAE and Higgs competitions'), X = [330, 710, 1090], W = 356;
+      var svg = L.full(body, 1456, 656, 'The models of the first three places in the ' + RACES.map(function (r) { return r[0]; }).join(' and ') + ' competitions'), X = [330, 710, 1090], W = 356, ROW = 270, BOX = 206;
       svg.appendChild(s('g', ['1st', '2nd', '3rd'].map(function (p, k) { return mid(X[k] + W / 2, -22, p, 40, BOLD); })));
       RACES.forEach(function (r, n) {
-        var y = 16 + n * 196;
-        svg.appendChild(s('g', n ? { show: String(n) } : {}, L.line(0, y, 1456, y, { class: 'g-axis' }), L.type(0, y + 74, r[0], 48, { style: BOLD }), L.type(0, y + 114, r[2], 27, {}), L.type(0, y + 148, r[1], 25, { class: 't-ink2' }),
+        var y = 16 + n * ROW;
+        svg.appendChild(s('g', n ? { show: String(n) } : {}, L.line(0, y, 1456, y, { class: 'g-axis' }), L.type(0, y + 104, r[0], 54, { style: BOLD }), L.type(0, y + 148, r[2], 29, {}), L.type(0, y + 186, r[1], 27, { class: 't-ink2' }),
           r[3].map(function (models, k) {
             return s('g', models.map(function (m, i) {
-              var net = m.indexOf(N) === 0, h = models.length > 1 ? 70 : 148, top = y + 24 + i * 78;
-              return s('g', L.rect(X[k], top, W, h, { rx: 10, style: 'fill:' + (net ? NET : TREES) }), mid(X[k] + W / 2, top + h / 2 + 9, m, m.length > 22 ? 23 : 29, BOLD + ';fill:#fff'));
+              var net = m.indexOf(N) === 0, h = models.length > 1 ? BOX / 2 - 5 : BOX, top = y + (ROW - BOX) / 2 + i * (BOX / 2 + 5);
+              return s('g', L.rect(X[k], top, W, h, { rx: 10, style: 'fill:' + (net ? NET : TREES) }), mid(X[k] + W / 2, top + h / 2 + 9, m, m.length > 22 ? 24 : 32, BOLD + ';fill:#fff'));
             }));
           })));
       });
-      svg.appendChild(L.type(0, 640, 'Makridakis et al. 2022, Miller et al. 2020, Adam-Bourdarios et al. 2015', 20, { class: 't-muted' }));
+      svg.appendChild(L.type(0, 640, 'Makridakis et al. 2022, Browell et al. 2025', 20, { class: 't-muted' }));
       return {};
     }
   });

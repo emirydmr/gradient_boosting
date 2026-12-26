@@ -48,25 +48,19 @@ You've probably all been in contact with it without noticing. Uber used XGBoost 
 
 ## Images
 
-### Neighbouring pixels and columns of a table
+### A convolution looks at neighbouring pixels
 <!-- scene: image-convolution -->
 
 So why don't they just use neural networks for everything? To answer that we have to look at where neural networks are really good, and that's data where neighbours matter. In an image, a single pixel tells you almost nothing. You need the pixels around it to see that there's a line.
 
 ▶ That's why we have convolutions. A small filter, here with nine weights, moves over the whole image and always looks at a pixel together with its neighbours. This one finds vertical edges.
 
-▶ Below is our Saturday again, as one row of a table. The decision tree only asks about one column here, the weekday. It's a Saturday, so we get two point two units more.
+### Pixels of an image and columns of a table
+<!-- scene: image-table -->
+
+Now we put a table next to it. This is our Saturday again, as one row. The decision tree only asks about one column here, the weekday. It's a Saturday, so we get two point two units more.
 
 ▶ Now I shuffle both. The digit is gone, and the same filter finds only noise, because the information was in the position of the pixels. So the neural network loses exactly what makes it strong. The table still says the same thing. The tree looks for the weekday, no matter where that column stands, and gives the same answer. In a table the order of the columns doesn't matter, so a convolution has nothing to work with, and decision trees do very well there.
-
-### An image as a table
-<!-- scene: image-table hidden -->
-
-Now you could say that an image is also just a table, and that's true. This digit has twenty-eight times twenty-eight pixels, so I can write it as one row with seven hundred eighty-four columns.
-
-▶ And this is a row from a sales table, with the weekday, the month, the days to Christmas, the discount, and what was sold.
-
-▶ Now I shuffle the columns of both. The digit is gone, because its information was in the order of the columns. The sales row still says the same thing, because every column means something on its own. A decision tree asks about one column at a time, so it doesn't care about the order. That fits the sales row very well, but for an image it means that the tree never sees the neighbours. That's also why there are no convolutions in gradient boosting.
 
 ### Boosted trees on photos
 <!-- scene: image-errors -->
@@ -84,14 +78,12 @@ Here at our school we work a lot with cars, so for us it's mostly computer visio
 
 ▶ And the other columns give us more of them, like what we sold one week ago.
 
-### Three competitions and their best three teams
+### Two competitions and their best three teams
 <!-- scene: table-competitions -->
 
-On this kind of data, boosting is still surprisingly good. These are three big competitions, orange is boosted trees and purple is neural networks. In M5 the teams had to predict sales for Walmart. LightGBM won, second place was LightGBM adjusted with a neural network, and the first team with only neural networks was third.
+On this kind of data, boosting is still surprisingly good. These are two big time series competitions, orange is boosted trees and purple is neural networks. In M5 the teams had to predict the daily sales of Walmart. LightGBM won, second place was LightGBM adjusted with a neural network, and the first team with only neural networks was third.
 
-▶ In the ASHRAE competition it was about the energy that buildings use. All of the first three teams combined boosted trees with a neural network.
-
-▶ And it doesn't always win. In the Higgs challenge, with data from particle physics, first and third place were neural networks. Second place was a variant of boosted trees. So boosting was in the top three every time, and often the two work best together.
+▶ The second one is newer, from twenty twenty-four. The teams had to predict every day how much power wind and solar farms in Great Britain will produce the next day. CatBoost won, second place was also boosted trees, and third place was a team with neural networks that had its own AI weather model. So neural networks can do it too, but boosted trees won both times.
 
 ### Training time
 <!-- scene: table-training -->

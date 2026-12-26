@@ -170,5 +170,5 @@ h1 span.bi-cn { font-size: .92em; }
 .lang-bi .y-pt b { line-height: 1.25; }
 
 /* Zilla Slab has digits of different height. On these slides numbers stand below each other or alone in a box, so they get even ones. */
-.scene[data-id="image-convolution"], .scene[data-id="boost-histogram"], .scene[data-id="explain-regression"] {
+.scene[data-group="image-position"], .scene[data-id="boost-histogram"], .scene[data-id="explain-regression"] {
   --text: "Zilla Slab Digits", "Zilla Slab", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif; }

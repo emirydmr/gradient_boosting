@@ -18,8 +18,8 @@ Blocks 1 and 2 are built. The regressions, the random forest, the first two open
 | # | Block | Min | Content | Slides |
 |---|---|---|---|---|
 | 1 | Everyday use | 2 | A supermarket as the example, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily` |
-| 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. Below the filter a row of the table and one question of a tree. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-errors` (`image-table` is hidden) |
-| 2b | Tables | 2.5 | Here we work on cars and computer vision, companies work with tables. Three competitions with their first three places. Fast, and trained without a GPU | `table-dataset` (was `opening-dataset`), `table-competitions`, `table-training`, `table-prediction` |
+| 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
+| 2b | Tables | 2.5 | Here we work on cars and computer vision, companies work with tables. Two competitions with their first three places. Fast, and trained without a GPU | `table-dataset` (was `opening-dataset`), `table-competitions`, `table-training`, `table-prediction` |
 | 3 | Who built it | 1.5 | Friedman 2001 in one sentence, then XGBoost as the version that made the method famous, LightGBM, CatBoost | library slides exist |
 | 4 | Science | 2 | Higgs boson, then the warning during surgery that also names the reason. This leads to the technique | new |
 | 5 | How it works | 7 | Errors and histogram, similarity score, the split becomes the first question of the tree, one day runs through the tree, zoom out to 100 trees, sum | histogram and chatbot tree exist |
@@ -48,7 +48,7 @@ says 126.9. The first tree asks seven questions about five columns:
 - Do not say that a discount on B lowers the sales of A. The model learns almost no effect, the sign changes between the stores.
 
 **What we do not claim**: that boosting predicts faster than every neural network (small networks for tables are fast too), that it needs
-less data than all others (TabPFN is ahead on very small tables), that it wins every competition (neural networks won the Higgs challenge).
+less data than all others (TabPFN is ahead on very small tables), that it wins every competition (third place in M5 and in HEFTCom went to neural networks alone).
 Missing values and cyclic dates are feature engineering and are left out.
 
 ## The idea in one paragraph
@@ -250,7 +250,9 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 - First slide (`use-idea`): "Gradient Boosting Decision Trees". First a supermarket with people who walk in and come out with full carts
   (`js/shop.js`, endless loop), then three decisions with their units side by side, then a zoom out to the whole trees, and only then the
   127 units. The trees need room: no table row next to them, and no very deep tree. The everyday examples and the survey are one slide. Font: Zilla Slab, uneven digits on purpose.
-- Images and tables are compared on one slide (`image-convolution`). The slide with the digit as 784 columns was too complex and is hidden.
+- `image-convolution` shows the filter, `image-table` puts the table below it and shuffles both. The slide with the digit as 784 columns was
+  too complex and is removed.
+- The competitions are M5 and HEFTCom 2024. The Higgs challenge (2014) and ASHRAE (2019) are out.
 - 26 December: use and spread first, theory later. Friedman is only mentioned, the talk goes on with XGBoost. The data of Emir's own
   project no longer exists, so the worked example uses the Walmart data.
 
@@ -319,8 +321,11 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | Neural networks look for structure, in tables every column has its own meaning | Grinsztajn et al. 2022, §1 and §5.4 | Checked |
 | CIFAR-10, wrong answers: XGBoost 44.6 % (accuracy 55.41 %), ResNet-110 6.43 % | Bertsimas et al. 2024 (MIT), arXiv:2410.21595, Table 10, grid search, preprint; it does not say in words that XGBoost gets the raw pixels. He et al. 2015, arXiv:1512.03385, Table 6 | Checked, on the slides |
 | Other trees on CIFAR-10: AdaBoost.MH 39.1 % wrong, deep forest with GBDT at the end 31.0 % (sliding windows), one tree with convolutions 31.4 % (not boosting) | Kégl 2013, arXiv:1312.7335; Zhou and Feng 2017, arXiv:1702.08835, Table 8; Bertsimas et al. 2024, Table 10 | Checked, for questions |
-| ASHRAE 2019, energy use of buildings, 3,614 teams | 1: LightGBM, CatBoost, neural network. 2: XGBoost, LightGBM, CatBoost, neural network. 3: neural network, LightGBM, CatBoost. arXiv:2007.06933, Table 2 | Checked |
-| Higgs challenge 2014 | 1: neural networks. 2: regularized greedy forest, a variation on gradient boosting. 3: neural networks. XGBoost team 45th, special award. Adam-Bourdarios et al., PMLR 42, Table 2 and text | Checked |
+| ASHRAE 2019, energy use of buildings, 3,614 teams | 1: LightGBM, CatBoost, neural network. 2: XGBoost, LightGBM, CatBoost, neural network. 3: neural network, LightGBM, CatBoost. arXiv:2007.06933, Table 2 | Checked, not used any more |
+| Higgs challenge 2014 | 1: neural networks. 2: regularized greedy forest, a variation on gradient boosting. 3: neural networks. XGBoost team 45th, special award. Adam-Bourdarios et al., PMLR 42, Table 2 and text | Checked, not used any more |
+| HEFTCom 2024, forecast of wind and solar power in Great Britain, 66 teams took part, 24 finished. Forecasting track | 1: CatBoost (combined with linear quantile regression). 2: gradient boosted trees, library not named. 3: neural networks on an own AI weather model, no trees. Browell et al. 2025, arXiv:2507.01579, section 3, Figure 6, Table 4 | Checked, on the slides |
+| VN2 2025, planning the stock of 599 store and product pairs | Winner: CatBoost, his own report, arXiv:2601.18919. Second and third place not found | Checked, for questions |
+| Winning solutions of competitions in 2025 | XGBoost 14, LightGBM 14, CatBoost 8, several per solution possible. mlcontests.com, State of Machine Learning Competitions 2025, a report, not a paper | Checked, for questions |
 | Higgs boson 2012: CMS used a boosted decision tree in the two-photon channel | CMS, arXiv:1207.7235 | Checked. Boosted trees, not XGBoost |
 | Warning before low oxygen during surgery: XGBoost, Shapley values, about 50,000 surgeries; doctors could foresee an estimated 30 instead of 15 % of the events | Lundberg et al. 2018, preprint bioRxiv 206540 | Checked in the preprint, not in the journal version |
 | Training time per 1,000 rows, median: LightGBM 0.34 s, XGBoost 0.37 s, CatBoost 2.08 s, ResNet 9.34 s, SAINT 146 s | McElfresh et al. 2023, Table 1 | Checked |

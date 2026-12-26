@@ -29,7 +29,7 @@ problems are too simple. Every comparison comes from a research paper, with its 
 - Every regression that concludes something shows its values: b₀, b₁, ... with standard errors, and the residual standard error.
 - Keep slides simple: one picture, few words. Build in the order of the talk.
 - Font: Zilla Slab instead of the shared Frank Ruhl Libre (Emir, 26 December 2026). Its digits have different heights on purpose. Only
-  `image-convolution`, `boost-histogram` and `explain-regression` use even digits, set at the end of `css/gb.css`.
+  `image-convolution`, `image-table`, `boost-histogram` and `explain-regression` use even digits, set at the end of `css/gb.css`.
 
 The engine, control tab, tools and fonts are copied from `../you_only_look_once`; its finished scenes
 (`../you_only_look_once/presentation/web/js/scenes-*.js`) are the reference. Read them, do not change them.
