@@ -13,23 +13,28 @@ First what gradient boosting is used for and why it is so common, then the theor
 version are used again where they fit. The others stay in the deck, hidden: the regressions, the single tree, random forest, early
 stopping, function space, spam filter. Nothing of the first version is deleted.
 
-Blocks 1 to 4 are built. How it works comes right after the competitions (Emir), and the computing time follows from the histogram.
+Blocks 1 to 5 and 7 are built. The talk ends with block 7 (Emir); blocks 6 and 8 are on hold. How it works comes right after the competitions (Emir), and the computing time follows from the histogram.
 The computing time slides show no accuracy and no photo, and the neural networks get their GPU (Emir).
 In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the hidden tree
 slides with their own drawing still have no on the left. The word on the slides is residual, not error.
-Block 3 is plain gradient boosting. The libraries follow in block 5.
+Block 3 starts with the three frameworks, not with Friedman (Emir). The gradient has to run through to the split: the arrows of
+`boost-residuals` are the same as in the first picture of `boost-histogram`, blue pulls the prediction down, orange pulls it up. The step from
+the curves to the split: all weeks of a group get the same correction, so their curves are added up. The slope as a number on
+`boost-residuals` was rejected, nobody could read it (Emir). The search
+for the split belongs to one tree, so `boost-histogram` and `boost-features` are called Tree 1. The differences between the frameworks
+follow in block 5.
 
 | # | Block | Min | Content | Slides |
 |---|---|---|---|---|
 | 1 | Everyday use | 2 | A supermarket as the example, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily` |
 | 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
 | 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places | `table-dataset` (was `opening-dataset`), `table-competitions` |
-| 3 | How it works | 5.5 | Average and residuals. Histogram of the residuals, one line makes two groups, the gain shows which line separates them best (no formula, Emir). Tree 1 with this decision, tree 2 on the residuals that are left. One histogram per column with its values, then the best line of each. 100 trees with a learning rate | `boost-residuals`, `boost-histogram`, `boost-trees`, `boost-features`, `boost-learning-rate` (first version, new order) |
+| 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows fall into the histogram. A line makes two groups, the loss curves of a group are added up to one curve, and its lowest point is the correction of the group. The gain is how far both groups fall, highest after week 46. Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-histogram`, `boost-trees`, `boost-features`, `boost-learning-rate` |
 | 4 | Computing time | 1.5 | A CPU is enough for boosted trees: tables (trees on 8 cores, networks on a GPU), then a time series task on one computer | `cost-table`, `cost-series` |
-| 5 | Who built it | 1.5 | Friedman 2001 is named in block 3. XGBoost as the version that made the method famous, LightGBM, CatBoost | library slides exist |
-| 6 | Science | 2 | Higgs boson, then the warning during surgery that also names the reason. This leads to SHAP | new |
-| 7 | Why this prediction | 1.5 | SHAP for one day | exists for the made-up store |
-| 8 | Limits and outlook | 1.5 | No growth beyond the data, TabPFN | partly new |
+| 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what each paper adds | `library-xgboost`, `library-lightgbm`, `library-catboost` |
+| 6 | Science | – | On hold: Higgs boson, warning during surgery that also names the reason | not built |
+| 7 | Explainability | 3 | The discount in a regression (one coefficient), in 100 trees (no coefficient) and as SHAP value of one day. The nonlinear effect of the days to Christmas. Explainability as a duty in credit checks, exact SHAP values on a normal computer. End of the talk | `explain-shap`, `explain-contrast`, `explain-required` |
+| 8 | Limits and outlook | – | On hold: no growth beyond the data, TabPFN | not built |
 
 **The worked example** is one real day of one Walmart article (M5), from `tools/m5_example.py`, written to `js/m5-data.js`. On the
 slides two neutral bottles, Product A and Product B, because the articles are anonymous. Saturday, 3 October 2015: 127 sold, the model
@@ -120,7 +125,8 @@ writes the first tree of each library to `js/library-data.js`.
 | Blue | Decision tree and random forest |
 | Orange | Gradient boosting |
 | Green | The true pattern of the made-up sales |
-| Red | Errors |
+| Red | Errors, residuals |
+| Blue and orange arrows and bars in block 3 | Negative gradients: prediction down, prediction up |
 | Teal | Weeks with a promotion; the tree from two other years |
 | Pink, grey | Spam, other mails |
 | Purple | Neural networks |
@@ -201,7 +207,7 @@ errors in the chart. The tables explain one model, the talk does not rank the mo
 
 ## 5 · XGBoost, LightGBM, CatBoost
 
-One slide per library. Left the first tree it really builds on the spam mails with eight leaves, numbered in the order of the splits,
+One slide per library. Left the first tree it really builds on the daily sales with eight leaves (Emir: our features, not the spam mails), numbered in the order of the splits,
 right what its paper adds. Nothing is compared here.
 
 | Library | From | Grows a tree | What its paper adds |
@@ -214,16 +220,20 @@ right what its paper adds. Nothing is compared here.
 
 The contrast (Emir): a regression has a strong statistical foundation, gradient boosting needs SHAP. Both use the daily sales.
 
-1. **Reading a regression.** Coefficient, standard error, p-value and 95 percent interval of six features. The day of the month is not
-   significant. Second click: this holds only if the model fits. The temperature has p < 0.001, but no effect in the made-up store.
-2. **Boosting has no coefficients.** All 100 trees of an XGBoost model. Second click: the discount is in 57 splits of 53 trees.
-3. **SHAP values of one day.** The Friday of the data set slide, from the average day (8.2) to the prediction (20.0). Then what a Shapley
-   value is.
-4. **One coefficient or one value per day.** The effect of the days to Christmas: a line with a confidence band, then one SHAP value per
-   day. Said in the notes: the regression for testing a hypothesis, SHAP for explaining a forecast.
-5. **SHAP in the libraries.** Tree SHAP is exact and fast for trees. The calls in XGBoost, LightGBM, CatBoost and the shap package.
+Three slides since 26 December 2026 (Emir). The coefficient table, all trees, the single day and the library calls were too slow and hard to
+follow on slides of their own; they are hidden.
+
+1. **Coefficients and SHAP values.** Left the discount in the multiple linear regression: one coefficient with its standard error. Right the
+   same feature in 100 trees: 57 splits in 53 trees, no coefficient. Third click: SHAP for the Friday of the data set slide, from the average
+   day (8.2) to the prediction (20.0). Shapley values and game theory are only in the notes.
+2. **One coefficient or one value per day.** The effect of the days to Christmas: a line with a confidence band, then one SHAP value per
+   day. SHAP shows the nonlinear effect. It has no p-value, so nothing is called significant or not significant there.
+3. **Explainability is required.** An automated credit check with its reasons (made up) and the right to an explanation (Court of Justice,
+   2025). Then gradient boosting with exact SHAP values against neural networks with approximated ones. End of the talk.
 
 ## 7 · Results
+
+Hidden since 26 December 2026: the slides did not say enough (Emir).
 
 1. **98 data sets.** McElfresh et al. 2023, average rank of the models of this talk after tuning. Said in the notes: the order of the
    three libraries changes between benchmarks, they are fairly equal (Emir); neural networks are close; pictures, sound and text are a
@@ -314,6 +324,11 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | XGBoost on the daily sales (100 trees, depth 3, rate 0.1, ten features) | 684 splits; discount in 57 splits of 53 trees; 12 December: average 8.18, prediction 20.04, days to Christmas +6.56, weekday +1.53, week +1.51, discount +1.43, month +0.62 | Computed with `tools/shap_values.py`, on the slides. The shap package gives the same values |
 | SHAP: one value per feature and prediction, they add up to the prediction; for a linear model it is coefficient · (value − average) | Lundberg and Lee 2017, §§2 to 4, Corollary 1 (independent features) | Checked, on the slides |
 | Shapley value | Shapley, A value for n-person games, 1953, cited in Lundberg and Lee 2017 | Checked, on the slides |
+| Regression on `explain-shap`: discount +82 $ per percentage point, standard error 7 $, residual standard error 2,056 $ | `Store.regression` in `js/store.js`, six features | Computed, on the slide |
+| SHAP values for neural networks are approximated | Lundberg and Lee 2017, §4: exact computation is challenging, Kernel SHAP and Deep SHAP approximate | Checked, on the slide. With very few features the exact values can be computed for any model |
+| Right to an explanation after an automated credit check | Court of Justice of the EU, C-203/22, 27 February 2025, press release 22/25 | Checked, on the slide. Based on the GDPR; the case was a credit check for a mobile phone contract. The procedure and the data used have to be explained, the algorithm alone is not enough. SHAP is not mentioned |
+| 64 % of the firms use Shapley values, 72 % feature importance, 81 % of the firms with AI use some method | Bank of England and FCA, survey 2024, section 2.7 | Checked, in the notes. The report of 2026 has no such numbers |
+| First trees on the daily sales, eight leaves, learning rate 1 | `tools/library_trees.py`: XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10; the script checks that the drawn tree gives the prediction of the model | Computed, on the slides |
 | Tree SHAP: O(T · L · D²) instead of O(T · L · 2^M), exact; merged into XGBoost and LightGBM | Lundberg, Erion, Lee 2018, abstract and §3; longer version: Nature Machine Intelligence 2, 2020 | Checked, on the slides |
 | Built-in functions: `Booster.predict(pred_contribs=True)`, `predict(pred_contrib=True)`, `get_feature_importance(type='ShapValues')` | XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10; CatBoost documentation, page ShapValues | Checked by running all three, on the slides |
 | Split search of tree 1 on the weekly sales | Cut after week 46: 92 and 12 weeks, sums of the errors −403 and +403, sum of squared errors 22,572 → 7,292. The same cut as in the tree | Computed (`Store.histogram`), on the slides |
@@ -340,6 +355,10 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | Hardware behind the training times of McElfresh et al.: every model had a V100 GPU, the neural networks too | arXiv:2305.02997 | Checked. The times are no longer on a slide |
 | Electricity use of 370 customers, next 24 hours, WAPE: TFT 5.5 %, XGBoost 6.7 %, DeepAR 7.0 %, DeepState 8.3 %. Road traffic: TFT 9.5 %, XGBoost 14.8 %, DeepState 16.7 %, DeepAR 17.0 % | Elsayed et al. 2021, arXiv:2101.02118, Table 5 | Checked, for questions. The numbers of the three networks are from Lim et al., same setting |
 | Weekly sales, first line: after week 46 the averages of the residuals are −4 (92 weeks) and +34 (12 weeks), after week 26 −6 and +6. After week 48 the distance is slightly larger (−3 and +36), but the gain is smaller, because the gain also counts how many weeks are in each group. So do not say "largest difference" | `js/store.js`, `Store.histogram` | Computed. The gain in percent on `boost-features` is the share of the squared residuals that disappears |
+| All three frameworks work with histograms. XGBoost: tree method `hist`, "used in LightGBM with slight differences in implementation", next to `exact` and `approx`. LightGBM: histogram-based algorithms. CatBoost: quantization into buckets, histogram-based search | xgboost.readthedocs.io (Tree Methods), lightgbm.readthedocs.io (Features), catboost.ai/docs (Quantization), arXiv:1810.11363 | Checked on 26 December 2026. "In roughly the same way" in the notes: they also use the second derivative and penalties, and the trees grow differently |
+| Years on `boost-frameworks` are the years of the papers: KDD 2016, NIPS 2017, NeurIPS 2018. The software is older | The three papers | Checked |
+| Gradient boosting is the general method for any differentiable loss (Algorithm 1). With the squared error (y − F)²/2 the negative gradient is y − F, so every tree is fitted to the current residuals. Friedman calls this case LS_Boost (Algorithm 2). With the absolute error the negative gradient is sign(y − F) | Friedman 2001, sections 4.1 and 4.2, equation 13 | Checked in the paper |
+| Gain of a split: n_L · n_R / (n_L + n_R) · (difference of the two averages)². So it counts the distance and the size of the groups. Same value as the drop of the squared error in `Store.histogram` | Friedman 2001, equation 35 | Checked |
 | Training time per 1,000 rows, default and 200 random settings, median of 51 data sets: LightGBM 417 s, XGBoost 693 s, CatBoost 1,658 s (8 CPU cores), TabM 3,286 s, ModernNCA 4,622 s (Nvidia L40S). RealMLP 6,565 s, on the CPU, not on the slide because of that. Elo after tuning: CatBoost 1469, TabM 1447, LightGBM 1446, XGBoost 1404, ModernNCA 1396 | TabArena, arXiv:2506.16791, leaderboard table in the appendix and §3 | Checked. With ensembles RealMLP and TabM are ahead of LightGBM (1564, 1541, 1527) |
 | Computing time for weekly retail sales, 1,000 series, 4 weeks ahead, one computer with 8 vCPUs and a T4 GPU: LightGBM 5.8 s, DLinear 7.5 s, N-HiTS 16.8 s, TFT 45.2 s, PatchTST 54.4 s | Kohyarnejadfard and Reavie 2026, arXiv:2612.08361, Table 7 | Checked. All models trained once on all series. Not on the slide: Chronos-2 (pretrained, no training) 2.3 s, one LightGBM per series 318 s. The paper does not say if LightGBM used the GPU |
 | Median error (MASE) in the same test: Chronos-2 0.610, N-HiTS 0.623, TFT 0.659, DLinear 0.689, LightGBM 0.735, PatchTST 0.811. No prices and promotions as inputs; the paper names them as the reason why LightGBM won M5 | Same paper, Table 5 and discussion | Checked. Said in the notes in one sentence, so that the slide does not mislead |
@@ -352,4 +371,4 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | Facebook: boosted trees and logistic regression for clicks on ads | He et al. 2014, §3 (they follow the gradient boosting machine) | Checked, on the slides |
 | Uber: XGBoost for arrival times before DeepETA, 2022 | Uber Engineering blog | Read only as a search result, the page blocks automatic reading: open it once before the talk |
 | Filter on the convolution slide | Sobel filter for vertical edges, absolute value, computed in the browser from the MNIST digit | Computed |
-| TabPFN, Nature 2025; EU AI Act on credit scoring | | Open, find the sources |
+| TabPFN, Nature 2025 | | Open, only needed for block 8 |

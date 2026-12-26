@@ -10,8 +10,8 @@ repository. Slides, notes and documentation are in English.
   `css/gb.css` and the port is 8793.
 - [Story_GradientBoosting.md](Story_GradientBoosting.md): the story draft, the open decisions and the fact register.
 
-**State**: the talk is being rebuilt after the new outline at the top of the story: use and spread first, theory later. Blocks 1 to 4 are
-built (`use`, `image`, `table`, `boost`, `cost`). The first version is complete (`line`, `tree`, `forest`, `boost`, `library`, `explain`, `results`); its slides are
+**State**: the talk is being rebuilt after the new outline at the top of the story: use and spread first, theory later. Blocks 1 to 5
+and 7 are built (`use`, `image`, `table`, `boost`, `cost`, `library`, `explain`), the talk ends with `explain-required`. The first version is complete (`line`, `tree`, `forest`, `boost`, `library`, `explain`, `results`); its slides are
 reused or hidden, never deleted. In the first version two examples carry the talk: sales of a
 made-up store (regression, chart `L.sales`, drawn trees `L.tree` in `js/lib.js`) and a spam filter on real mails (classification). Emir
 does not want the earlier ice cream and coffee example back.
@@ -42,7 +42,8 @@ The engine, control tab, tools and fonts are copied from `../you_only_look_once`
 - Sales: `js/store.js` (`Store`), made-up data, real models, computed in the browser. Numbers for the notes:
   `node tools/store_simulation.mjs`.
 - Spam: `data/spambase/` (UCI, CC BY 4.0). `node tools/spam_models.mjs` trains the models and writes `js/spam-data.js` (`Spam`);
-  do not edit that file. `tools/library_trees.py` writes the first tree of XGBoost, LightGBM and CatBoost (`js/library-data.js`).
+  do not edit that file. `tools/library_trees.py` writes the first tree of XGBoost, LightGBM and CatBoost on the daily
+  sales (`js/library-data.js`). Run it again when `Store.days` changes.
 - SHAP: `tools/shap_values.py` trains XGBoost on the daily sales and writes its trees and SHAP values (`js/shap-data.js`). Run it again
   when `Store.days` changes.
 - Walmart (M5): `tools/m5_example.py` trains LightGBM for the worked example and writes `js/m5-data.js`. The raw files stay out of the

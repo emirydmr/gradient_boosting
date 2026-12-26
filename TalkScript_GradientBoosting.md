@@ -87,33 +87,46 @@ How good gradient boosting is on time series can be seen in competitions. Orange
 
 ## Gradient boosting
 
-### The average and the residuals
+### Three frameworks for gradient boosting
+<!-- scene: boost-frameworks -->
+
+There are three big frameworks for gradient boosting. XGBoost is from the University of Washington, its paper was published in twenty sixteen. LightGBM from Microsoft followed in twenty seventeen, and CatBoost from Yandex in twenty eighteen.
+
+▶ All three build a tree in roughly the same way. They calculate a gradient for every row of the data, they add up the gradients in a histogram, and then they search for the best split. We go through these three steps now.
+
+### Residuals and gradients
 <!-- scene: boost-residuals -->
 
-Now we look at how gradient boosting works. Here we see the weekly sales of a store over two years, and every dot is one week. Our first prediction is the average of all weeks, fifty-five thousand dollars.
+Here we see the weekly sales of a store over two years, and every dot is one week. Our first prediction is the average of all weeks, fifty-five thousand dollars.
 
-▶ Then we calculate the residuals, so the sales minus the average. In week one the residual is minus twenty, and in week fifty it's plus fifty-six. The first tree is trained on these residuals.
+▶ The residual is the sales minus our prediction. In week one the residual is minus twenty, and in week fifty it's plus fifty-six.
+
+▶ Our loss is the squared error. On the right we see the loss of these two weeks, depending on the prediction. Both start at our prediction of fifty-five. For week one the loss gets smaller when the prediction goes down by twenty. For week fifty it gets smaller when the prediction goes up by fifty-six. This direction is the negative gradient, and with the squared error it's the same number as the residual.
+
+▶ Now we do this for every week, and each week gets an arrow. Orange means that the prediction has to go up, and blue means that it has to go down. These arrows are the target values of the first tree.
 
 ### One line, two groups
 <!-- scene: boost-histogram -->
 
-We put two weeks into each bar and add up their residuals. This gives us a histogram.
+We put two weeks into each bar and add up their arrows. This gives us the histogram of the gradients.
 
-▶ With a line we can split the histogram into two groups, and this line is the decision of our tree. If we split after week twenty-six, the two groups are not very different. The average residual is minus six on the left and plus six on the right.
+▶ A split is a line in this histogram. It makes two groups, and all weeks in a group get the same correction. That's why we add up the loss curves of all weeks in a group, and this gives us one loss curve for each group.
 
-▶ We want the line that separates the two groups best. So we calculate the gain for every possible line, that's the curve below. The gain is highest after week forty-six. Up to week forty-six the average residual is minus four, and after it plus thirty-four.
+▶ The lowest point of this curve is the best correction for the group, and it's the average of its arrows. If we split after week twenty-six, there are arrows up and arrows down in both groups, and they partly cancel each other out. The corrections are only minus six and plus six, and the loss falls only a little.
+
+▶ Now we calculate this for every possible line. The curve below shows the gain, that's how far the loss of both groups falls together. The gain is highest after week forty-six. All twelve weeks after it pull the prediction up, so this group gets plus thirty-four and its loss falls a lot. The other group gets minus four. This line is the split of our tree.
 
 ### Tree 1 and tree 2
 <!-- scene: boost-trees -->
 
-This decision is our first tree. Up to week forty-six we subtract four from the average, and after week forty-six we add thirty-four. The orange line is our new prediction, and the residuals before Christmas are smaller now.
+This decision is our first tree. Up to week forty-six we subtract four from the average, and after week forty-six we add thirty-four. The orange line is our new prediction, and the arrows before Christmas are shorter now.
 
-▶ Then we calculate the residuals again and train the second tree on them. It splits after week eleven. The second tree is the second part of our ensemble. It doesn't change the first tree, it corrects the error that is left. Our prediction is now the average plus tree one plus tree two. For the squared error, the residuals are the negative gradient of the loss, and that's why it's called gradient boosting.
+▶ Then we calculate the gradients again and train the second tree on them. It splits after week eleven. The second tree is the second part of our ensemble. It doesn't change the first tree, it corrects the error that is left. Our prediction is now the average plus tree one plus tree two.
 
 ### One histogram per column
 <!-- scene: boost-features -->
 
-Until now we only used the week. Our data set has more columns, so we build one histogram of the residuals for each column. Weekend, promotion and public holiday only have two bars, yes on the left and no on the right.
+Until now we only used the week. Our data set has more columns, so we build one histogram of the gradients for each column. Weekend, promotion and public holiday only have two bars, yes on the left and no on the right.
 
 ▶ In every column we search for the best line again. Then we compare the gain of all columns, and the column with the highest gain becomes the decision of the tree. Here that's the days to Christmas with fifty-three percent.
 
@@ -284,56 +297,72 @@ There's one thing averaging can't do. The trees are trained independently, so no
 ### XGBoost
 <!-- scene: library-xgboost -->
 
-There are three well-known libraries for gradient boosting, and they build their trees in different ways. For each library we see its first tree on the same data set, a spam filter. The numbers show the order of the splits. XGBoost grows level by level, so it splits all nodes of a level before it starts the next one.
+Now we look at the differences between the three frameworks. For each of them we see its first tree on the daily sales of our store. The features are the same as before, for example the days to Christmas, the weekday and the discount. The leaves show how much the tree adds to the average, and the numbers show the order of the splits. XGBoost grows level by level, so it splits all nodes of a level before it starts the next one.
 
 ▶ XGBoost also adds a penalty to the loss, for the number of leaves and for large values in the leaves. For missing values, every split learns a default side.
 
 ### LightGBM
 <!-- scene: library-lightgbm -->
 
-LightGBM grows leaf by leaf. It always splits the leaf where the loss drops the most, so the tree can be deeper on one side.
+LightGBM grows leaf by leaf. It always splits the leaf where the loss drops the most, so the tree can be deeper on one side. Here that's the side with more than thirty-four days to Christmas.
 
 ▶ LightGBM has two methods to make the training faster. GOSS keeps the rows with large gradients and only takes a sample of the others. EFB bundles features that are rarely non-zero at the same time.
 
 ### CatBoost
 <!-- scene: library-catboost -->
 
-CatBoost builds symmetric trees. It uses the same split on a whole level, and that makes the prediction very fast.
+CatBoost builds symmetric trees. It uses the same split on a whole level, here the temperature on the second level and the weekday on the third. That makes the prediction very fast.
 
 ▶ The name comes from categorical features. CatBoost replaces a category with the average target value of earlier rows. In ordered boosting, the residuals of a row come from models that have not seen this row.
 
 ## Explainability
 
+### Coefficients and SHAP values
+<!-- scene: explain-shap -->
+
+We also want to know how a feature changes the sales. A multiple linear regression has a strong statistical foundation. Every feature has one coefficient with a standard error, so we can read its effect directly. One percentage point more discount adds eighty-two dollars per day, if the other features stay the same.
+
+▶ In gradient boosting there are no coefficients. The discount is used in fifty-seven splits in fifty-three of our hundred trees, so there's no single number for its effect.
+
+▶ Instead we can use SHAP, which is based on Shapley values from game theory. SHAP shows how much each feature moves the prediction away from the average. This is Friday, the twelfth of December. The average day has sales of eight point two thousand dollars. The days to Christmas add six point six, the weekday and the week add one point five each, and the discount adds one point four. The sum of all values is our prediction, twenty thousand dollars.
+
+### One coefficient or one value per day
+<!-- scene: explain-contrast -->
+
+Here we see the effect of the days to Christmas. The regression has one coefficient for all days, minus sixteen dollars per day, so the effect is a straight line.
+
+▶ With SHAP we can also show nonlinear effects. Every point is one day. For most of the year the effect is small, and in the last five weeks before Christmas it rises strongly. A linear model can't show this. SHAP has no confidence interval and no p-value, so it explains our model, but it doesn't test whether the effect is real.
+
+### Explainability is required
+<!-- scene: explain-required -->
+
+Explainability is also a legal requirement. In twenty twenty-five the European Court of Justice decided that a customer has a right to an explanation after an automated credit check. The customer has to understand which data were used and how. With SHAP we can show which features raised the risk and which lowered it. In a survey by the Bank of England, sixty-four percent of the firms use Shapley values to explain their models.
+
+▶ SHAP also works for neural networks, but there the values are only approximated, and that takes much more effort. For gradient boosting we get the exact values, the function is built into all three libraries, and everything runs on a normal computer. That's the end of our talk. Thank you, and we're happy to answer your questions.
+
 ### Reading a regression
-<!-- scene: explain-regression -->
+<!-- scene: explain-regression hidden -->
 
 In practice we also want to know why a model predicts a certain value. With a multiple linear regression we can look at the coefficients. Every feature has one coefficient with a standard error, a p-value and a ninety-five percent interval. The interval of the day includes zero, so the day has no significant effect.
 
 ▶ This is only valid if the effects are linear and the errors are independent. The temperature is significant here, but in our generated data it has no effect. It's cold before Christmas, so the regression assigns a part of the Christmas sales to the temperature.
 
 ### Boosting has no coefficients
-<!-- scene: explain-trees -->
+<!-- scene: explain-trees hidden -->
 
 Gradient boosting has no coefficients. This is an XGBoost model for the daily sales with a hundred trees and six hundred and eighty-four splits.
 
 ▶ The discount is used in fifty-seven splits in fifty-three trees. So there is no single number that describes its effect.
 
 ### SHAP values of one day
-<!-- scene: explain-day -->
+<!-- scene: explain-day hidden -->
 
 With SHAP we can explain a single prediction, here for Friday, the twelfth of December. We start with the average day, eight point two thousand dollars, and add the SHAP value of every feature. The days to Christmas have the largest value with plus six point six. The sum is the prediction, twenty thousand dollars.
 
 ▶ SHAP uses the Shapley value from game theory. We add the features one after another, measure how much each feature changes the prediction, and take the average over all possible orders.
 
-### One coefficient or one value per day
-<!-- scene: explain-contrast -->
-
-Here we compare the regression and SHAP for the days to Christmas. The regression has one coefficient for all days, minus sixteen dollars per day. So the effect is a straight line, with a confidence interval.
-
-▶ SHAP gives us one value for every day. The effect is small for most of the year and gets large in the last five weeks before Christmas. But SHAP has no interval and no p-value. It explains the model, it doesn't test whether the effect is real.
-
 ### SHAP in the libraries
-<!-- scene: explain-native -->
+<!-- scene: explain-native hidden -->
 
 To calculate exact Shapley values, we would normally need all combinations of features, and their number doubles with every feature. Tree SHAP uses the structure of the trees, so it calculates the exact values much faster.
 
@@ -342,7 +371,7 @@ To calculate exact Shapley values, we would normally need all combinations of fe
 ## Results
 
 ### Models compared on 98 data sets
-<!-- scene: results-models -->
+<!-- scene: results-models hidden -->
 
 This paper compares nineteen models on ninety-eight data sets, and we show eight of them. The number is the average rank after tuning, so lower is better. CatBoost is first here, XGBoost third and LightGBM sixth. TabPFN, a pretrained neural network, is second. The order of the three libraries is different in other benchmarks, so we see them as about equally good.
 
@@ -354,11 +383,11 @@ And this is the real sales problem. In the M5 competition Walmart gave out more 
 ▶ Four of the best five teams used LightGBM. The winner was an undergraduate student who averaged several LightGBM models. The second one used a neural network on top to get the trend right, and the third one used only neural networks.
 
 ### Hyperparameter tuning
-<!-- scene: results-tuning -->
+<!-- scene: results-tuning hidden -->
 
 Gradient boosting has several settings, for example the learning rate, the number of trees and the depth. This figure shows how the test score improves when we try more settings. The dotted lines are the default settings. XGBoost has the highest score in the end, and it improves clearly compared to its default settings.
 
-▶ Optuna does this search automatically. It tests settings on validation data, searches more where the results were good, and stops bad trials early. That's the end of our talk. Thank you, and we're happy to answer your questions.
+▶ Optuna does this search automatically. It tests settings on validation data, searches more where the results were good, and stops bad trials early.
 
 ## Appendix
 
