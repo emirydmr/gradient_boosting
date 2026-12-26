@@ -115,7 +115,7 @@
       var squares = Array.from({ length: 100 }, function (_, i) { return L.rect(Math.floor(i / 2) * W, 408 + (i % 2) * W, W - 4, W - 4, { rx: 5 }); });
       function share(x, k, name, colour) { return s('g', L.type(x, 556, SHARE[k] + ' %', 78, { style: BOLD + ';fill:' + colour }), L.type(x + 2, 594, name, 32, { style: BOLD })); }
       svg.append(s('g', list.map(function (e, k) { var x = 182 + 364 * k; return s('g', L.place(ICON[e[0]](), x, 62, 1.1), mid(x, 212, e[1], 38, BOLD), mid(x, 258, e[2], 32, BOLD + ';fill:var(--k)'), mid(x, 292, e[3], 25, '', 't-ink2')); })),
-        s('g', { show: '1' }, L.type(0, 384, 'AI applications in UK banks and insurers', 32, { style: BOLD }), squares, share(0, 0, 'gradient boosting', 'var(--k)'), share(SHARE[0] / 2 * W, 1, 'transformers, second place', 'var(--neck)')),
+        s('g', { show: '1' }, L.type(0, 384, 'AI applications in UK banks and insurers', 32, { style: BOLD }), squares, share(0, 0, 'gradient boosting', 'var(--k)'), share(SHARE[0] / 2 * W, 1, 'transformers', 'var(--neck)')),
         L.type(0, 640, 'Uber Engineering 2022, Stripe 2023, He et al. 2014, Bank of England 2025. Survey: Bank of England and FCA 2024, share of the reported use cases', 20, { class: 't-muted' }));
       function paint(n) { squares.forEach(function (e, i) { e.style.fill = i < Math.min(n, SHARE[0]) ? 'var(--k)' : i < Math.min(n, SHARE[0] + SHARE[1]) ? 'var(--neck)' : 'var(--ham)'; }); }
       return { step: function (i) { paint(100); if (i && ctx.animate && ctx.forward) { paint(0); ctx.run(1400, function (t) { paint(Math.round(t * 42)); }, Kit.ease.linear); } } };

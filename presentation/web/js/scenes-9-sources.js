@@ -22,7 +22,7 @@
     ['Ads', 'He et al. Practical Lessons from Predicting Clicks on Ads at Facebook. ADKDD 2014'],
     ['Banks', 'Bank of England, FCA. Artificial intelligence in UK financial services 2024 (model types: 2.6). Bank of England. Financial Stability in Focus: Artificial intelligence in the financial system, 2025 (loans)'],
     ['MNIST', 'LeCun, Bottou, Bengio, Haffner. Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE 86(11), 1998'],
-    ['CIFAR-10', 'Kégl. Correlation-based construction of neighborhood and edge features. arXiv:1312.7335 (boosted trees on raw pixels: 3.2)'],
+    ['CIFAR-10', 'Bertsimas et al. Deep Trees for (Un)structured Data. arXiv:2410.21595, 2024 (XGBoost on CIFAR-10: table 10)'],
     ['ResNet', 'He, Zhang, Ren, Sun. Deep Residual Learning for Image Recognition. CVPR 2016. arXiv:1512.03385'],
     ['ASHRAE', 'Miller et al. The ASHRAE Great Energy Predictor III competition: Overview and results. 2020. arXiv:2007.06933'],
     ['Higgs', 'Adam-Bourdarios et al. The Higgs boson machine learning challenge. PMLR 42, 2015'],
