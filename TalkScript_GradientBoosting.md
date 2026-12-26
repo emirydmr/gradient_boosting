@@ -33,21 +33,18 @@ To be able to draw the models, I start with only one feature, the week of the ye
 ### What gradient boosting is
 <!-- scene: use-idea -->
 
-First, what it is. Gradient boosting takes one row of a table, here it's one day in a store with the weekday, the month and the discount. This row goes through a small decision tree, and the tree is really just a list of yes or no questions.
+This is our example, a supermarket. People go in, they come out with a full cart, and the store has to know how many units of every product it will sell, so that it orders the right amount. We take one product in one store, on a Saturday in October.
 
-▶ One small tree is not very accurate, so we add a second one that corrects the errors of the first, then a third one, and so on. This model has a hundred trees. In the end we add up what they say, and that's the prediction. Here it's a hundred and twenty-seven pieces sold, and we'll come back to exactly this day later.
+▶ The full name of the method is gradient boosting decision trees. A decision tree asks questions about the data, and behind every answer there is a number. These are three decisions from a real model for this store. A Friday or Saturday adds about two units. Fewer than ninety-six days to Christmas adds one point six, and September or later adds another two point two.
+
+▶ If we zoom out, we see that each decision is only the end of a whole tree. Our Saturday starts at the top of every tree, it answers one question after the other, and at the bottom it gets a few units more or less. The model starts with the average, eighty-six units, and every new tree corrects the errors of the trees before it. This model has a hundred trees, and all together they say a hundred and twenty-seven units. We'll come back to exactly this day later.
 
 ### Where you meet it
 <!-- scene: use-daily -->
 
-You've probably all been in contact with it without noticing. When an app tells you when your ride arrives, when you pay online and somebody checks if it's fraud, when you see an ad, or when a bank decides about a loan.
+You've probably all been in contact with it without noticing. Uber used XGBoost to tell you when your ride arrives, and Stripe used it together with a neural network to detect card fraud. Both switched to pure neural networks in twenty twenty-two, because at their size it was easier to keep growing. Facebook published in twenty fourteen how boosted trees help to predict who clicks on an ad. And some banks in the UK use it to decide about loans.
 
-▶ For all four there are examples. Uber used XGBoost for its arrival times, and Stripe used it together with a neural network to detect card fraud. Both switched to pure neural networks in twenty twenty-two, because at their size it was easier to keep growing. Facebook published in twenty fourteen how boosted trees help to predict who clicks on an ad. And the Bank of England writes that some banks use it for loans, from the first check to the price.
-
-### AI in banks and insurers
-<!-- scene: use-share -->
-
-And this is how common it is. The Bank of England asked banks and insurers in the UK which models they use for AI. Thirty-two percent of all the applications they reported are gradient boosting, that's the most common type by far. Transformers, so the models behind ChatGPT, are in second place with ten percent. The survey is from twenty twenty-four, so transformers have probably grown since then.
+▶ And this is how common it is there. The Bank of England asked banks and insurers which models they use for AI. Thirty-two percent of the applications they reported are gradient boosting, that's the most common type by far. Transformers, so the models behind ChatGPT, are in second place with ten percent. The survey is from twenty twenty-four, so transformers have probably grown since then.
 
 ## Images
 

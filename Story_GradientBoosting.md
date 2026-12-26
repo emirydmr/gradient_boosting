@@ -17,7 +17,7 @@ Blocks 1 and 2 are built. The regressions, the random forest, the first two open
 
 | # | Block | Min | Content | Slides |
 |---|---|---|---|---|
-| 1 | Everyday use | 2 | What gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily`, `use-share` |
+| 1 | Everyday use | 2 | A supermarket as the example, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily` |
 | 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. An MNIST digit rolled out into a table row next to a sales row, columns shuffled. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
 | 2b | Tables | 2.5 | Here we work on cars and computer vision, companies work with tables. Three competitions with their first three places. Fast, and trained without a GPU | `table-dataset` (was `opening-dataset`), `table-competitions`, `table-training`, `table-prediction` |
 | 3 | Who built it | 1.5 | Friedman 2001 in one sentence, then XGBoost as the version that made the method famous, LightGBM, CatBoost | library slides exist |
@@ -247,6 +247,9 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 - XGBoost, LightGBM and CatBoost appear as three libraries for the same method, with the message that they are fairly equal.
 - M5 (Walmart) is the competition Emir meant when saying that boosting does well in challenges. The talk is not only about sales.
 
+- First slide (`use-idea`): "Gradient Boosting Decision Trees". First a supermarket with people who walk in and come out with full carts
+  (`js/shop.js`, endless loop), then three decisions with their units side by side, then a zoom out to the whole trees, and only then the
+  127 units. The trees need room: no table row next to them, and no very deep tree. The everyday examples and the survey are one slide. Font: Zilla Slab, uneven digits on purpose.
 - 26 December: use and spread first, theory later. Friedman is only mentioned, the talk goes on with XGBoost. The data of Emir's own
   project no longer exists, so the worked example uses the Walmart data.
 
@@ -310,6 +313,7 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | Histogram-based split search: values are put into bins, the search only goes through the bins | LightGBM paper, §2.1, Algorithm 1; XGBoost documentation (`tree_method` hist, `max_bin` 256); LightGBM documentation (`max_bin` 255) | Checked, in the notes |
 | Gain formula | XGBoost paper, equation 7 (loss reduction after a split). For the squared loss without penalty it becomes G_L²/n_L + G_R²/n_R − G²/n, up to a constant factor | Checked, on the slides |
 | Worked example, Product A and B | M5 data, FOODS_3_090 and FOODS_3_086 in store WI_3; 1,066 days for training, average 86.03; cut after Thursday; 100 trees with up to 31 leaves | Computed (`tools/m5_example.py`); the tool checks that the leaves add up to the prediction and that the gain equals LightGBM's |
+| First slide: three decisions of the worked example | Last questions of tree 7 (up to Saturday; only Friday to Sunday get there): +2.17, else +0.38. Tree 12 (at most 95 days to Christmas): +1.62, else −0.10. Tree 21 (month after August; the slide asks "September or later?" and swaps yes and no): +2.25, else +0.49. The model starts with the average, 86.03 | Computed, read from `js/m5-data.js` on the slide. The three trees are chosen because the questions are easy |
 | M5 data may be used for "academic research and education" | Kaggle, rules of the competition, read as a search result | Read the page itself before showing data. Raw files stay out of the repository |
 | Neural networks look for structure, in tables every column has its own meaning | Grinsztajn et al. 2022, §1 and §5.4 | Checked |
 | CIFAR-10, error on raw pixels: boosted trees 39.1 %, ResNet-110 6.43 %. MNIST: 1.25 %, LeNet-5 0.95 % | Kégl 2013, arXiv:1312.7335, §3 (AdaBoost.MH, not gradient boosting: say so); He et al. 2015, arXiv:1512.03385, Table 6; LeCun et al. 1998 | Checked |
