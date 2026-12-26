@@ -10,6 +10,10 @@
     // [key, name, old key]. The key prefixes the ids of the chapter's slides (forest-vote).
     // Add the chapters of the story between these two; the appendix stays last (tools/check_deck.mjs counts on it).
     ['opening', 'Opening'],
+    ['use', 'Everyday use'],
+    ['image', 'Images'],
+    ['table', 'Tables'],
+    // From the first version. Their slides are hidden or move into the new chapters (Story, new outline).
     ['line', 'Linear models'],
     ['tree', 'Decision tree'],
     ['forest', 'Random forest'],
@@ -394,7 +398,7 @@
     }
     var pos = fromHash() || { i: 0, step: 0 }; state.i = pos.i; state.step = pos.step;
     var boot = function () { if (booted) return; booted = true; fit(); render(1, true); };
-    var faces = ['400 35px "Frank Ruhl Libre"', '700 35px "Frank Ruhl Libre"', '500 20px "Geist Mono"', '20px KaTeX_Main', 'italic 20px KaTeX_Math', '20px KaTeX_Size1', '20px KaTeX_Size2', '20px KaTeX_Size3'];
+    var faces = ['400 35px "Zilla Slab"', '700 35px "Zilla Slab"', 'italic 400 35px "Zilla Slab"', '400 35px "Zilla Slab Digits"', '700 35px "Zilla Slab Digits"', '500 20px "Geist Mono"', '20px KaTeX_Main', 'italic 20px KaTeX_Math', '20px KaTeX_Size1', '20px KaTeX_Size2', '20px KaTeX_Size3'];
     if (document.fonts && document.fonts.load) {
       var fonts = faces.map(function (f) { return document.fonts.load(f).catch(function () {}); });
       fonts.push(document.fonts.load('26px "Noto Sans CJK SC"', presenter.chinese).catch(function () {}));

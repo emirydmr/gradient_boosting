@@ -7,54 +7,123 @@ Edit the speaker notes below. Keep each scene ID comment. Text before the first 
 ### Gradient Boosting
 <!-- scene: title -->
 
-Hey everyone. My topic today is gradient boosting. The main paper is Greedy Function Approximation: A Gradient Boosting Machine, by Jerome Friedman, from 2001, and you probably know it through libraries like XGBoost, LightGBM and CatBoost. It's one of the standard methods for data that comes in tables. We'll start with linear regression, then look at a single decision tree, then at many trees, first the random forest and then gradient boosting. After that I'll show you how to explain such a model, and at the end what research papers say about how good these models are.
+Hey everyone. My topic today is gradient boosting, and you probably know it through libraries like XGBoost, LightGBM and CatBoost. It's one of the standard methods for data that comes in tables. I'll start with what it's used for and why so many companies use it, even though everybody talks about neural networks. After that I'll show you how it works, with one real example from Walmart that we follow through the whole model.
 
 ### Agenda
 <!-- scene: agenda hidden -->
 
-Quick roadmap: linear models, decision trees, random forests, gradient boosting, and then how to explain it and what research says about it.
+Quick roadmap: where gradient boosting is used, why it's so strong on tables, who built it, and then how it works.
 
 ### Regression and classification
-<!-- scene: opening-tasks -->
+<!-- scene: opening-tasks hidden -->
 
 All the models today work for two kinds of tasks. In regression the model predicts a number, and my example for that is sales, so how much a store sells in a given week. In classification the model predicts a class, and my example is a spam filter, so a mail is either spam or not.
 
 ▶ Other regression tasks are house prices, delivery times or electricity demand. Other classification tasks are payment fraud, medical diagnosis, or whether a customer is about to leave.
 
-### A sales data set
-<!-- scene: opening-dataset -->
-
-This is what a sales data set looks like. One row per day, with the date, the temperature, the discount, whether it's a public holiday, and the sales. The numbers are from a store I made up, but real ones have the same kind of columns. Walmart for example published theirs for a competition, with dates, events, prices and promotions.
-
-▶ You can get a lot more out of these columns. From the date alone we get the year, the month, the week, the weekday, whether it's a weekend, and how many days are left until Christmas. These are called features.
-
-▶ The other columns give us more of them, like whether there's a promotion, what we sold one week ago, or the average of the last four weeks.
-
 ### Weekly sales
-<!-- scene: opening-sales -->
+<!-- scene: opening-sales hidden -->
 
 To be able to draw the models, I start with only one feature, the week of the year. This dot is week fifty, shortly before Christmas, and the store sold for ninety-eight thousand dollars.
 
 ▶ And these are two years, a hundred and four weeks. January is weak, there's a small dip in summer, and before Christmas sales almost double.
 
+## Everyday use
+
+### What gradient boosting is
+<!-- scene: use-idea -->
+
+First, what it is. Gradient boosting takes one row of a table, here it's one day in a store with the weekday, the month and the discount. This row goes through a small decision tree, and the tree is really just a list of yes or no questions.
+
+▶ One small tree is not very accurate, so we add a second one that corrects the errors of the first, then a third one, and so on. This model has a hundred trees. In the end we add up what they say, and that's the prediction. Here it's a hundred and twenty-seven pieces sold, and we'll come back to exactly this day later.
+
+### Where you meet it
+<!-- scene: use-daily -->
+
+You've probably all been in contact with it without noticing. When an app tells you when your ride arrives, when you pay online and somebody checks if it's fraud, when you see an ad, or when a bank decides about a loan.
+
+▶ For all four there are examples. Uber used XGBoost for its arrival times, and Stripe used it together with a neural network to detect card fraud. Both switched to pure neural networks in twenty twenty-two, because at their size it was easier to keep growing. Facebook published in twenty fourteen how boosted trees help to predict who clicks on an ad. And the Bank of England writes that some banks use it for loans, from the first check to the price.
+
+### AI in banks and insurers
+<!-- scene: use-share -->
+
+And this is how common it is. The Bank of England asked banks and insurers in the UK which models they use for AI. Thirty-two percent of all the applications they reported are gradient boosting, that's the most common type by far. Transformers, so the models behind ChatGPT, are in second place with ten percent. The survey is from twenty twenty-four, so transformers have probably grown since then.
+
+## Images
+
+### A convolution looks at neighbouring pixels
+<!-- scene: image-convolution -->
+
+So why don't they just use neural networks for everything? To answer that we have to look at where neural networks are really good, and that's data where neighbours matter. In an image, a single pixel tells you almost nothing. You need the pixels around it to see that there's a line.
+
+▶ That's why we have convolutions. A small filter, here with nine weights, moves over the whole image and always looks at a pixel together with its neighbours. This one finds vertical edges. And because the weights are the same everywhere, it doesn't matter where in the image the digit is.
+
+### An image as a table
+<!-- scene: image-table -->
+
+Now you could say that an image is also just a table, and that's true. This digit has twenty-eight times twenty-eight pixels, so I can write it as one row with seven hundred eighty-four columns.
+
+▶ And this is a row from a sales table, with the weekday, the month, the days to Christmas, the discount, and what was sold.
+
+▶ Now I shuffle the columns of both. The digit is gone, because its information was in the order of the columns. The sales row still says the same thing, because every column means something on its own. A decision tree asks about one column at a time, so it doesn't care about the order. That fits the sales row very well, but for an image it means that the tree never sees the neighbours. That's also why there are no convolutions in gradient boosting.
+
+### Boosted trees on photos
+<!-- scene: image-errors -->
+
+You can still train boosted trees on pixels, it just doesn't work very well. This is CIFAR-10, a data set with small photos of ten kinds of things, like cars, ships and dogs. Boosted trees on the raw pixels get thirty-nine percent of them wrong, a convolutional network about six percent. To be fair, the trees here are from AdaBoost, which is an older relative of gradient boosting.
+
+## Tables
+
+### A sales data set
+<!-- scene: table-dataset -->
+
+Here at our school we work a lot with cars, so for us it's mostly computer vision. But most companies sit on tables like this one. One row per day, with the date, the temperature, the discount, whether it's a public holiday, and the sales. I made these numbers up, but real ones have the same kind of columns.
+
+▶ From the date alone we get a lot more columns, like the month, the weekday, or how many days are left until Christmas. These are called features.
+
+▶ And the other columns give us more of them, like what we sold one week ago.
+
+### Three competitions and their best three teams
+<!-- scene: table-competitions -->
+
+On this kind of data, boosting is still surprisingly good. These are three big competitions, orange is boosted trees and purple is neural networks. In M5 the teams had to predict sales for Walmart. LightGBM won, second place was LightGBM adjusted with a neural network, and the first team with only neural networks was third.
+
+▶ In the ASHRAE competition it was about the energy that buildings use. All of the first three teams combined boosted trees with a neural network.
+
+▶ And it doesn't always win. In the Higgs challenge, with data from particle physics, first and third place were neural networks. Second place was a variant of boosted trees. So boosting was in the top three every time, and often the two work best together.
+
+### Training time
+<!-- scene: table-training -->
+
+The other reason is how fast it is. This is the training time for a thousand rows, from a paper that compared the models on ninety-eight data sets. Be careful, every line is ten times more than the one before. LightGBM and XGBoost need about a third of a second. ResNet, a neural network, needs nine seconds, and SAINT, a transformer for tables, needs more than two minutes.
+
+▶ And you don't need a graphics card for that. In another big benchmark the boosted trees were trained on eight normal CPU cores, so something like a good laptop.
+
+### The work for one prediction
+<!-- scene: table-prediction -->
+
+Using the model is also very cheap. With a hundred trees and six questions per tree, one prediction is at most six hundred comparisons, and then you add up a hundred numbers. A normal processor does that incredibly fast.
+
+▶ To compare, ResNet-50 needs almost four billion operations for one photo. It's a different task, so this is not a race. But it shows why you want a graphics card for one of them and not for the other. Small neural networks for tables are fast too.
+
 ## Linear models
 
 ### OLS
-<!-- scene: line-ols -->
+<!-- scene: line-ols hidden -->
 
 The first model everybody tries is a straight line, fitted with OLS, ordinary least squares. The red lines are the errors, the distance between each week and the line. OLS squares them, adds them up, and picks the line where this sum is the smallest. b zero is where the line starts, about thirty-eight thousand dollars, and b one says that every week adds about six hundred and thirty dollars. The standard error next to it tells us how uncertain a coefficient is. And the residual standard error is the typical distance between the real sales and the line, about eleven thousand dollars.
 
 ▶ For our data it's too linear. In week fifty it predicts sixty-nine, and the store really sold ninety-eight and a hundred and eleven, so it's off by around thirty and forty, much more than the typical error. The line goes up a little over the year, and the Christmas weeks just disappear in it.
 
 ### Multiple linear regression
-<!-- scene: line-multiple -->
+<!-- scene: line-multiple hidden -->
 
 The next step is multiple linear regression, so we add more inputs. Here I added weeks with a promotion, in teal. The model gets one more coefficient, b two, for the promotion. It's seven point four with a standard error of two point five, and what comes out is two parallel lines.
 
 ▶ That's the problem with it. The effects are only added up, so a promotion is worth plus seven point four in every week of the year. In reality it's plus six in most weeks and plus thirty in the marked weeks before Christmas. You can add such a combination by hand, but then you have to know it before.
 
 ### Quadratic regression
-<!-- scene: line-quadratic -->
+<!-- scene: line-quadratic hidden -->
 
 We can also bend the line by adding week squared, that's quadratic regression. It's still least squares, only with one more column. b two is positive, so the curve bends upwards. b one is negative now, but both columns contain the week, so you can only read the two together.
 
@@ -63,7 +132,7 @@ We can also bend the line by adding week squared, that's quadratic regression. I
 ▶ You can go on with higher powers, but you always have to choose the shape by hand. And it gets out of control with many inputs. The spam data I'll show you later has fifty-seven inputs, and that's already more than sixteen hundred quadratic terms.
 
 ### Multiple linear regression with many features
-<!-- scene: line-features -->
+<!-- scene: line-features hidden -->
 
 Now back to all the features from before. It would be nice to put every feature into the regression that has a significant effect, but that doesn't work so easily. Many of them say almost the same thing. If I know the week, I also know the month, and the red numbers show how strongly they're correlated.
 
@@ -128,28 +197,28 @@ On the chart it goes through the average of every single week, so it learns the 
 ## Random forest
 
 ### Many different trees
-<!-- scene: forest-trees -->
+<!-- scene: forest-trees hidden -->
 
 The proven solution for that is the random forest, published by Leo Breiman in 2001. We train a hundred trees, and each one gets its own random sample of the weeks. These are six of them, and they all look different.
 
 ▶ For a prediction we ask every tree. For week fifty these six say something between seventy-eight and ninety-nine, and the forest takes the average of all hundred trees.
 
 ### Average of many trees
-<!-- scene: forest-average -->
+<!-- scene: forest-average hidden -->
 
 On the chart the thin lines are single trees and the thick line is their average. It gets calmer with more trees.
 
 ▶ Green is the true pattern, which I know because I made the store up. The random errors of the single trees cancel out, and the average is closer to the pattern than one tree.
 
 ### Vote of many trees
-<!-- scene: forest-vote -->
+<!-- scene: forest-vote hidden -->
 
 In classification the trees vote. This is a real spam mail. It has a lot of money and free in it, but no dollar sign and no remove, so the small tree from before misses it.
 
 ▶ In the forest eighty-nine of a hundred trees say spam. Each tree looks at other words, so together they recognise it.
 
 ### What averaging cannot fix
-<!-- scene: forest-shared-error -->
+<!-- scene: forest-shared-error hidden -->
 
 There's one thing averaging can't do. The trees are trained independently, so no tree knows what the others got wrong. To make that visible, these are a hundred very small trees with only one split each.
 
@@ -288,7 +357,7 @@ Shapley values are normally expensive, because the number of combinations double
 To see how good these models are, I'd rather look at research than at my own small examples. This study from 2023 compares nineteen models on ninety-eight classification data sets, and every model was tuned with up to thirty settings. You see the average rank, so further left is better. The linear model and the single tree are at the end. The random forest is in the middle, about level with LightGBM, and XGBoost and CatBoost are ahead of it. Between the three libraries the order changes from benchmark to benchmark, so I'd call them fairly equal. Neural networks aren't far behind, and a pretrained one, TabPFN, is in second place, but it's made for small tables. For pictures, sound and text you'd take a neural network anyway.
 
 ### M5: forecasting Walmart sales
-<!-- scene: results-m5 -->
+<!-- scene: results-m5 hidden -->
 
 And this is the real sales problem. In the M5 competition Walmart gave out more than forty-two thousand time series, and over five thousand teams had to forecast the next twenty-eight days.
 

@@ -1,8 +1,12 @@
 /* Gradient Boosting: the talk as a local website.
    Stage: 1600 x 900 logical pixels, scaled to the window by js/engine.js. */
 
-@font-face { font-family: "Frank Ruhl Libre"; font-style: normal; font-weight: 300 900; font-display: block;
-  src: url("../vendor/fonts/frank-ruhl-libre.ttf") format("truetype"); }
+@font-face { font-family: "Zilla Slab"; font-style: normal; font-weight: 400; font-display: block; src: url("../vendor/fonts/zilla-slab-400.woff2") format("woff2"); }
+@font-face { font-family: "Zilla Slab"; font-style: italic; font-weight: 400; font-display: block; src: url("../vendor/fonts/zilla-slab-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Zilla Slab"; font-style: normal; font-weight: 700; font-display: block; src: url("../vendor/fonts/zilla-slab-700.woff2") format("woff2"); }
+/* The digits of Zilla Slab in one height, see tools/even_digits.py. */
+@font-face { font-family: "Zilla Slab Digits"; font-style: normal; font-weight: 400; font-display: block; src: url("../vendor/fonts/zilla-slab-digits-400.woff2") format("woff2"); }
+@font-face { font-family: "Zilla Slab Digits"; font-style: normal; font-weight: 700; font-display: block; src: url("../vendor/fonts/zilla-slab-digits-700.woff2") format("woff2"); }
 @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: block;
   src: url("../vendor/fonts/geist-mono-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -34,7 +38,7 @@
   --dark-ink2: #b8c0ca;
   --dark-muted: #727b86;
   --navy: #002060;             /* label bars of the template */
-  --text: "Frank Ruhl Libre", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif;
+  --text: "Zilla Slab", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif;
   --mono: "Geist Mono", "SF Mono", Menlo, monospace;
   --ease: cubic-bezier(.4, 0, .2, 1);
   --slow: .7s;

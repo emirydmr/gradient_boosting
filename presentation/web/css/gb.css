@@ -98,16 +98,16 @@ svg .tag text { font: 600 15px/1 var(--mono); fill: #fff; }
 .agenda-title { position: absolute; left: 100px; top: 84px; font: 400 35px/34px var(--text); letter-spacing: .1em; text-transform: uppercase; }
 .agenda { position: absolute; left: 100px; width: 1040px; top: 146px; border-bottom: 1.5px solid var(--ink); text-transform: uppercase; letter-spacing: .1em; }
 .agenda-row { display: grid; grid-template-columns: 284px 1fr 60px; border-top: 1.5px solid var(--ink); padding: 3px 0 2px; }
-.agenda-ch { font: 400 14px/26px var(--text); letter-spacing: .14em; }
-.agenda-name { font: 700 22px/26px var(--text); }
-.agenda-sub { font: 400 13px/17px var(--text); }
+.agenda-ch { font: 400 14px/24px var(--text); letter-spacing: .14em; }
+.agenda-name { font: 700 20px/24px var(--text); }
+.agenda-sub { font: 400 13px/16px var(--text); }
 .agenda-pages { text-align: right; }
-.agenda-pages b { display: block; font: 700 22px/26px var(--text); }
-.agenda-pages span { display: block; font: 400 13px/17px var(--text); }
+.agenda-pages b { display: block; font: 700 20px/24px var(--text); }
+.agenda-pages span { display: block; font: 400 13px/16px var(--text); }
 
 /* ---------- Sources ---------- */
-.y-sources { position: absolute; inset: 0; columns: 2; column-gap: 56px; font-size: 17.5px; line-height: 1.38; color: var(--ink2); }
-.y-sources p { margin: 0 0 10px; break-inside: avoid; padding-left: 100px; text-indent: -100px; overflow-wrap: anywhere; }
+.y-sources { position: absolute; inset: 0; columns: 2; column-gap: 56px; font-size: 15px; line-height: 1.32; color: var(--ink2); }
+.y-sources p { margin: 0 0 7px; break-inside: avoid; padding-left: 100px; text-indent: -100px; overflow-wrap: anywhere; }
 .y-sources b { font: 600 14px var(--mono); color: var(--muted); display: inline-block; width: 100px; text-indent: 0; }
 .y-sources a { color: inherit; text-decoration: none; }
 
@@ -126,7 +126,8 @@ svg .tag text { font: 600 15px/1 var(--mono); fill: #fff; }
 .y-group li { display: flex; justify-content: space-between; gap: 28px; }
 
 /* Slides that show no chapter and title on the stage (the title stays for the control tab and screen readers). */
-.scene[data-group^="opening-"] .scene-head, .scene[data-group^="line-"] .scene-head, .scene[data-group^="tree-"] .scene-head, .scene[data-group^="forest-"] .scene-head,
+.scene[data-group^="opening-"] .scene-head, .scene[data-group^="use-"] .scene-head, .scene[data-group^="image-"] .scene-head, .scene[data-group^="table-"] .scene-head,
+.scene[data-group^="line-"] .scene-head, .scene[data-group^="tree-"] .scene-head, .scene[data-group^="forest-"] .scene-head,
 .scene[data-group^="boost-"] .scene-head, .scene[data-group^="library-"] .scene-head, .scene[data-group^="explain-"] .scene-head,
 .scene[data-group^="results-"] .scene-head { display: none; }
 
@@ -167,3 +168,7 @@ h1 span.bi-cn { font-size: .92em; }
 .lang-bi .y-copy > div { gap: 16px !important; }
 .lang-bi .y-pt span { font-size: 88%; line-height: 1.3; }
 .lang-bi .y-pt b { line-height: 1.25; }
+
+/* Zilla Slab has digits of different height. On these slides numbers stand below each other or alone in a box, so they get even ones. */
+.scene[data-id="image-convolution"], .scene[data-id="boost-histogram"], .scene[data-id="explain-regression"] {
+  --text: "Zilla Slab Digits", "Zilla Slab", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif; }

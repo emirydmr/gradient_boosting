@@ -224,7 +224,7 @@ async function exportSlides(html) {
     const left = leftovers(html, original).filter((t) => !slideText.includes(t));   // quoted on a slide is fine
     if (left.length) problems.push('note text left in the file: ' + left.map((t) => JSON.stringify(t.slice(0, 60))).join(', '));
     if (requests.length) problems.push('requests outside the file: ' + requests.join(', '));
-    for (const family of ['Frank Ruhl Libre', 'Geist Mono', 'Noto Sans CJK SC', 'KaTeX_Main', 'KaTeX_Math']) {
+    for (const family of ['Zilla Slab', 'Zilla Slab Digits', 'Geist Mono', 'Noto Sans CJK SC', 'KaTeX_Main', 'KaTeX_Math']) {
       if (!fonts.some((f) => f === family + ':loaded')) problems.push(`font ${family} not loaded`);
     }
     if (errors.length) problems.push('script errors: ' + errors.join('; '));

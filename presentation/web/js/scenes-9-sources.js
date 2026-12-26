@@ -17,6 +17,16 @@
     ['Tree SHAP', 'Lundberg, Erion, Lee. Consistent Individualized Feature Attribution for Tree Ensembles. 2018. arXiv:1802.03888. Lundberg et al. From local explanations to global understanding with explainable AI for trees. Nature Machine Intelligence 2, 2020, 56–67'],
     ['ISL', 'James, Witten, Hastie, Tibshirani. An Introduction to Statistical Learning. Springer, 2013 (collinearity: 3.3.3, trees and boosting: chapter 8)'],
     ['Trees', 'How the libraries grow a tree by default: xgboost.readthedocs.io (grow_policy), lightgbm.readthedocs.io (Features), catboost.ai/docs (Parameter tuning)'],
+    ['Uber', 'Hu, Binaykiya, Cirit. DeepETA: How Uber Predicts Arrival Times Using Deep Learning. Uber Engineering, 2022'],
+    ['Stripe', 'Drapeau. How we built it: Stripe Radar. stripe.dev, 2023'],
+    ['Ads', 'He et al. Practical Lessons from Predicting Clicks on Ads at Facebook. ADKDD 2014'],
+    ['Banks', 'Bank of England, FCA. Artificial intelligence in UK financial services 2024 (model types: 2.6). Bank of England. Financial Stability in Focus: Artificial intelligence in the financial system, 2025 (loans)'],
+    ['MNIST', 'LeCun, Bottou, Bengio, Haffner. Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE 86(11), 1998'],
+    ['CIFAR-10', 'Kégl. Correlation-based construction of neighborhood and edge features. arXiv:1312.7335 (boosted trees on raw pixels: 3.2)'],
+    ['ResNet', 'He, Zhang, Ren, Sun. Deep Residual Learning for Image Recognition. CVPR 2016. arXiv:1512.03385'],
+    ['ASHRAE', 'Miller et al. The ASHRAE Great Energy Predictor III competition: Overview and results. 2020. arXiv:2007.06933'],
+    ['Higgs', 'Adam-Bourdarios et al. The Higgs boson machine learning challenge. PMLR 42, 2015'],
+    ['TabArena', 'Erickson et al. TabArena: A Living Benchmark for Machine Learning on Tabular Data. 2025. arXiv:2506.16791'],
     ['M5', 'Makridakis, Spiliotis, Assimakopoulos. M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting 38(4), 2022, 1346–1364']
   ];
   L.scene({

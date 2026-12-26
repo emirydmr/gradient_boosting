@@ -5,7 +5,51 @@
 [TalkScript_GradientBoosting.md](TalkScript_GradientBoosting.md).
 **Main paper:** Friedman, *Greedy Function Approximation: A Gradient Boosting Machine*, Annals of Statistics 2001
 ([paper/](paper/Friedman_2001_GradientBoostingMachine.pdf)).
-**Status:** all chapters are built.
+**Status:** the first version is built, chapters 0 to 7 below. The talk is being rebuilt after the new outline in the next section.
+
+## New outline (Emir, 26 December 2026)
+
+First what gradient boosting is used for and why it is so common, then the theory with one worked example. The slides of the first
+version are used again where they fit. The others go hidden into the appendix: the regressions, random forest, learning rate, early
+stopping, function space, spam filter, tuning. Nothing is deleted.
+
+Blocks 1 and 2 are built. The regressions, the random forest, the first two opening slides and the old M5 slide are hidden.
+
+| # | Block | Min | Content | Slides |
+|---|---|---|---|---|
+| 1 | Everyday use | 2 | What gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily`, `use-share` |
+| 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. An MNIST digit rolled out into a table row next to a sales row, columns shuffled. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
+| 2b | Tables | 2.5 | Here we work on cars and computer vision, companies work with tables. Three competitions with their first three places. Fast, and trained without a GPU | `table-dataset` (was `opening-dataset`), `table-competitions`, `table-training`, `table-prediction` |
+| 3 | Who built it | 1.5 | Friedman 2001 in one sentence, then XGBoost as the version that made the method famous, LightGBM, CatBoost | library slides exist |
+| 4 | Science | 2 | Higgs boson, then the warning during surgery that also names the reason. This leads to the technique | new |
+| 5 | How it works | 7 | Errors and histogram, similarity score, the split becomes the first question of the tree, one day runs through the tree, zoom out to 100 trees, sum | histogram and chatbot tree exist |
+| 6 | Why this prediction | 1.5 | SHAP for the same day | exists for the made-up store |
+| 7 | Limits and outlook | 1.5 | No growth beyond the data, TabPFN | partly new |
+
+**The worked example** is one real day of one Walmart article (M5), from `tools/m5_example.py`, written to `js/m5-data.js`. On the
+slides two neutral bottles, Product A and Product B, because the articles are anonymous. Saturday, 3 October 2015: 127 sold, the model
+says 126.9. The first tree asks seven questions about five columns:
+
+| Question | This day | Way |
+|---|---|---|
+| Friday, Saturday or Sunday? | Saturday | yes |
+| Own discount above 21 %? | 0 % | no |
+| More than 281 days to Christmas? | 83 | no |
+| December? | October | no |
+| More than 82 days to Christmas? | 83 | yes |
+| More than 191 days to Christmas? | 83 | no |
+| Product B at least 15 % cheaper than usual? | 20 % | yes |
+
+- The first question is the best cut in a histogram with seven bars, one per weekday. All errors add up to zero, Monday to Thursday
+  to about −11,040 and Friday to Sunday to about +11,040.
+- One leaf is not the prediction: after tree 1 it is 86.8, after 10 trees 94.9, after 50 trees 122.4, after all 100 trees 126.9.
+- Other trees also ask about the next public holiday and the average sales of the last 28 days. That is the "and there is more" part.
+- Say that the day and the model were chosen because the prediction is close and the questions are easy. No score of the model.
+- Do not say that a discount on B lowers the sales of A. The model learns almost no effect, the sign changes between the stores.
+
+**What we do not claim**: that boosting predicts faster than every neural network (small networks for tables are fast too), that it needs
+less data than all others (TabPFN is ahead on very small tables), that it wins every competition (neural networks won the Higgs challenge).
+Missing values and cyclic dates are feature engineering and are left out.
 
 ## The idea in one paragraph
 
@@ -203,9 +247,12 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 - XGBoost, LightGBM and CatBoost appear as three libraries for the same method, with the message that they are fairly equal.
 - M5 (Walmart) is the competition Emir meant when saying that boosting does well in challenges. The talk is not only about sales.
 
+- 26 December: use and spread first, theory later. Friedman is only mentioned, the talk goes on with XGBoost. The data of Emir's own
+  project no longer exists, so the worked example uses the Walmart data.
+
 ## Open decisions (Emir)
 
-1. Emir's own sales prediction project: may it be told, and with which facts? It would fit into chapter 6.
+1. Is the drawn tree from LightGBM (deep, as Emir wanted) or from XGBoost, where the story continues after Friedman? Now LightGBM.
 2. Length: 20 minutes?
 3. Friedman 2001 as the main paper, XGBoost as the second?
 
@@ -262,3 +309,21 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | First split on the daily sales, fall of the squared errors | Days to Christmas > 35: 53 %, week 50 %, month 38 %, discount 12 %, weekday 11 %, promotion 10 %, weekend 6 %, temperature 4 %, public holiday 4 %, day 1 % | Computed, on the slides. Bars of five days for the days to Christmas, of ten percent for the discount, else one value per bar |
 | Histogram-based split search: values are put into bins, the search only goes through the bins | LightGBM paper, §2.1, Algorithm 1; XGBoost documentation (`tree_method` hist, `max_bin` 256); LightGBM documentation (`max_bin` 255) | Checked, in the notes |
 | Gain formula | XGBoost paper, equation 7 (loss reduction after a split). For the squared loss without penalty it becomes G_L²/n_L + G_R²/n_R − G²/n, up to a constant factor | Checked, on the slides |
+| Worked example, Product A and B | M5 data, FOODS_3_090 and FOODS_3_086 in store WI_3; 1,066 days for training, average 86.03; cut after Thursday; 100 trees with up to 31 leaves | Computed (`tools/m5_example.py`); the tool checks that the leaves add up to the prediction and that the gain equals LightGBM's |
+| M5 data may be used for "academic research and education" | Kaggle, rules of the competition, read as a search result | Read the page itself before showing data. Raw files stay out of the repository |
+| Neural networks look for structure, in tables every column has its own meaning | Grinsztajn et al. 2022, §1 and §5.4 | Checked |
+| CIFAR-10, error on raw pixels: boosted trees 39.1 %, ResNet-110 6.43 %. MNIST: 1.25 %, LeNet-5 0.95 % | Kégl 2013, arXiv:1312.7335, §3 (AdaBoost.MH, not gradient boosting: say so); He et al. 2015, arXiv:1512.03385, Table 6; LeCun et al. 1998 | Checked |
+| ASHRAE 2019, energy use of buildings, 3,614 teams | 1: LightGBM, CatBoost, neural network. 2: XGBoost, LightGBM, CatBoost, neural network. 3: neural network, LightGBM, CatBoost. arXiv:2007.06933, Table 2 | Checked |
+| Higgs challenge 2014 | 1: neural networks. 2: regularized greedy forest, a variation on gradient boosting. 3: neural networks. XGBoost team 45th, special award. Adam-Bourdarios et al., PMLR 42, Table 2 and text | Checked |
+| Higgs boson 2012: CMS used a boosted decision tree in the two-photon channel | CMS, arXiv:1207.7235 | Checked. Boosted trees, not XGBoost |
+| Warning before low oxygen during surgery: XGBoost, Shapley values, about 50,000 surgeries; doctors could foresee an estimated 30 instead of 15 % of the events | Lundberg et al. 2018, preprint bioRxiv 206540 | Checked in the preprint, not in the journal version |
+| Training time per 1,000 rows, median: LightGBM 0.34 s, XGBoost 0.37 s, CatBoost 2.08 s, ResNet 9.34 s, SAINT 146 s | McElfresh et al. 2023, Table 1 | Checked |
+| Boosted trees trained and tuned on eight CPU cores | TabArena, arXiv:2506.16791, §§2 and 3 | Checked |
+| A prediction with 100 trees of depth 6: at most 600 comparisons and about 100 additions. ResNet-50: 3.8 billion operations for one picture | Counted; He et al. 2015 | Checked. Different tasks: it explains why no GPU is needed, it is not a race |
+| Share of AI use cases in UK banks and insurers: gradient boosting 32 %, transformers 10 % | Bank of England and FCA, survey 2024, section 2.6 | Checked, on the slides. The report of 2026 gives no such split |
+| Loans: some UK firms use gradient boosting for pre-screening, scoring, pricing and provisioning | Bank of England, Financial Stability in Focus 2025 | Checked, on the slides |
+| Stripe: XGBoost together with a neural network until mid-2022, then only a neural network | Stripe, How we built it: Stripe Radar, 2023 | Checked, on the slides |
+| Facebook: boosted trees and logistic regression for clicks on ads | He et al. 2014, §3 (they follow the gradient boosting machine) | Checked, on the slides |
+| Uber: XGBoost for arrival times before DeepETA, 2022 | Uber Engineering blog | Read only as a search result, the page blocks automatic reading: open it once before the talk |
+| Filter on the convolution slide | Sobel filter for vertical edges, absolute value, computed in the browser from the MNIST digit | Computed |
+| TabPFN, Nature 2025; EU AI Act on credit scoring | | Open, find the sources |
