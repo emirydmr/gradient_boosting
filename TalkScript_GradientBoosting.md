@@ -176,6 +176,22 @@ We add these corrections to the average, and the errors get smaller.
 
 We add that as well, and the model already has three levels with only two splits. All the following trees work the same way.
 
+### How a tree finds its split
+<!-- scene: boost-histogram -->
+
+Now in more detail, how a tree finds its split. This is the first tree again. We take the errors of the average, put two weeks into one bar, and add up the errors in each bar. So it's a histogram of the errors.
+
+▶ Then the algorithm tries every cut between two bars and calculates how much the sum of squared errors falls. That's called the gain. It's the largest after week forty-six, there the squared errors fall from about twenty-two thousand six hundred to seven thousand three hundred. The average error on each side becomes the value of the leaf, minus four and plus thirty-four.
+
+▶ This is the formula for it. It only needs the sum of the errors and the number of weeks on both sides, so the algorithm goes through the data once and after that it only works with the bars. That makes it fast on large data sets. LightGBM for example uses at most two hundred and fifty-five bars per feature by default.
+
+### One histogram per feature
+<!-- scene: boost-features -->
+
+With more features, every feature gets its own histogram. These are the daily sales again, with the errors of the average.
+
+▶ The algorithm looks for the best cut in each of them, and the feature with the largest gain gets the split. Here that's the days to Christmas, with fifty-three percent less loss. The week is close behind, because it says almost the same. Then the same search starts again in both branches, and in the next tree with the new errors.
+
 ### Learning rate
 <!-- scene: boost-learning-rate -->
 
@@ -195,7 +211,7 @@ Boosting can overfit too, if we add too many trees. At the top you see some of t
 
 Now to the name. You know gradient descent from neural networks. The loss depends on the parameters, and in every step we move the parameters a bit in the direction where the loss goes down.
 
-▶ Gradient boosting does the same, but it moves the prediction itself instead of parameters. For every data point we calculate in which direction the prediction has to go so that the loss goes down. For the squared loss that's exactly the error, real minus predicted, so the red lines from before. The next tree approximates these directions, and adding the tree is one step of gradient descent.
+▶ Gradient boosting does the same, but it moves the prediction itself instead of parameters. For every data point we calculate in which direction the prediction has to go so that the loss goes down. For the squared loss that's exactly the error, real minus predicted, so the red lines from before, and in the libraries the histograms contain these gradients. The next tree approximates these directions, and adding the tree is one step of gradient descent.
 
 ▶ The CatBoost paper says it in one sentence: gradient boosting is essentially a process of constructing an ensemble predictor by performing gradient descent in a functional space. And Friedman already described it like that in 2001, as numerical optimization in function space, rather than parameter space. It also means that we can use any loss we can differentiate, and that's how the same method does classification.
 

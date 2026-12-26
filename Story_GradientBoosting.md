@@ -84,12 +84,12 @@ writes the first tree of each library to `js/library-data.js`.
 | 1 | Linear models | 4 | OLS, multiple linear regression, quadratic regression, each with its coefficients, many features |
 | 2 | Decision tree | 4.5 | Support chatbot, splits and leaves, all features, difference to the regression, spam filter, overfitting |
 | 3 | Random forest | 2 | Many different trees, average, vote, the error that averaging cannot remove |
-| 4 | Gradient boosting | 4 | Trees on the errors, learning rate, early stopping, gradient descent in function space, spam |
+| 4 | Gradient boosting | 6 | Trees on the errors, how a tree finds its split (histogram and gain), learning rate, early stopping, gradient descent in function space, spam |
 | 5 | XGBoost, LightGBM, CatBoost | 2 | One real tree per library, what each paper adds |
 | 6 | Explainability | 3.5 | Statistics of a regression, 100 trees without coefficients, SHAP for one day and for all days, Tree SHAP in the libraries |
 | 7 | Results | 2.5 | 98 data sets, M5, tuning and Optuna |
 
-Measured with the notes: 3,384 words, about 26 minutes at 130 words per minute, so about six minutes over the target.
+Measured with the notes: 3,643 words, about 28 minutes at 130 words per minute, so about eight minutes over the target.
 
 ---
 
@@ -139,13 +139,16 @@ errors in the chart. The tables explain one model, the talk does not rank the mo
 
 1. **Trees on the errors.** Start with the average, 55. Tree 1 is trained on the errors: −4 up to week 46, +34 after. Tree 2 is
    trained on the remaining errors: −7 up to week 11, +2 after.
-2. **Learning rate.** 100 trees, each counted with 10 percent, then the true pattern.
-3. **Early stopping.** Seven real trees of the model above the error curves. On new data the error is lowest at tree 51 of 150, the
+2. **How a tree finds its split.** The errors of the average as a histogram, two weeks per bar. A cut moves over all bars, and the gain
+   (how much the sum of squared errors falls) is drawn below. Best cut after week 46: 22,572 → 7,292. Then the formula.
+3. **One histogram per feature.** The first split on the daily sales, ten features. The largest gain wins: days to Christmas, −53 percent.
+4. **Learning rate.** 100 trees, each counted with 10 percent, then the true pattern.
+5. **Early stopping.** Seven real trees of the model above the error curves. On new data the error is lowest at tree 51 of 150, the
    later trees fade out.
-4. **Gradient descent in function space.** Left gradient descent on the parameters, right the same step on the prediction: for the
+6. **Gradient descent in function space.** Left gradient descent on the parameters, right the same step on the prediction: for the
    squared loss the negative gradient is the error, and the next tree approximates it. Then the sentence from the CatBoost paper and
    Friedman's wording from 2001.
-5. **Spam probability of one mail.** The mail from chapter 3, from 40 to 98 percent in 100 trees, with log loss.
+7. **Spam probability of one mail.** The mail from chapter 3, from 40 to 98 percent in 100 trees, with log loss.
 
 ## 5 · XGBoost, LightGBM, CatBoost
 
@@ -187,6 +190,7 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 - Say directly what the talk is about. No mystery, no question-and-answer style, no chapter slides (see Style).
 - Our own small models only explain, they are never scored or compared. Comparisons come from papers with tuned models.
 - Explainability is its own chapter: the statistics of a regression against SHAP, and SHAP as a built-in function of the libraries.
+- The split search is shown in detail, as a histogram of the errors with the gain of every cut.
 - Real trees are drawn: with all features, complete, in the forest, for early stopping and for each library.
 - The sales data set and its features are shown, then why a regression cannot use all of them.
 - Optuna and tuning come last.
@@ -254,3 +258,7 @@ The contrast (Emir): a regression has a strong statistical foundation, gradient 
 | Shapley value | Shapley, A value for n-person games, 1953, cited in Lundberg and Lee 2017 | Checked, on the slides |
 | Tree SHAP: O(T · L · D²) instead of O(T · L · 2^M), exact; merged into XGBoost and LightGBM | Lundberg, Erion, Lee 2018, abstract and §3; longer version: Nature Machine Intelligence 2, 2020 | Checked, on the slides |
 | Built-in functions: `Booster.predict(pred_contribs=True)`, `predict(pred_contrib=True)`, `get_feature_importance(type='ShapValues')` | XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10; CatBoost documentation, page ShapValues | Checked by running all three, on the slides |
+| Split search of tree 1 on the weekly sales | Cut after week 46: 92 and 12 weeks, sums of the errors −403 and +403, sum of squared errors 22,572 → 7,292. The same cut as in the tree | Computed (`Store.histogram`), on the slides |
+| First split on the daily sales, fall of the squared errors | Days to Christmas > 35: 53 %, week 50 %, month 38 %, discount 12 %, weekday 11 %, promotion 10 %, weekend 6 %, temperature 4 %, public holiday 4 %, day 1 % | Computed, on the slides. Bars of five days for the days to Christmas, of ten percent for the discount, else one value per bar |
+| Histogram-based split search: values are put into bins, the search only goes through the bins | LightGBM paper, §2.1, Algorithm 1; XGBoost documentation (`tree_method` hist, `max_bin` 256); LightGBM documentation (`max_bin` 255) | Checked, in the notes |
+| Gain formula | XGBoost paper, equation 7 (loss reduction after a split). For the squared loss without penalty it becomes G_L²/n_L + G_R²/n_R − G²/n, up to a constant factor | Checked, on the slides |

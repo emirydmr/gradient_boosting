@@ -127,10 +127,27 @@
     while (hi - lo > 1e-6) { var q = (lo + hi) / 2; if (area(q) / all < .95) lo = q; else hi = q; }
     return f.coef.map(function (c, k) { var half = lo * f.se[k]; return { p: Math.max(0, 1 - area(Math.min(80, Math.abs(c / f.se[k])) || 1e-9) / all), half: half, low: c - half, high: c + half }; });
   }
+  /** Histogram-based split search on one column: the errors added up in bins of `width`, and for every cut between two bins the gain,
+      which is how much the sum of squared errors falls. Bin and cut `to`: the largest value on the left side. */
+  function histogram(rows, errors, key, width) {
+    var bins = [], first = Infinity, G = 0, loss = 0, at = rows.map(function (d) { var b = Math.ceil(d[key] / width); first = Math.min(first, b); return b; });
+    at.forEach(function (b, i) {
+      while (bins.length <= b - first) bins.push({ n: 0, sum: 0 });
+      bins[b - first].n++; bins[b - first].sum += errors[i]; G += errors[i]; loss += errors[i] * errors[i];
+    });
+    var left = 0, n = 0, best = null, cuts = [];
+    bins.forEach(function (b, k) {
+      b.to = (first + k) * width; left += b.sum; n += b.n;
+      if (k === bins.length - 1) return;
+      var other = rows.length - n, cut = { to: b.to, n: n, sum: left, rest: other, other: G - left, gain: left * left / n + (G - left) * (G - left) / other - G * G / rows.length };
+      cuts.push(cut); if (!best || cut.gain > best.gain) best = cut;
+    });
+    return { bins: bins, cuts: cuts, best: best, loss: loss };
+  }
   function sales(rows) { return rows.map(function (d) { return d.sales; }); }
 
   root.Store = {
-    truth: truth, bonus: bonus, weeks: weeks, promoWeeks: promoWeeks, days: days, correlation: correlation, significance: significance, ask: ask,
+    truth: truth, bonus: bonus, weeks: weeks, promoWeeks: promoWeeks, days: days, correlation: correlation, significance: significance, histogram: histogram, ask: ask,
     ols: function (rows) { return leastSquares(rows, function (d) { return [1, d.week]; }); },
     multiple: function (rows) { return leastSquares(rows, function (d) { return [1, d.week, d.promo]; }); },
     /** Linear regression on any columns of the data set; coef[0] is the intercept. */

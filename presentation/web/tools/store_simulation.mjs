@@ -18,6 +18,9 @@ console.log(`tree with all features: ${show(S.tree(days, 3, 10, ['year', 'month'
 console.log(`weekly trees: one split ${show(S.tree(rows, 1, 2))}; four leaves ${show(S.tree(rows, 2, 2))}; complete: ${S.leaves(S.tree(rows, 99, 1))} leaves`);
 const forest = S.forest(rows, 100, 99, 5, 3).map((t) => S.ask(t, { week: 50 })), full = S.boost(rows, 1, 3), slow = S.boost(rows, .05, 150, 3);
 console.log(`forest, week 50: first six trees ${forest.slice(0, 6).map(n0).join(', ')}; average of 100: ${n0(mean(forest))}`);
+const errorsOf = (r) => { const m = mean(r.map((d) => d.sales)); return r.map((d) => d.sales - m); }, split = S.histogram(rows, errorsOf(rows), 'week', 2);
+console.log(`split search, tree 1: week > ${split.best.to}, ${split.best.n} and ${split.best.rest} weeks, errors ${n0(split.best.sum)} and ${n0(split.best.other)}, squared errors ${n0(split.loss)} to ${n0(split.loss - split.best.gain)}`);
+console.log('first split on the daily sales, loss: ' + [['toChristmas', 5], ['week', 1], ['month', 1], ['discount', 10], ['weekday', 1], ['promotion', 1], ['weekend', 1], ['temperature', 1], ['holiday', 1], ['day', 1]].map(([key, width]) => { const h = S.histogram(days, errorsOf(days), key, width); return `${key} > ${h.best.to} -${n0(100 * h.best.gain / h.loss)} %`; }).join(', '));
 console.log(`boosting: average ${n1(full.start)}; ` + full.trees.map(show).join('; '));
 const fresh = S.errors(slow, S.weeks(8, 99));
 console.log(`early stopping: lowest error on new weeks at tree ${fresh.indexOf(Math.min(...fresh))} of 150`);

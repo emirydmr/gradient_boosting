@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270, BOLD = 'font-weight:700', ORANGE = BOLD + ';fill:var(--k)', DASH = 'stroke:var(--k);stroke-width:3;stroke-dasharray:8 7';
-  Deck.sections('boost', [['Trees on the errors', 'boost-tree-1'], ['Learning rate', 'boost-learning-rate'], ['Early stopping', 'boost-early-stopping'], ['Gradient descent in function space', 'boost-gradient'], ['Spam filter', 'boost-spam']]);
+  Deck.sections('boost', [['Trees on the errors', 'boost-tree-1'], ['Finding the split', 'boost-histogram'], ['Learning rate', 'boost-learning-rate'], ['Early stopping', 'boost-early-stopping'], ['Gradient descent in function space', 'boost-gradient'], ['Spam filter', 'boost-spam']]);
   function at(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   function mid(y, str, size, style, cls) { return at(CX, y, str, size, style, cls); }
   function name() { return L.name('Gradient boosting', 'var(--k)'); }
@@ -39,6 +39,70 @@
         if (i === 0) { gaps.set(function (d) { return d.sales; }); c.draw(line, 0); ctx.later(400, function () { ctx.run(900, function (t) { c.draw(line, t); }, Kit.ease.inOut, function () { ctx.run(800, function (t) { gaps.set(function (d) { return Kit.lerp(d.sales, model.start, t); }); }); }); }); }
         if (i === 2 || i === 4) { show(n - 1); ctx.later(300, function () { ctx.run(1400, function (t) { show(n - 1 + Math.min(t, .9999)); }, Kit.ease.inOut, function () { show(n); }); }); }
       } };
+    }
+  });
+
+  function errorsOf(rows) { var mean = rows.reduce(function (a, d) { return a + d.sales; }, 0) / rows.length; return rows.map(function (d) { return d.sales - mean; }); }
+  function whole(v) { return (v < 0 ? '−' : '') + Math.abs(Math.round(v)).toLocaleString('en-US'); }
+
+  // How tree 1 finds its split: the errors of the average as a histogram, and the gain of every cut between two bars below it.
+  L.scene({
+    id: 'boost-histogram', ch: Deck.chapter.boost, title: 'How a tree finds its split',
+    stepCount: 3,
+    build: function (body, ctx) {
+      var svg = L.full(body, 1456, 656, 'The errors of the average added up in bars of two weeks, and below how much every possible split reduces the squared error');
+      var rows = L.weeks(), h = Store.histogram(rows, errorsOf(rows), 'week', 2), best = h.cuts.indexOf(h.best), ZERO = 226, BASE = 552, LEFT = 1064, COLS = [1290, 1456];
+      function X(week) { return 96 + 900 * week / 53; }
+      var up = 250 / Math.max.apply(null, h.bins.map(function (b) { return b.sum; })), tall = 130 / h.best.gain;
+      svg.append(L.type(96, -44, 'errors of the average, added up, two weeks per bar', 24, { class: 't-ink2' }),
+        s('g', h.bins.map(function (b) { var y = up * b.sum; return L.rect(X(b.to - 1.5) + 2, ZERO - Math.max(0, y), X(2) - X(0) - 4, Math.max(2, Math.abs(y)), { rx: 3, style: 'fill:var(--neg);opacity:.75' }); })),
+        L.line(96, ZERO, 996, ZERO, { class: 'g-axis' }), L.line(96, BASE, 996, BASE, { class: 'g-axis' }),
+        [1, 10, 20, 30, 40, 50].map(function (w) { return at(X(w), BASE + 32, String(w), 20, '', 't-muted t-mono'); }).reduce(function (g, e) { g.appendChild(e); return g; }, s('g')),
+        at(546, BASE + 66, 'week of the year', 24, '', 't-ink2'), L.type(996, BASE + 66, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+      function point(k) { return [X(h.cuts[k].to + .5), BASE - tall * h.cuts[k].gain]; }
+      var curve = s('path.g-line'), dots = h.cuts.map(function (c, k) { var p = point(k); return s('circle', { cx: p[0], cy: p[1], r: 5, style: 'fill:var(--k)' }); });
+      var line = L.line(0, -20, 0, BASE, { style: DASH }), top = s('circle', { r: 12, style: 'fill:var(--k);stroke:var(--bg);stroke-width:3' });
+      function cell(x, y, size, style) { return L.type(x, y, '', size || 28, { 'text-anchor': 'end', style: style || BOLD }); }
+      var heads = [cell(COLS[0], 130, 24, ''), cell(COLS[1], 130, 24, '')], count = [cell(COLS[0], 184), cell(COLS[1], 184)], sum = [cell(COLS[0], 228, 28, BOLD + ';fill:var(--neg)'), cell(COLS[1], 228, 28, BOLD + ';fill:var(--neg)')], leaf = [cell(COLS[0], 272, 28, ORANGE), cell(COLS[1], 272, 28, ORANGE)], after = L.type(LEFT, 396, '', 34, { style: BOLD });
+      svg.append(name(), mid(64, 'tree 1', 28, '', 't-ink2'), s('g', { show: '1' }, L.type(96, 384, 'gain of every possible split', 24, { class: 't-ink2' }), curve, dots, line, top, heads, L.line(LEFT, 146, 1456, 146, { class: 'g-axis' }),
+        L.type(LEFT, 184, 'weeks', 28), L.type(LEFT, 228, 'Σ errors', 28), L.type(LEFT, 272, 'leaf: average', 28), count, sum, leaf, L.type(LEFT, 352, 'sum of squared errors', 28, { class: 't-ink2' }), after));
+      function low(str, dy) { return s('tspan', { text: str, dy: dy, style: 'font-size:17px' }); }
+      function part(str, dy) { return s('tspan', { text: str, dy: dy || 0 }); }
+      svg.append(s('g', { show: '2' }, s('text', { x: LEFT, y: 480, style: 'font-size:27px;' + ORANGE }, part('gain = G'), low('L', 8), part('² / n', -8), low('L', 8), part(' + G', -8), low('R', 8), part('² / n', -8), low('R', 8), part(' − G² / n', -8)),
+        L.type(LEFT, 524, 'G: sum of errors, n: weeks', 26, { class: 't-ink2' }), L.type(LEFT, 560, 'L, R: left and right of the split', 26, { class: 't-ink2' })));
+      /** The cut after bar k with its numbers; the gain curve is drawn up to `upto`. */
+      function show(k, upto) {
+        var c = h.cuts[k], p = point(k);
+        line.setAttribute('x1', p[0]); line.setAttribute('x2', p[0]); top.setAttribute('cx', p[0]); top.setAttribute('cy', p[1]);
+        curve.setAttribute('d', h.cuts.slice(0, upto + 1).map(function (_, j) { return (j ? 'L' : 'M') + point(j).map(function (v) { return v.toFixed(1); }).join(' '); }).join('')); dots.forEach(function (e, j) { e.style.opacity = j <= upto ? 1 : 0; });
+        heads[0].textContent = 'week ≤ ' + c.to; heads[1].textContent = 'week > ' + c.to; count[0].textContent = c.n; count[1].textContent = c.rest; sum[0].textContent = signed(c.sum); sum[1].textContent = signed(c.other);
+        leaf[0].textContent = signed(c.sum / c.n); leaf[1].textContent = signed(c.other / c.rest); after.textContent = whole(h.loss) + '  →  ' + whole(h.loss - c.gain);
+      }
+      return { step: function (i) {
+        var last = h.cuts.length - 1; show(best, last);
+        if (i !== 1 || !ctx.animate || !ctx.forward) return;
+        show(0, 0); ctx.later(500, function () { ctx.run(5000, function (t) { var k = Math.round(last * t); show(k, k); }, Kit.ease.linear, function () { ctx.later(300, function () { show(best, last); }); }); });
+      } };
+    }
+  });
+
+  // The same search on the daily sales: one histogram per feature, and the largest gain wins the split.
+  L.scene({
+    id: 'boost-features', ch: Deck.chapter.boost, title: 'One histogram per feature',
+    stepCount: 2,
+    build: function (body) {
+      var svg = L.full(body, 1456, 656, 'The errors of the average as one histogram per feature, with the best split of each'), rows = L.days(), errors = errorsOf(rows), W = 256, H = 130;
+      var all = [['toChristmas', 5], ['discount', 10], ['weekday', 1], ['temperature', 1], ['week', 1], ['month', 1], ['day', 1], ['weekend', 1], ['promotion', 1], ['holiday', 1]].map(function (f) { return { key: f[0], h: Store.histogram(rows, errors, f[0], f[1]) }; });
+      var most = all.reduce(function (a, b) { return b.h.best.gain > a.h.best.gain ? b : a; });
+      svg.append(L.type(0, -28, 'Gradient boosting', 46, { style: ORANGE }), L.type(0, 14, 'first split on the daily sales, errors of the average added up', 28, { class: 't-ink2' }), L.type(1456, 640, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+      all.forEach(function (f, k) {
+        var x = (k % 5) * 300, y = 80 + Math.floor(k / 5) * 280, bins = f.h.bins, w = W / bins.length, high = Math.max.apply(null, bins.map(function (b) { return Math.max(0, b.sum); })), deep = Math.max.apply(null, bins.map(function (b) { return Math.max(0, -b.sum); })), up = H / (high + deep), zero = y + 24 + up * high, wins = f === most, c = f.h.best, cut = x + w * (bins.findIndex(function (b) { return b.to === c.to; }) + 1);
+        var rule = f.key === 'weekday' ? '> ' + L.weekday(c.to) : bins.length === 2 ? 'yes or no' : '> ' + (c.to < 0 ? '−' : '') + Math.abs(c.to) + (f.key === 'discount' ? ' %' : f.key === 'temperature' ? ' °C' : '');
+        svg.append(L.type(x, y, L.column(f.key), 28, { style: BOLD }), s('g', bins.map(function (b, j) { var v = up * b.sum; return L.rect(x + w * j + Math.min(1, w / 8), zero - Math.max(0, v), Math.max(1, w - Math.min(2, w / 4)), Math.max(1, Math.abs(v)), { style: 'fill:var(--neg);opacity:.75' }); })), L.line(x, zero, x + W, zero, { class: 'g-axis' }),
+          s('g', { show: '1' }, L.line(cut, y + 14, cut, y + H + 34, { style: wins ? DASH + ';stroke-width:5' : 'stroke:var(--ink2);stroke-width:3;stroke-dasharray:8 7' }), L.type(x, y + H + 68, rule, 26, { style: wins ? ORANGE : '', class: wins ? '' : 't-ink2' }), L.type(x + W, y + H + 68, 'loss −' + Math.round(100 * c.gain / f.h.loss) + ' %', 26, { 'text-anchor': 'end', style: wins ? ORANGE : '', class: wins ? '' : 't-ink2' })));
+        if (wins) svg.appendChild(L.rect(x - 14, y - 38, W + 28, H + 124, { rx: 12, show: '1', style: 'fill:none;stroke:var(--k);stroke-width:4' }));
+      });
+      return {};
     }
   });
 
