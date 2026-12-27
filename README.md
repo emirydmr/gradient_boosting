@@ -9,7 +9,7 @@ A browser deck. Status: being rebuilt after the new outline in the story, blocks
 | [ArchivedSlides_GradientBoosting.md](ArchivedSlides_GradientBoosting.md) | Slides that are no longer in the talk, with their notes. To look at them: http://127.0.0.1:8793/archive.html |
 | `paper/` | The main paper and key references, named `Author_Year_Title.pdf` |
 | `data/spambase/` | The e-mails of the spam example (UCI, CC BY 4.0) |
-| `presentation/web/js/lang-cn.js` | The Chinese version of the slide text |
+| `presentation/web/js/lang-cn.js` | The Chinese version of the slide text and the version with both languages |
 | `presentation/web/` | The deck: `index.html` (audience), `presenter.html` (control tab), `archive/` and `archive.html` (archived slides) |
 | `upload/` | Generated files for the lab NAS |
 
@@ -34,7 +34,7 @@ python3 tools/even_digits.py  # digits of Zilla Slab in one height, for three sl
 node tools/export_upload.mjs   # writes upload/ (needs acorn once: npm install --no-save --no-package-lock --prefix tools acorn@8.14.0)
 ```
 
-**Chinese version:** `index.html?lang=cn`, or the language button in the control tab. The speaker notes stay English.
+**Languages:** English, Chinese (`index.html?lang=cn`) and both together (`?lang=bi`), or the language button in the control tab. The speaker notes stay English.
 
-`Upload.command` runs check and export by double-click and writes the English and the Chinese deck (`-cn`). The PPTX has the speaker notes of every slide, `(Click 1)` and its text, `(Click 2)`
+`Upload.command` runs check and export by double-click and writes the deck with both languages (`-en-cn`). The PPTX has the speaker notes of every slide, `(Click 1)` and its text, `(Click 2)`
 and its text; the HTML and the PDF have no notes.

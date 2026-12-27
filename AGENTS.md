@@ -43,7 +43,9 @@ The engine, control tab, tools and fonts are copied from `../you_only_look_once`
 names stay English and get the Chinese next to them or below them (`Gradient Boosting Decision Trees 梯度提升决策树`), ordinary words are
 translated, the SUPERMARKET sign stays English. Digits and English words keep Zilla Slab, Chinese is ZCOOL KuaiLe (Emir's choice was 2 or 3 of
 seven, 3 is hard to read when small). After a new English text on a slide add the Chinese, run `tools/cn_missing.mjs` and
-`tools/chinese_font.py`. Units of Walmart are 销量, sales in dollars are 销售额. The mixed version (`?lang=bi`) comes later and overlaps so far.
+`tools/chinese_font.py`. Units of Walmart are 销量, sales in dollars are 销售额. In the version with both languages
+(`?lang=bi`, `Kit.bi` in the same file; the one that is uploaded) the Chinese stands smaller next to the English, in tight places below it,
+scaled and moved so that nothing overlaps. A new text has to be looked at in all three versions.
 
 **Talk script**: every note has a comment with slide and click (`slide 6, click 2`, or `hidden, click 1`). `tools/build_notes.mjs`,
 `tools/check_deck.mjs` and hide/show in the control tab write them, never by hand. A click starts at `▶`, a new paragraph is only a paragraph.

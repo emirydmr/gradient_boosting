@@ -71,8 +71,8 @@ try {
     }
   }
   info.scenes.forEach((s) => { steps += s.steps.length; });
-  const cn = await openDeck(browser, server.url, { lang: 'cn' });
-  await Promise.all([walk(page, errors, ''), walk(cn.page, cn.errors, 'Chinese version, ')]);
+  const [cn, bi] = await Promise.all(['cn', 'bi'].map((lang) => openDeck(browser, server.url, { lang })));
+  await Promise.all([walk(page, errors, ''), walk(cn.page, cn.errors, 'Chinese version, '), walk(bi.page, bi.errors, 'both languages, ')]);
   errors.forEach((e) => { if (!problems.some((p) => p.endsWith(e))) problems.push(e); });
   const shown = info.scenes.filter((s) => !s.hidden);
   const words = shown.filter((s) => s.ch < info.chapters.length - 1).reduce((n, s) => n + s.steps.filter((_, k) => !s.cont[k]).join(' ').split(/\s+/).filter(Boolean).length, 0);

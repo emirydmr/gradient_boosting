@@ -5,6 +5,7 @@ _src/
 
 # Large generated slide pictures (tools/export_upload.mjs)
 upload.zip
-upload/*.pptx
-upload/*.pdf
 /*.pptx
+
+# Written by Upload.command
+/upload/

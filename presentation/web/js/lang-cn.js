@@ -1,9 +1,12 @@
-/* Chinese version of the slide text (?lang=cn). The bilingual version (?lang=bi) is not worked out yet.
+/* Chinese version of the slide text (?lang=cn) and the version with both languages (?lang=bi, second half of this file).
    Kit.dict: exact English slide text -> Chinese, or null to drop the element, or a term that stays English with the Chinese next to it
      or below it: { beside: '…' } or { below: '…' }; size: its size (.8 of the English), mid: both lines around the place of the one.
    Kit.patterns: the same for texts with numbers, [regular expression, Chinese with $1 or a function].
-   Kit.fit: per slide (for slides split from one build: the group, the build's id) what differs there: another Chinese text (a string or text),
-     beside or below, a new place x, y (coordinates of the scene), px: a new font size.
+   Kit.fit: per slide (for slides split from one build: the group, the build's id) what differs there: a string is the whole text;
+     below: true puts the Chinese below, below: '…' another Chinese text; same: only English; x, y (coordinates of the scene) or dy (moved by):
+     a new place; px: a new font size. In a key, # stands for any number.
+   Kit.bi: both languages (Emir, 27 December 2026: scale and move the texts so that nothing overlaps). Without an entry the Chinese of Kit.dict stands smaller next to the English. dict and patterns: a string is the whole
+     text, '|…' or { beside: '…' } another Chinese text next to the English. fit: as above.
    Kit.extras: per slide, extra Chinese texts in stage coordinates (1600 x 900): { x, y, w, text, style, show }.
    Kit.keep: texts that stay English on purpose, or regular expressions for them. tools/cn_missing.mjs lists everything that is neither here nor translated.
    New Chinese characters need a new font file: tools/chinese_font.py. Speaker notes stay English. */
@@ -247,7 +250,7 @@ Kit.patterns = [
   [/^learning rate ([\d.]+)$/, "learning rate（学习率）$1"],
   [/^([\d.]+) min$/, "$1 分钟"],
   [/^([\d.]+) s$/, "$1 秒"],
-  [/^(Mon) to (\w+)$/, function (_, a, b) { return Kit.word(a) + '至' + Kit.word(b); }],
+  [/^(Mon) to (\w+)$/, function (_, a, b) { return Kit.zh(a) + '至' + Kit.zh(b); }],
   [/^discount: \+(\d+) \$ per percentage point$/, "折扣每多 1 个百分点：+$1 美元"],
   [/^discount: (\d+) splits in (\d+) trees$/, "折扣：$2 棵树中的 $1 次分裂"],
   [/^standard error (\d+) \$$/, "standard error（标准误）$1 美元"],
@@ -255,15 +258,15 @@ Kit.patterns = [
   [/^(−[\d.]+) \$ per day$/, "每多一天 $1 美元"],
   [/^95 % interval (\S+) to (\S+)$/, "95 % 置信区间 $1 至 $2"],
   [/^the other (\d+) features$/, "其余 $1 个特征"],
-  [/^([a-zA-Z ]+) = (.+)$/, function (_, a, b) { return Kit.word(a) + ' = ' + Kit.word(b); }]
+  [/^([a-zA-Z ]+) = (.+)$/, function (_, a, b) { return Kit.zh(a) + ' = ' + Kit.zh(b); }]
 ];
 
 Kit.fit = {
   'use-daily': { "2025": "2025 年" },
   'image-errors': { "ResNet-110": { x: 590 } },
-  'boost-steps': { "Gradient boosting": { below: "梯度提升", y: -16 } },
-  'boost-learning-rate': { "Gradient boosting": { below: "梯度提升", y: -8 } },
-  'explain-contrast': { "Multiple linear regression": { below: "多元线性回归", size: .8, y: -16 }, "SHAP, gradient boosting": { y: 234 } },
+  'boost-steps': { "Gradient boosting": { below: true, y: -16 } },
+  'boost-learning-rate': { "Gradient boosting": { below: true, y: -8 } },
+  'explain-contrast': { "Multiple linear regression": { below: true, size: .8, y: -16 }, "SHAP, gradient boosting": { y: 234 } },
   'appendix-sources': { "Time series": "时间序列" }
 };
 
@@ -275,4 +278,89 @@ Kit.extras = {
 Kit.keep = [/ °C$/, /(19|20)\d\d$/, /^(Rohullah|Luis|Emir|Fazzlidin|Kamrul) /, "SUPERMARKET", "Uber", "Stripe", "Yandex", "XGBoost", "LightGBM", "CatBoost", "M5", "HEFTCom", "ResNet-110", "gradient", "−residual", "M", "T", "W", "F", "S",
   "TabM", "ModernNCA", "DLinear", "N-HiTS", "Temporal Fusion Transformer", "PatchTST"];
 
-Kit.biCn = { "Gradient Boosting": "梯度提升" };
+// ================ Both languages (?lang=bi) ================
+(function () {
+  function each(keys, fit) { return keys.reduce(function (o, k) { o[k] = fit; return o; }, {}); }
+  var COLUMNS = ["days to Christmas", "discount", "weekday", "temperature", "week", "month", "day", "weekend", "promotion", "public holiday"];
+  /** The facts of a library: two or three English lines closer together, their Chinese as one line below them. */
+  function fact(lines, chinese) {
+    return lines.reduce(function (o, line, k) { o[line] = Object.assign({ dy: -6 - 12 * k, px: 23 }, k < lines.length - 1 ? { same: true } : { below: chinese, size: .87 }); return o; }, {});
+  }
+  var NODES = Object.assign(each(COLUMNS, { below: true, dy: -12, px: 20, size: .78 }), each(["Mon to Wed", "Mon to Thu", "Mon to Fri", "Mon to Sat", "≤ #", "≤ # °C", "# %"], { px: 22 }),
+    { "first tree on the daily sales, corrections in thousand $; numbers: order of the splits": { below: true, y: 624, size: .9 } });
+
+  Kit.bi.dict = {
+    "transformers": "transformers",
+    "Uber Engineering 2022, Stripe 2023, Bank of England 2025. Survey: Bank of England and FCA 2024, share of the reported use cases": { below: "调查：占所报告应用案例的比例", size: .95 },
+    "28 × 28 pixels": { beside: "像素" },
+    "digit: MNIST": "digit 数字: MNIST",
+    "sales: Walmart (M5)": "sales 销量: Walmart (M5)",
+    "wrong answers on CIFAR-10": { beside: "错误率" },
+    "Walmart sales": { beside: "销量" },
+    "find the best split": { beside: "寻找最佳分裂" },
+    "week of the year": { beside: "周次" },
+    "highest gain": { beside: "最大增益" },
+    "how far the loss falls": { beside: "损失下降了多少" },
+    "Kohyarnejadfard and Reavie 2026, Table 7": "Kohyarnejadfard and Reavie 2026, Table 7",
+    "no interval, no p-value": { beside: "无区间，无 p 值" },
+    "one coefficient for all days": { beside: "共用一个系数" },
+    "Explainability is required": { beside: "可解释性是必需的" },
+    "Court of Justice of the European Union, C-203/22, 2025; Lundberg and Lee 2017; Lundberg et al. 2018; the application is made up": { beside: "贷款申请为虚构", size: .95 }
+  };
+  Kit.bi.patterns = [
+    [/^(\d+) days to Christmas\?$/, "|距离圣诞节不到 $1 天吗？"],
+    [/^\d+ trees?$/, "|棵树"],
+    [/^average: (\d+)$/, "average 平均值: $1"],
+    [/^week ≤ (\d+)$/, "week ≤ $1"],
+    [/^gain (\d+) %$/, "gain 增益 $1 %"],
+    [/^learning rate ([\d.]+)$/, "learning rate 学习率 $1"],
+    [/^[\d.]+ min$/, "|分钟"],
+    [/^([\d.]+) s$/, "$1 s"],
+    [/^(Mon) to (\w+)$/, "$1 to $2"],
+    [/^standard error (\d+) \$$/, "standard error 标准误 $1 $"],
+    [/^residual standard error ([\d,]+) \$$/, "residual standard error 残差标准误 $1 $"],
+    [/^(−[\d.]+) \$ per day$/, "|每多一天"],
+    [/^95 % interval (\S+) to (\S+)$/, "95 % interval 置信区间 $1 to $2"]
+  ];
+  Kit.bi.fit = {
+    'use-chatbot': Object.assign(each(["My internet is not working.", "Is the router switched on?", "Is there a red light?", "Please restart the router."], { below: true, mid: true, px: 27 }),
+      each(["router on?", "red light?", "restart it", "switch it on", "call support"], { below: true, mid: true, px: 31 })),
+    // The two lines of a question, then the whole question in Chinese.
+    'use-boosting': Object.assign(each(["Is it Friday", "Are there fewer than", "Is it September"], { same: true, y: -24, px: 29 }), {
+      "or Saturday?": { y: 8, px: 29, below: "是星期五或星期六吗？", size: .84 }, "# days to Christmas?": { y: 8, px: 29, below: true, size: .84 }, "or later?": { y: 8, px: 29, below: "是九月或更晚吗？", size: .84 },
+      "+# units": { below: true, mid: true, px: 32 }, "−# units": { below: true, mid: true, px: 32 },
+      "Each tree consists of many yes/no decisions. Many trees form one prediction.": { below: true, y: 20, size: .84 } }),
+    'use-daily': { "Uber Engineering 2022, Stripe 2023, Bank of England 2025. Survey: Bank of England and FCA 2024, share of the reported use cases": { y: 634 } },
+    'image-position': Object.assign(each(["weekday", "month", "to Christmas", "discount"], { below: true, y: 482, px: 20 }), each(["Sat", "Oct"], { px: 30, size: .7 }), {
+      "Image classification": { below: true, mid: true, px: 28 }, "Sales prediction": { below: true, mid: true, px: 28 },
+      "9 weights,": { same: true, y: 250, px: 23 }, "the same everywhere": { y: 278, px: 23, below: "9 个权重，每个位置都相同", size: .9 },
+      "Friday or": { same: true, y: 490, px: 27 }, "Saturday?": { y: 518, px: 27, below: "是周五或周六吗？", size: .82 },
+      "+# units": { below: true, mid: true, px: 34 }, "sales: Walmart (M5)": { x: 200 } }),
+    'image-errors': { "ResNet-110": { x: 590 } },
+    'table-competitions': { "Walmart sales": { below: true, dy: -6, px: 27 }, "wind and solar power": { below: true, dy: -6, px: 27 }, "#": { dy: 14 } },
+    'table-dataset': Object.assign(each(["date", "temperature", "discount", "public holiday", "sales, thousand $"], { below: true, y: 28, px: 28 }),
+      each(["year", "month", "week", "day", "weekday", "weekend", "days to Christmas"], { below: true, y: 370, px: 20 }), each(["promotion", "sales 1 week ago", "sales 4-week average"], { below: true, y: 550, px: 20 })),
+    'boost-frameworks': { "form an initial average prediction": { below: true }, "find the best split": { below: true } },
+    'boost-steps': { "Gradient boosting": { below: true, y: -16 }, "prediction up": { px: 25 }, "prediction down": { px: 25 }, "average of the residuals": { px: 24 } },
+    'boost-learning-rate': { "Gradient boosting": { below: true, y: -8 } },
+    'boost-features': Object.assign(each(["days to Christmas", "discount", "weekday", "temperature", "week"], { below: true, y: 66, px: 24 }), each(["month", "day", "weekend", "promotion", "public holiday"], { below: true, y: 350, px: 24 })),
+    'cost-table': { "# min": { px: 34 }, "# CPU cores": { below: true, px: 28 }, "one GPU": { below: true, px: 28 } },
+    'library-xgboost': Object.assign({}, NODES, fact(["all nodes of a level are split", "before the next one"], "先分裂同一层的所有节点，再到下一层"),
+      fact(["penalizes trees with many leaves", "or large values in the leaves"], "惩罚叶子太多或叶子数值太大的树"), fact(["every split learns", "a default side"], "每次分裂都学会一个默认方向"),
+      fact(["the pioneer: 17 of 29 winning", "Kaggle solutions in 2015 used it"], "2015 年 29 个获胜方案中有 17 个用了它")),
+    'library-lightgbm': Object.assign({}, NODES, fact(["the next split is placed at the", "leaf where the loss drops most"], "下一次分裂选在损失下降最多的叶子"),
+      fact(["usually trains faster than", "XGBoost, with similar accuracy"], "训练通常比 XGBoost 快，准确率相近")),
+    'library-catboost': Object.assign({}, NODES, fact(["one question for a whole level:", "less overfitting and", "faster predictions"], "整层只问同一个问题：过拟合更少，预测更快"),
+      fact(["often the most accurate of the", "three, even with default settings,", "but slower to train"], "默认设置下也常是最准确的，但训练较慢")),
+    'explain-values': Object.assign(each(["average day", "days to Christmas = #", "weekday = Fri", "week = #", "discount = # %", "the other # features", "prediction"], { below: true, dy: -12, px: 24, size: .75 }),
+      each(["discount: +# $ per percentage point", "discount: # splits in # trees", "average + SHAP values = prediction"], { below: true, y: 530, px: 30 }),
+      each(["standard error # $", "no coefficient", "one value per feature and day"], { y: 600 }), { "SHAP values of Friday, 12 December 2025, thousand $": { below: true, y: 4, px: 25 } }),
+    'explain-contrast': Object.assign(each(["# % interval −# to −#", "one coefficient for all days", "no interval, no p-value"], { px: 25 }), {
+      "Multiple linear regression": { below: true, size: .8, y: -16 }, "SHAP, gradient boosting": { y: 234 }, "one value for every day": { px: 28 },
+      "explains the model, does": { same: true, px: 25 }, "not test the effect": { dy: -6, px: 25, below: "只解释模型，不检验影响本身", size: .9 } }),
+    'explain-required': Object.assign(each(["late payments", "open loans", "income"], { px: 25 }), { "refused": { below: true, mid: true, px: 32 },
+      "exact SHAP values, built into the libraries,": { same: true, px: 27, y: 500 }, "on a normal computer": { px: 27, y: 534, below: "精确的 SHAP 值，工具库自带，普通电脑就能算", size: .85 },
+      "SHAP values are only approximated,": { same: true, px: 27, y: 500 }, "with much more effort": { px: 27, y: 534, below: "SHAP 值只能近似计算，计算量也大得多", size: .85 } }),
+    'appendix-sources': each(["Tables", "Trees", "Banks", "Credit check", "Time series"], { same: true })
+  };
+})();

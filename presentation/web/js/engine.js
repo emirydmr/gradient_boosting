@@ -165,8 +165,7 @@
     var def = Deck.scenes[state.i], entry = ensure(state.i);
     entry.ctx.cancel(); entry.ctx.animate = !reduced && !(entering && dir < 0);
     entry.ctx.forward = dir >= 0; entry.ctx.active = true;
-    var tPair = Kit.pair(titleAt(state.i, state.step));
-    if (entry.h1 && tPair) entry.h1.innerHTML = '<span class="bi-en">' + tPair.en + '</span><span class="bi-cn">' + tPair.cn + '</span>';
+    if (entry.h1 && Kit.term(titleAt(state.i, state.step))) Kit.say(entry.h1, titleAt(state.i, state.step));
     else if (entry.h1) entry.h1.innerHTML = String(Kit.tr(titleAt(state.i, state.step)) || '').replace(/^(\d)\s+·\s+/, '<span class="tnum">$1</span>');
     if (entry.page) entry.page.textContent = def.hidden ? 'hidden' : String(Deck.pageOf(state.i));
     // A slide split from a longer build counts its clicks from `from` (data-show and step() use the build's numbers).

@@ -67,8 +67,7 @@
     var g = s('g');
     var lab = L.text((x0 + x1) / 2, y + 40, label, { 'text-anchor': 'middle', style: 'font:700 22px var(--text);fill:' + colour });
     g.append(s('path', { d: 'M' + x0 + ' ' + y + ' v10 H' + x1 + ' v-10', style: 'fill:none;stroke:' + colour + ';stroke-width:2.5' }), lab);
-    // bilingual: the label may have a Chinese line under it
-    if (sub) g.appendChild(L.text((x0 + x1) / 2, y + (lab.querySelector('.bi-cn') ? 90 : 66), sub, { 'text-anchor': 'middle', class: 'small t-muted' }));
+    if (sub) g.appendChild(L.text((x0 + x1) / 2, y + 66, sub, { 'text-anchor': 'middle', class: 'small t-muted' }));
     return g;
   };
   /** A pseudo-network: columns of nodes, every node connected to the next column, then split into separate heads.
