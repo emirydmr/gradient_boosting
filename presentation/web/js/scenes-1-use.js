@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, BOLD = 'font-weight:700', INK = 'fill:none;stroke:var(--ink);stroke-width:6;stroke-linejoin:round;stroke-linecap:round';
-  Deck.sections('use', [['Gradient Boosting Decision Trees', 'use-idea'], ['Decision tree', 'use-chatbot'], ['Many trees', 'use-trees'], ['Where you meet it', 'use-daily']]);
+  Deck.sections('use', [['Gradient Boosting Decision Trees', 'use-idea'], ['Decision tree', 'use-chatbot'], ['Many trees', 'use-decisions'], ['Where you meet it', 'use-daily']]);
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
 
   /** The heading of the first slides, and the line below it. */
@@ -58,10 +58,11 @@
   });
 
   // Three real decisions, the last questions of trees 7, 12 and 21 of the worked example (js/m5-data.js), then the whole trees around
-  // these decisions and the sum.
+  // these decisions and the sum. Two slides.
   L.scene({
-    id: 'use-trees', ch: Deck.chapter.use, title: 'What gradient boosting is',
+    id: 'use-boosting', ch: Deck.chapter.use, title: 'What gradient boosting is',
     stepCount: 2,
+    slides: [{ id: 'use-decisions', label: 'Three decisions', steps: 1 }, { id: 'use-trees', label: 'Many trees, one prediction', steps: 1 }],
     build: function (body, ctx) {
       var svg = L.full(body, 1456, 656, 'Three decisions with the units they add. They are the ends of three whole trees, and a hundred trees add up to 127 units'), d = M5.day, SIDE = 104, DROP = 232, TOP = 220;
       var soft = 'color-mix(in srgb, var(--k) 45%, var(--bg))';

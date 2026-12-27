@@ -4,7 +4,7 @@
   'use strict';
   var s = Kit.s, L = Deck.lib, BOLD = 'font-weight:700', SLATE = BOLD + ';fill:var(--bb)', ORANGE = BOLD + ';fill:var(--k)', LEFT = 1064;
   var KEEP = ['toChristmas', 'weekday', 'discount', 'day', 'temperature', 'holiday'];   // one feature of each group, as on the slide line-features
-  Deck.sections('explain', [['Coefficients and SHAP values', 'explain-shap'], ['One coefficient or one value per day', 'explain-contrast'], ['Explainability is required', 'explain-required'], ['Reading a regression', 'explain-regression'], ['Boosting has no coefficients', 'explain-trees'], ['SHAP values of one day', 'explain-day'], ['SHAP in the libraries', 'explain-native']]);
+  Deck.sections('explain', [['Coefficients and SHAP values', 'explain-coefficient'], ['One coefficient or one value per day', 'explain-contrast'], ['Explainability is required', 'explain-required'], ['Reading a regression', 'explain-regression'], ['Boosting has no coefficients', 'explain-trees'], ['SHAP values of one day', 'explain-day'], ['SHAP in the libraries', 'explain-native']]);
   function fixed(v, digits) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(digits); }
   function signed(v, digits) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(digits); }
   function dollars(v, se) { return fixed(1000 * v, se < .01 ? 1 : 0); }   // the data are in thousand dollars
@@ -13,8 +13,9 @@
 
   // Left the discount in a regression, right the same feature in 100 trees. Last click: the trees become the SHAP values of one day.
   L.scene({
-    id: 'explain-shap', ch: Deck.chapter.explain, title: 'Coefficients and SHAP values',
+    id: 'explain-values', ch: Deck.chapter.explain, title: 'Coefficients and SHAP values',
     stepCount: 3,
+    slides: [{ id: 'explain-coefficient', label: 'One coefficient or 57 splits', steps: 2 }, { id: 'explain-shap', label: 'SHAP values of one day', steps: 1 }],
     build: function (body, ctx) {
       var svg = L.full(body, 1456, 656, 'Left the effect of the discount in a multiple linear regression, one coefficient with its standard error. Right gradient boosting: 100 trees without coefficients, and the SHAP values of one day'), R = 760;
       function head(x, str, sub, style) { return s('g', L.type(x, -28, str, 42, { style: style }), sub ? L.type(x, 12, sub, 27, { class: 't-ink2' }) : null); }
@@ -52,7 +53,7 @@
       });
       svg.append(s('g', { show: '2' }, L.type(R, 12, 'SHAP values of Friday, 12 December 2025, thousand $', 27, { class: 't-ink2' }), bars, foot(R, 'average + SHAP values = prediction', 'one value per feature and day'), right(1456, 640, 'Lundberg and Lee, NIPS 2017', 18, { class: 't-muted' })));
       return { step: function (i) {
-        forest.concat(bars).forEach(function (g) { g.style.opacity = 1; }); marks.style.opacity = 1; if (i === 1) forest.forEach(function (g) { g.style.opacity = .4; });
+        forest.forEach(function (g) { g.style.opacity = 1; }); bars.forEach(function (g) { g.style.opacity = i > 1 ? 1 : 0; }); marks.style.opacity = 1; if (i === 1) forest.forEach(function (g) { g.style.opacity = .4; });
         if (!ctx.animate || !ctx.forward) return;
         if (i === 1) { marks.style.opacity = 0; forest.forEach(function (g, n) { g.style.opacity = 0; ctx.later(200 + 14 * n, function () { g.style.opacity = 1; }); }); ctx.later(2300, function () { marks.style.opacity = 1; forest.forEach(function (g) { g.style.opacity = .4; }); }); }
         if (i === 2) bars.forEach(function (g, n) { g.style.opacity = 0; ctx.later(300 + 420 * n, function () { g.style.opacity = 1; }); });

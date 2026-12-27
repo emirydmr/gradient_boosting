@@ -87,6 +87,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   transition: opacity .5s var(--ease), visibility 0s linear .5s;
 }
 .scene.is-active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s var(--ease) .12s, visibility 0s; }
+.scene.is-cut, .scene.is-cut.is-active { transition: none; }
+.scene.is-set, .scene.is-set * { transition: none !important; }
 /* Presenter pointer: follows the mouse over the control tab's current preview. Red reads on white and on black. */
 #pointer {
   position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270, BOLD = 'font-weight:700', ORANGE = BOLD + ';fill:var(--k)', DASH = 'stroke:var(--k);stroke-width:3;stroke-dasharray:8 7', LESS = 'var(--q)', MORE = 'var(--k)';
-  Deck.sections('boost', [['Three frameworks', 'boost-frameworks'], ['Residuals and gradients', 'boost-residuals'], ['Split of tree 1', 'boost-histogram'], ['Two trees', 'boost-trees'], ['All columns', 'boost-features'], ['100 trees', 'boost-learning-rate'], ['Early stopping', 'boost-early-stopping'], ['Gradient descent in function space', 'boost-gradient'], ['Spam filter', 'boost-spam']]);
+  Deck.sections('boost', [['Three frameworks', 'boost-frameworks'], ['Residuals and gradients', 'boost-residuals'], ['Split of tree 1', 'boost-histogram'], ['Two trees', 'boost-first-tree'], ['All columns', 'boost-features'], ['100 trees', 'boost-learning-rate'], ['Early stopping', 'boost-early-stopping'], ['Gradient descent in function space', 'boost-gradient'], ['Spam filter', 'boost-spam']]);
   function at(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   function mid(y, str, size, style, cls) { return at(CX, y, str, size, style, cls); }
   function name() { return L.name('Gradient boosting', 'var(--k)'); }
@@ -60,10 +60,11 @@
   });
 
   // The weeks and their average, the residuals, then the loss of two weeks: both roll down their curve while their prediction moves in the
-  // chart. Last, the negative gradient of every week as an arrow.
+  // chart. Last, the negative gradient of every week as an arrow. Three slides.
   L.scene({
-    id: 'boost-residuals', was: 'boost-tree-1', ch: Deck.chapter.boost, title: 'Residuals and gradients',
+    id: 'boost-pull', was: 'boost-residuals', ch: Deck.chapter.boost, title: 'Residuals and gradients',
     stepCount: 4,
+    slides: [{ id: 'boost-residuals', label: 'Average and residuals', steps: 2 }, { id: 'boost-loss', label: 'Loss of two weeks', steps: 1 }, { id: 'boost-arrows', label: 'Negative gradient of every week', steps: 1 }],
     build: function (body, ctx) {
       var c = L.sales(body, 'The sales of every week and the average as first prediction. Below the average the negative gradient points down, above it points up'), mean = Store.boost(c.rows, 1, 1).start, pulls = arrows(c), line = c.path(''); line.style.strokeWidth = 6;
       line.setAttribute('d', c.level(function () { return mean; }));
@@ -189,8 +190,9 @@
 
   // The decision is built in: tree 1 on the average, then tree 2 on the new gradients. Full steps, so every correction is easy to see.
   L.scene({
-    id: 'boost-trees', was: 'boost-tree-2', ch: Deck.chapter.boost, title: 'Tree 1 and tree 2',
+    id: 'boost-two-trees', was: 'boost-trees', ch: Deck.chapter.boost, title: 'Tree 1 and tree 2',
     stepCount: 2,
+    slides: [{ id: 'boost-first-tree', label: 'Average and tree 1', steps: 1 }, { id: 'boost-second-tree', label: 'Average, tree 1 and tree 2', steps: 1 }],
     build: function (body, ctx) {
       var c = L.sales(body, 'The average plus tree 1 plus tree 2; the arrows are the negative gradients that are left'), model = Store.boost(c.rows, 1, 2), one = model.trees[0], two = model.trees[1];
       function cut(tree, when) { return L.line(c.X(tree.cut), c.Y(0), c.X(tree.cut), c.area.y + 10, { style: DASH, show: when }); }

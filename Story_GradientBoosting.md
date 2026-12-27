@@ -18,22 +18,22 @@ The computing time slides show no accuracy and no photo, and the neural networks
 In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the hidden tree
 slides with their own drawing still have no on the left. The word on the slides is residual, not error.
 Block 3 starts with the three frameworks, not with Friedman (Emir). The gradient has to run through to the split: the arrows of
-`boost-residuals` are the same as in the first picture of `boost-histogram`, blue pulls the prediction down, orange pulls it up. The step from
+`boost-arrows` are the same as in the first picture of `boost-histogram`, blue pulls the prediction down, orange pulls it up. The step from
 the curves to the split: all weeks of a group get the same correction, so their curves are added up. The slope as a number on
-`boost-residuals` was rejected, nobody could read it (Emir). The search
+`boost-loss` was rejected, nobody could read it (Emir). The search
 for the split belongs to one tree, so `boost-histogram` and `boost-features` are called Tree 1. The differences between the frameworks
 follow in block 5.
 
 | # | Block | Min | Content | Slides |
 |---|---|---|---|---|
-| 1 | Everyday use | 2.5 | A supermarket as the example, a support chatbot as a decision tree, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-chatbot` (was `tree-chatbot`), `use-trees`, `use-daily` |
-| 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
+| 1 | Everyday use | 2.5 | A supermarket as the example, a support chatbot as a decision tree, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-chatbot` (was `tree-chatbot`), `use-decisions`, `use-trees`, `use-daily` |
+| 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-shuffle`, `image-errors` |
 | 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places, then our sales data set, which the next blocks use (order: Emir) | `table-competitions`, `table-dataset` (was `opening-dataset`) |
-| 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows fall into the histogram. A line makes two groups, the loss curves of a group are added up to one curve, and its lowest point is the correction of the group. The gain is how far both groups fall, highest after week 46. Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-histogram`, `boost-trees`, `boost-features`, `boost-learning-rate` |
+| 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows fall into the histogram. A line makes two groups, the loss curves of a group are added up to one curve, and its lowest point is the correction of the group. The gain is how far both groups fall, highest after week 46. Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-loss`, `boost-arrows`, `boost-histogram`, `boost-first-tree`, `boost-second-tree`, `boost-features`, `boost-learning-rate` |
 | 4 | Computing time | 1.5 | A CPU is enough for boosted trees: tables (trees on 8 cores, networks on a GPU), then a time series task on one computer | `cost-table`, `cost-series` |
 | 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what each paper adds | `library-xgboost`, `library-lightgbm`, `library-catboost` |
 | 6 | Science | – | On hold: Higgs boson, warning during surgery that also names the reason | not built |
-| 7 | Explainability | 3 | The discount in a regression (one coefficient), in 100 trees (no coefficient) and as SHAP value of one day. The nonlinear effect of the days to Christmas. Explainability as a duty in credit checks, exact SHAP values on a normal computer. End of the talk | `explain-shap`, `explain-contrast`, `explain-required` |
+| 7 | Explainability | 3 | The discount in a regression (one coefficient), in 100 trees (no coefficient) and as SHAP value of one day. The nonlinear effect of the days to Christmas. Explainability as a duty in credit checks, exact SHAP values on a normal computer. End of the talk | `explain-coefficient`, `explain-shap`, `explain-contrast`, `explain-required` |
 | 8 | Limits and outlook | – | On hold: no growth beyond the data, TabPFN | not built |
 
 **The worked example** is one real day of one Walmart article (M5), from `tools/m5_example.py`, written to `js/m5-data.js`. On the
@@ -264,13 +264,18 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 
 - First slides: "Gradient Boosting Decision Trees". First a supermarket with people who walk in and come out with full carts
   (`use-idea`, `js/shop.js`, endless loop), then the support chatbot as a decision tree on one slide with a fast animation, in the orange of
-  the next slide (`use-chatbot`, 27 December), then `use-trees`: three decisions with their units side by side, then a zoom out to the whole trees, and only then the
+  the next slide (`use-chatbot`, 27 December), then `use-decisions`: three decisions with their units side by side, then `use-trees`: a zoom out to the whole trees, and only then the
   127 units. The trees need room: no table row next to them, and no very deep tree. The everyday examples and the survey are one slide. Font: Zilla Slab, uneven digits on purpose.
-- `image-convolution` shows the filter, `image-table` puts the table below it and shuffles both. The slide with the digit as 784 columns was
+- `image-convolution` shows the filter, `image-table` puts the table below it, `image-shuffle` shuffles both. The slide with the digit as 784 columns was
   too complex and is removed.
 - The competitions are M5 and HEFTCom 2024. The Higgs challenge (2014) and ASHRAE (2019) are out.
 - 26 December: use and spread first, theory later. Friedman is only mentioned, the talk goes on with XGBoost. The data of Emir's own
   project no longer exists, so the worked example uses the Walmart data.
+
+- 27 December: a click that replaces the picture is a slide of its own, because the PPTX and the PDF keep only the last picture of a slide.
+  A click that only adds something stays a click. The slides of one build change without a fade.
+- `boost-histogram` is too complicated and repeats `boost-residuals` (Emir, 27 December). Both will be reworked, the histogram should come
+  directly with the fourth click of the residuals.
 
 ## Open decisions (Emir)
 
@@ -325,7 +330,7 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 | XGBoost on the daily sales (100 trees, depth 3, rate 0.1, ten features) | 684 splits; discount in 57 splits of 53 trees; 12 December: average 8.18, prediction 20.04, days to Christmas +6.56, weekday +1.53, week +1.51, discount +1.43, month +0.62 | Computed with `tools/shap_values.py`, on the slides. The shap package gives the same values |
 | SHAP: one value per feature and prediction, they add up to the prediction; for a linear model it is coefficient · (value − average) | Lundberg and Lee 2017, §§2 to 4, Corollary 1 (independent features) | Checked, on the slides |
 | Shapley value | Shapley, A value for n-person games, 1953, cited in Lundberg and Lee 2017 | Checked, on the slides |
-| Regression on `explain-shap`: discount +82 $ per percentage point, standard error 7 $, residual standard error 2,056 $ | `Store.regression` in `js/store.js`, six features | Computed, on the slide |
+| Regression on `explain-coefficient`: discount +82 $ per percentage point, standard error 7 $, residual standard error 2,056 $ | `Store.regression` in `js/store.js`, six features | Computed, on the slide |
 | SHAP values for neural networks are approximated | Lundberg and Lee 2017, §4: exact computation is challenging, Kernel SHAP and Deep SHAP approximate | Checked, on the slide. With very few features the exact values can be computed for any model |
 | Right to an explanation after an automated credit check | Court of Justice of the EU, C-203/22, 27 February 2025, press release 22/25 | Checked, on the slide. Based on the GDPR; the case was a credit check for a mobile phone contract. The procedure and the data used have to be explained, the algorithm alone is not enough. SHAP is not mentioned |
 | 64 % of the firms use Shapley values, 72 % feature importance, 81 % of the firms with AI use some method | Bank of England and FCA, survey 2024, section 2.7 | Checked, in the notes. The report of 2026 has no such numbers |

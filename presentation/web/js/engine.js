@@ -178,17 +178,21 @@
     var off = def.from || 0;
     if (off && entering && state.step === 0 && entry.ctx.animate) {
       // Arriving forwards: start from the picture of the click before, so the first click animates as before the split.
-      entry.ctx.animate = false;
+      entry.ctx.animate = false; entry.el.classList.add('is-set');   // this picture stands at once, without transitions
       applyReveals(entry.el, off - 1);
       if (entry.api.step) entry.api.step(off - 1, { dir: 1, entering: true, animate: false, forward: true });
       entry.ctx.cancel(); entry.ctx.animate = true; entering = false;
-      void entry.el.offsetWidth;
+      void entry.el.offsetWidth; entry.el.classList.remove('is-set'); void entry.el.offsetWidth;
     }
     applyReveals(entry.el, state.step + off);
     if (entry.api.step) entry.api.step(state.step + off, { dir: dir, entering: entering, animate: entry.ctx.animate, forward: entry.ctx.forward });
+    // Slides split from one build follow each other without a fade: the next one starts with the picture of this one.
+    var before = live.filter(function (e) { return e && e !== entry && e.el.classList.contains('is-active'); })[0];
+    var cut = !!(def.group && before && before.el.getAttribute('data-group') === def.group);
     live.forEach(function (e, i) {
       if (!e) return;
       var on = i === state.i;
+      e.el.classList.toggle('is-cut', cut && (e === entry || e === before));
       if (!on && e.ctx.active) { e.ctx.cancel(); e.ctx.active = false; if (e.api.leave) e.api.leave(); }
       e.el.classList.toggle('is-active', on); e.el.setAttribute('aria-hidden', String(!on)); e.el.inert = !on;
     });

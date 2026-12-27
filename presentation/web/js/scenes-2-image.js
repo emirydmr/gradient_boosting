@@ -27,11 +27,11 @@
 
   // Two parts with a line between them: above the picture and the filter, below a row of the table and a real question of the worked example (last question of tree 7, js/m5-data.js).
   // The last click shuffles the pixels and the columns: the filter finds only noise, the tree gives the same answer.
-  // Two slides: the first one shows only the upper part, larger; on the second it moves up and the table appears.
+  // Three slides: the first one shows only the upper part, larger; on the second it moves up and the table appears; the third one shuffles.
   L.scene({
     id: 'image-position', ch: Deck.chapter.image, title: 'A convolution looks at neighbouring pixels',
-    stepCount: 4, stepTitles: ['A convolution looks at neighbouring pixels', '', 'Pixels of an image and columns of a table', ''],
-    slides: [{ id: 'image-convolution', label: 'Convolution', steps: 2 }, { id: 'image-table', label: 'Images and tables', steps: 2 }],
+    stepCount: 4, stepTitles: ['A convolution looks at neighbouring pixels', '', 'Pixels of an image and columns of a table', 'Shuffled pixels and columns'],
+    slides: [{ id: 'image-convolution', label: 'Convolution', steps: 2 }, { id: 'image-table', label: 'Images and tables', steps: 1 }, { id: 'image-shuffle', label: 'Shuffled pixels and columns', steps: 1 }],
     build: function (body, ctx) {
       var svg = L.full(body, 1456, 656, 'Above, a filter of 3 by 3 weights finds the vertical edges of a handwritten digit. Below, a decision tree asks for the weekday in a row of a table. After shuffling the pixels and the columns the filter finds only noise, and the tree gives the same answer');
       var S = 300, MID = 776, IN = 361, OUT = 1191, X1 = IN - S / 2, X2 = OUT - S / 2,   // three columns: input, method, result
