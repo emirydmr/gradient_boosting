@@ -13,7 +13,7 @@ First what gradient boosting is used for and why it is so common, then the theor
 version are used again where they fit. The others stay in the deck, hidden: the regressions, the single tree, random forest, early
 stopping, function space, spam filter. Nothing of the first version is deleted.
 
-Blocks 1 to 5 and 7 are built. The talk ends with block 7 (Emir); blocks 6 and 8 are on hold. How it works comes right after the competitions (Emir), and the computing time follows from the histogram.
+Blocks 1 to 5 and 7 are built. The talk ends with block 7 (Emir); blocks 6 and 8 are on hold. How it works comes right after the competitions and the data set (Emir), and the computing time follows from the histogram.
 The computing time slides show no accuracy and no photo, and the neural networks get their GPU (Emir).
 In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the hidden tree
 slides with their own drawing still have no on the left. The word on the slides is residual, not error.
@@ -28,7 +28,7 @@ follow in block 5.
 |---|---|---|---|---|
 | 1 | Everyday use | 2 | A supermarket as the example, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily` |
 | 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
-| 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places | `table-dataset` (was `opening-dataset`), `table-competitions` |
+| 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places, then our sales data set, which the next blocks use (order: Emir) | `table-competitions`, `table-dataset` (was `opening-dataset`) |
 | 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows fall into the histogram. A line makes two groups, the loss curves of a group are added up to one curve, and its lowest point is the correction of the group. The gain is how far both groups fall, highest after week 46. Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-histogram`, `boost-trees`, `boost-features`, `boost-learning-rate` |
 | 4 | Computing time | 1.5 | A CPU is enough for boosted trees: tables (trees on 8 cores, networks on a GPU), then a time series task on one computer | `cost-table`, `cost-series` |
 | 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what each paper adds | `library-xgboost`, `library-lightgbm`, `library-catboost` |

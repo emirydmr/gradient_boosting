@@ -216,13 +216,16 @@
     status();
   }
   document.addEventListener('keydown', function (ev) {
-    // Mouse side buttons that a driver sends as history keys: ⌘[ / ⌘], Alt+← / →, BrowserBack / BrowserForward
-    var back = ev.key === 'BrowserBack' || (ev.metaKey && ev.key === '[') || (ev.altKey && ev.key === 'ArrowLeft');
-    var fwd = ev.key === 'BrowserForward' || (ev.metaKey && ev.key === ']') || (ev.altKey && ev.key === 'ArrowRight');
+    var tag = ev.target && ev.target.tagName, k = ev.key;
+    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(ev.target && ev.target.isContentEditable);
+    // Mouse side buttons that a driver sends as history keys: ⌘[ / ⌘], Alt+← / →, BrowserBack / BrowserForward.
+    // In a text field Alt+← / → moves the cursor by one word, so it stays with the browser there.
+    var alt = ev.altKey && !typing;
+    var back = k === 'BrowserBack' || (ev.metaKey && k === '[') || (alt && k === 'ArrowLeft');
+    var fwd = k === 'BrowserForward' || (ev.metaKey && k === ']') || (alt && k === 'ArrowRight');
     if (back || fwd) { ev.preventDefault(); send(back ? 'prev' : 'next'); return; }
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    var tag = ev.target && ev.target.tagName, k = ev.key;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) {
+    if (typing) {
       if (k === 'Escape') { $('search').value = ''; filterScenes(); ev.target.blur(); }
       return;
     }
