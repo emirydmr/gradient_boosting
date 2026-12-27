@@ -14,7 +14,7 @@
     var rule = mid(y + 9, '', 26), yes = leaf(a), no = leaf(b), g = s('g', L.line(CX, y + 27, a, low - 27, { class: 'g-edge' }), L.line(CX, y + 27, b, low - 27, { class: 'g-edge' }),
       L.type(CX - 72, y + 60, 'yes', 20, { 'text-anchor': 'end', class: 't-muted' }), L.type(CX + 72, y + 60, 'no', 20, { class: 't-muted' }),
       L.rect(CX - 88, y - 27, 176, 54, { rx: 8, class: 'g-node' }), rule, yes.g, no.g);
-    g.set = function (week, down, up) { rule.textContent = 'week ≤ ' + week; yes.set(down); no.set(up); };
+    g.set = function (week, down, up) { Kit.say(rule, 'week ≤ ' + week); yes.set(down); no.set(up); };
     if (tree) g.set(Math.floor(tree.cut), tree.no.value, tree.yes.value);   // Store asks "week > cut", the slides ask the other way round
     return g;
   }
@@ -93,7 +93,7 @@
       function split(k, done) {
         var q = h.cuts[k], x = c.X(q.to + .5); border.setAttribute('x1', x); border.setAttribute('x2', x);
         left.setAttribute('width', x - c.X(.5)); right.setAttribute('x', x); right.setAttribute('width', c.X(52.5) - x);
-        tree.set(q.to, q.sum / q.n, q.other / q.rest); gain.textContent = Math.round(100 * q.gain / h.loss) + ' %'; word.textContent = done ? 'highest gain' : 'gain';
+        tree.set(q.to, q.sum / q.n, q.other / q.rest); gain.textContent = Math.round(100 * q.gain / h.loss) + ' %'; Kit.say(word, done ? 'highest gain' : 'gain');
       }
       return { step: function (i) {
         var trees = Math.max(0, i - 3);
@@ -117,7 +117,7 @@
       var all = [['toChristmas', 5], ['discount', 10], ['weekday', 1], ['temperature', 1], ['week', 1], ['month', 1], ['day', 1], ['weekend', 1], ['promotion', 1], ['holiday', 1]].map(function (f) {
         var h = Store.histogram(rows, errors, f[0], f[1]), values = rows.map(function (d) { return +d[f[0]]; }), unit = f[0] === 'discount' ? ' %' : f[0] === 'temperature' ? ' °C' : '';
         var bins = h.bins.length === 2 ? h.bins.slice().reverse() : h.bins;
-        var names = h.bins.length === 2 ? ['yes', 'no'] : f[0] === 'weekday' ? bins.map(function (b) { return L.weekday(b.to).charAt(0); }) : bins.length < 6 ? bins.map(function (b) { return b.to + unit; }) : null;
+        var names = h.bins.length === 2 ? ['yes', 'no'] : f[0] === 'weekday' ? bins.map(function (b) { var d = L.weekday(b.to), word = Kit.word(d); return word === d ? d.charAt(0) : word.slice(-1); }) : bins.length < 6 ? bins.map(function (b) { return b.to + unit; }) : null;
         return { key: f[0], h: h, bins: bins, names: names, unit: unit, ends: [Math.min.apply(null, values), Math.max.apply(null, values)].map(function (v) { return minus(v) + unit; }) };
       });
       var most = all.reduce(function (a, b) { return b.h.best.gain > a.h.best.gain ? b : a; });
@@ -149,7 +149,7 @@
       function show(k) {
         var n = Math.min(Math.floor(k), N - 1), t = k - n;
         line.setAttribute('d', c.level(function (g) { var j = Math.round((g - .5) * 10); return Kit.lerp(after[n][j], after[n + 1][j], t); }));
-        grove.light(Math.round(k)); number.textContent = Math.round(k) + (Math.round(k) === 1 ? ' tree' : ' trees');
+        grove.light(Math.round(k)); Kit.say(number, Math.round(k) + (Math.round(k) === 1 ? ' tree' : ' trees'));
       }
       return { step: function (i) {
         show(N);

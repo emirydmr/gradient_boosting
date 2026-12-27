@@ -12,7 +12,9 @@ NOTES = Path(ROOT).parent.parent / 'TalkScript_GradientBoosting.md'
 NOTES_LOCK = Lock()
 HEADING = re.compile(r'^#{1,3}[ \t]+[^\r\n]+\r?$', re.M)
 SCENE = re.compile(r'^<!-- scene: ([\w-]+)( hidden)? -->[ \t]*\r?$', re.M)
-STEP = re.compile(r'^[ \t]*▶[ \t]*', re.M)
+NUMBER = r'<!-- (?:slide \d+|hidden), click \d+ -->'
+STEP = re.compile(r'^[ \t]*▶[ \t]*(?:' + NUMBER + ')?', re.M)
+NUMBERED = re.compile(r'^(?:' + NUMBER + r'[ \t]*\r?\n)?<!-- scene: [\w-]+( hidden)? -->|^[ \t]*▶[ \t]*(?:' + NUMBER + r')?\s*', re.M)
 
 
 def replace_note(markdown, scene, step, previous, text):
@@ -54,6 +56,21 @@ def set_hidden(markdown, scene, hidden):
     m = markers[0]
     line = '<!-- scene: ' + scene + (' hidden' if hidden else '') + ' -->'
     return markdown[:m.start()] + line + markdown[m.end():]
+
+
+def number(markdown):
+    """Slide number and click as a comment at every note, like numbered() in tools/build_notes.mjs."""
+    page, click, name = 0, 0, ''
+
+    def comment(m):
+        nonlocal page, click, name
+        if '<!-- scene: ' not in m[0]:
+            click += 1
+            return f'▶ <!-- {name}, click {click} -->\n'
+        page, click = page + (not m[1]), 1
+        name = 'hidden' if m[1] else f'slide {page}'
+        return f'<!-- {name}, click 1 -->\n' + m[0][m[0].index('<!-- scene: '):]
+    return NUMBERED.sub(comment, markdown)
 
 
 def write_notes(markdown):
@@ -113,7 +130,7 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
                     raise ValueError('Invalid request.')
                 with NOTES_LOCK:
                     markdown = NOTES.read_bytes().decode('utf-8')
-                    updated = set_hidden(markdown, scene, hidden)
+                    updated = number(set_hidden(markdown, scene, hidden))
                     if updated != markdown:
                         write_notes(updated)
                 self.note_response(200, ('Hidden: ' if hidden else 'Shown: ') + scene)

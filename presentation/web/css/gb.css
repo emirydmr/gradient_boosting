@@ -8,8 +8,12 @@
   font-display: block;
   src: url("../vendor/fonts/noto-sans-cjk-sc-names.woff2") format("woff2");
 }
+/* ZCOOL KuaiLe is the font of the Chinese version. The file has only Chinese characters, so digits and English words keep Zilla Slab (tools/chinese_font.py). */
+@font-face { font-family: "ZCOOL KuaiLe"; font-weight: 400; font-display: block; src: url("../vendor/fonts/zcool-kuaile.woff2") format("woff2"); }
+:root { --zh: "ZCOOL KuaiLe"; }
 .name-zh { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: normal; }
 .title-by .name-zh { font-size: 22px; }
+.lang-cn .name-zh { font-family: var(--text); }
 
 :root { --spam: #d6409f; --ham: #c3c9d0; --z: #0c8599; --bb: #4f5b67; --bb-soft: #e4e8ec; --neck: #7a55d0; --neck-soft: #ece6fa; --grad: #e34948; }
 :root[data-theme="dark"] { --spam: #e667b8; --ham: #4a535d; --z: #3bc9db; --bb: #9aa7b4; --bb-soft: #232a31; --neck: #a68af0; --neck-soft: #271f3d; --grad: #f0706f; }
@@ -155,6 +159,11 @@ svg .g-edge { stroke: var(--faint); stroke-width: 2.5; }
 /* Chinese additions placed per slide (js/lang-cn.js) */
 .cn-extra { font: 500 22px/1.4 var(--text); color: var(--ink2); z-index: 5; }
 
+/* The Chinese of a term that stays English, next to it or below it (Kit.term) */
+.cn-add { letter-spacing: 0; }
+span.cn-add { margin-left: .35em; }
+span.cn-add.is-below { display: block; margin: .3em 0 0; letter-spacing: .2em; }
+
 /* Bilingual mode: the Chinese line sits under the English one, in its own smaller size */
 .bi-en { display: block; }
 span.bi-cn { display: block; font-size: .92em; line-height: 1.3; letter-spacing: 0; text-transform: none; }
@@ -171,4 +180,4 @@ h1 span.bi-cn { font-size: .92em; }
 /* Zilla Slab has digits of different height. On these slides numbers stand below each other or alone in a box, so they get even ones.
    .even: the trees and the gain of the slides from boost-histogram on, they change while a border moves. */
 .scene[data-group="image-position"], svg .even, .scene[data-id="explain-regression"] {
-  --text: "Zilla Slab Digits", "Zilla Slab", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif; }
+  --text: "Zilla Slab Digits", "Zilla Slab", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", var(--zh), "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif; }

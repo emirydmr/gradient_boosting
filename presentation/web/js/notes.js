@@ -1,4 +1,5 @@
-/* Match the Markdown speaker notes to scene IDs and click steps. A marker `<!-- scene: id hidden -->` hides the scene. */
+/* Match the Markdown speaker notes to scene IDs and click steps. A marker `<!-- scene: id hidden -->` hides the scene. A line with ▶ starts
+   the next click; the comment behind it (slide and click, tools/build_notes.mjs) belongs to the marker, not to the note. */
 (function () {
   'use strict';
   window.TalkNotes = {
@@ -11,7 +12,7 @@
         var id = marker[1];
         hidden.set(id, !!marker[2]);
         if (notes.has(id)) { notes.set(id, null); issues.push('Duplicate scene marker: ' + id + '.'); return; }
-        notes.set(id, section.slice(marker.index + marker[0].length).trim().split(/^[ \t]*▶[ \t]*/m).map(function (note) {
+        notes.set(id, section.slice(marker.index + marker[0].length).trim().split(/^[ \t]*▶[ \t]*(?:<!-- (?:slide \d+|hidden), click \d+ -->)?/m).map(function (note) {
           return note.trim();
         }));
       });

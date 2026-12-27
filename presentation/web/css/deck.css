@@ -38,7 +38,7 @@
   --dark-ink2: #b8c0ca;
   --dark-muted: #727b86;
   --navy: #002060;             /* label bars of the template */
-  --text: "Zilla Slab", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif;
+  --text: "Zilla Slab", KaTeX_Main, "STIX Two Math", Georgia, "Times New Roman", var(--zh), "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", serif;
   --mono: "Geist Mono", "SF Mono", Menlo, monospace;
   --ease: cubic-bezier(.4, 0, .2, 1);
   --slow: .7s;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Lists the slide text of shown scenes that has no entry in js/lang-cn.js yet, grouped by scene:
+/* Lists the slide text of shown scenes that js/lang-cn.js neither translates nor keeps in English on purpose, grouped by scene:
    node tools/cn_missing.mjs            all missing strings (scene id, then the exact English text = the dictionary key)
    node tools/cn_missing.mjs --all      also strings that already have a translation */
 import { launch, serve, openDeck } from './browser.mjs';
@@ -14,9 +14,9 @@ try {
     const titles = Deck.scenes.filter((s) => !s.hidden).flatMap((s) => [['(title)', String(s.title)], ...s.steps.filter((t) => t.title).map((t) => ['(title)', t.title])]);
     Deck.chapters.forEach((c) => titles.push(['(chapter)', c.name]));
     titles.concat(Kit.seen).forEach(([id, s]) => {
-      if (hidden.has(id) || !/[A-Za-z]/.test(s) || seen.has(s) || /<|\n/.test(s)) return;   // formulas (KaTeX HTML) are not translated
+      if (hidden.has(id) || id === 'appendix-sources' || !/[A-Za-z]/.test(s) || seen.has(s) || /<|\n/.test(s)) return;   // formulas (KaTeX HTML) are not translated
       seen.add(s);
-      if (everything || !Object.prototype.hasOwnProperty.call(Kit.dict, s)) out.push(id + '\t' + s);
+      if (everything || Kit.entry(s) === undefined && !Kit.keep.some((k) => k instanceof RegExp ? k.test(s) : k === s)) out.push(id + '\t' + s);
     });
     return out;
   }, all);

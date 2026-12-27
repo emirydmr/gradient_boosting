@@ -264,7 +264,7 @@
   $('replay').addEventListener('click', function () { send('replay'); replayPreview(); });
   $('theme').addEventListener('click', function () { if (last) send('theme', { theme: last.theme === 'dark' ? 'light' : 'dark' }); });
   $('pointer').addEventListener('click', function () { setPointer(!pointerOn); $('pointer').blur(); });
-  $('lang').addEventListener('click', function () { if (last) send('lang', { lang: ({ en: 'cn', cn: 'bi', bi: 'en' })[last.lang || 'en'] }); $('lang').blur(); });
+  $('lang').addEventListener('click', function () { if (last) send('lang', { lang: ({ en: 'cn', cn: 'en', bi: 'en' })[last.lang || 'en'] }); $('lang').blur(); });
   $('pointerArea').addEventListener('pointermove', movePointer);
   $('pointerArea').addEventListener('pointerleave', hidePointer);
   window.addEventListener('blur', hidePointer);

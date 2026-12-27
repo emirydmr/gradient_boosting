@@ -405,6 +405,7 @@
     if (document.fonts && document.fonts.load) {
       var fonts = faces.map(function (f) { return document.fonts.load(f).catch(function () {}); });
       fonts.push(document.fonts.load('26px "Noto Sans CJK SC"', presenter.chinese).catch(function () {}));
+      if (Kit.lang !== 'en') fonts.push(document.fonts.load('35px "ZCOOL KuaiLe"', '树').catch(function () {}));
       Promise.all(fonts).then(boot, boot);
       setTimeout(boot, 1500);
     } else boot();

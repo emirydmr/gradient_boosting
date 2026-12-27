@@ -9,6 +9,7 @@ A browser deck. Status: being rebuilt after the new outline in the story, blocks
 | [ArchivedSlides_GradientBoosting.md](ArchivedSlides_GradientBoosting.md) | Slides that are no longer in the talk, with their notes. To look at them: http://127.0.0.1:8793/archive.html |
 | `paper/` | The main paper and key references, named `Author_Year_Title.pdf` |
 | `data/spambase/` | The e-mails of the spam example (UCI, CC BY 4.0) |
+| `presentation/web/js/lang-cn.js` | The Chinese version of the slide text |
 | `presentation/web/` | The deck: `index.html` (audience), `presenter.html` (control tab), `archive/` and `archive.html` (archived slides) |
 | `upload/` | Generated files for the lab NAS |
 
@@ -20,7 +21,9 @@ http://127.0.0.1:8793/presenter.html. Press **Open audience tab**, move it to th
 ```bash
 node tools/check_deck.mjs      # syntax, files, every step in headless Chromium
 node tools/shoot.mjs           # screenshots of every step
-node tools/build_notes.mjs     # notes copy for opening the deck without the server
+node tools/build_notes.mjs     # slide and click numbers in the talk script, notes copy for opening the deck without the server
+node tools/cn_missing.mjs      # slide text without a Chinese translation
+python3 tools/chinese_font.py ZCOOLKuaiLe-Regular.ttf  # font of the Chinese version, again after new Chinese characters (see the file)
 node tools/store_simulation.mjs  # numbers of the sales slides
 node tools/spam_models.mjs     # trains the spam filters, writes archive/spam-data.js
 python tools/library_trees.py  # first tree of the three libraries, writes js/library-data.js (packages: see the file)
@@ -31,5 +34,7 @@ python3 tools/even_digits.py  # digits of Zilla Slab in one height, for three sl
 node tools/export_upload.mjs   # writes upload/ (needs acorn once: npm install --no-save --no-package-lock --prefix tools acorn@8.14.0)
 ```
 
-`Upload.command` runs check and export by double-click. The PPTX has the speaker notes of every slide, `(Click 1)` and its text, `(Click 2)`
+**Chinese version:** `index.html?lang=cn`, or the language button in the control tab. The speaker notes stay English.
+
+`Upload.command` runs check and export by double-click and writes the English and the Chinese deck (`-cn`). The PPTX has the speaker notes of every slide, `(Click 1)` and its text, `(Click 2)`
 and its text; the HTML and the PDF have no notes.

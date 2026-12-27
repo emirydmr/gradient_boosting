@@ -30,7 +30,7 @@
       function part(t, a, b) { return Kit.clamp((t - a) / (b - a), 0, 1); }
       // [text, from the user, time it appears]
       var chat = [['My internet is not working.', true, 0], ['Is the router switched on?', false, 400], ['Yes', true, 900], ['Is there a red light?', false, 1400], ['Yes', true, 1900], ['Please restart the router.', false, 2400]].map(function (m, k) {
-        var w = m[0].length * 13.9 + 56, x = m[1] ? 580 - w : 20, y = 84 + 92 * k;
+        var w = Kit.letters(m[0]) * 13.9 + 56, x = m[1] ? 580 - w : 20, y = 84 + 92 * k;
         return { at: m[2], g: s('g', L.rect(x, y, w, 68, { rx: 22, style: 'fill:' + (m[1] ? 'var(--k-soft)' : 'var(--panel)') }), L.type(x + 28, y + 45, m[0], 32)) };
       });
       var ROOT = [1180, 124], RED = [980, 338], ON = [1346, 338], RESTART = [842, 552], CALL = [1118, 552];

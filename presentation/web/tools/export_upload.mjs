@@ -7,13 +7,13 @@
        picture, no animation; labels the live talk dims after use are shown at full strength;
        the PPTX has the speaker notes of every click, "(Click 1)", text, "(Click 2)", text; the PDF has no notes;
        hidden slides are included (hidden in the PPTX, marked "hidden" in the PDF)
-   Only the bilingual set (English + Chinese, -en-cn) goes up, so that is the default; --lang=en (no suffix), cn (-cn)
-   or all writes the others.
+   The default is the English set (no suffix) and the Chinese one (-cn). The bilingual one (-en-cn, --lang=bi) is not worked out yet:
+   in js/lang-cn.js many Chinese lines still need a place on the slides.
    README.md: the note for the teacher, copied from ../../README_upload_cn.md.
    Checks: same scenes and steps as index.html, no note text left in the file, no file or network requests from a
    copy outside this folder, fonts loaded, no script errors.
 
-   node tools/export_upload.mjs              # HTML, PPTX and PDF in all three languages
+   node tools/export_upload.mjs              # HTML, PPTX and PDF, English and Chinese
    node tools/export_upload.mjs --lang=cn    # one language only: en, cn or bi
    node tools/export_upload.mjs --html-only  # only the standalone HTML (needs acorn, no browser)
    node tools/export_upload.mjs --scale=1.2  # picture resolution (default 2: 3200 x 1800 px)
@@ -37,9 +37,9 @@ let LANG = 'en', HTML_OUT = '', SLIDES_OUT = '';
 function useLang(lang) { LANG = lang; SLIDES_OUT = path.join(outDir, NAME + LANGS[lang]); HTML_OUT = SLIDES_OUT + '.html'; }
 const args = process.argv.slice(2);
 const htmlOnly = args.includes('--html-only');
-const langArg = (args.find((a) => a.startsWith('--lang=')) || '--lang=bi').slice(7);
-const langs = langArg === 'all' ? Object.keys(LANGS) : [langArg];
-if (langs.some((l) => !(l in LANGS))) throw new Error(`--lang must be en, cn, bi or all, not ${langArg}`);
+const langArg = (args.find((a) => a.startsWith('--lang=')) || '--lang=en,cn').slice(7);
+const langs = langArg.split(',');
+if (langs.some((l) => !(l in LANGS))) throw new Error(`--lang must be en, cn or bi, or several of them with commas, not ${langArg}`);
 const scale = Number((args.find((a) => a.startsWith('--scale=')) || '--scale=2').slice(8));
 
 const require = createRequire(import.meta.url);
@@ -244,7 +244,7 @@ async function exportSlides(html) {
     const left = leftovers(html, original).filter((t) => !slideText.includes(t));   // quoted on a slide is fine
     if (left.length) problems.push('note text left in the file: ' + left.map((t) => JSON.stringify(t.slice(0, 60))).join(', '));
     if (requests.length) problems.push('requests outside the file: ' + requests.join(', '));
-    for (const family of ['Zilla Slab', 'Zilla Slab Digits', 'Geist Mono', 'Noto Sans CJK SC', 'KaTeX_Main', 'KaTeX_Math']) {
+    for (const family of ['Zilla Slab', 'Zilla Slab Digits', 'Geist Mono', 'Noto Sans CJK SC', ...(LANG === 'en' ? [] : ['ZCOOL KuaiLe']), 'KaTeX_Main', 'KaTeX_Math']) {
       if (!fonts.some((f) => f === family + ':loaded')) problems.push(`font ${family} not loaded`);
     }
     if (errors.length) problems.push('script errors: ' + errors.join('; '));

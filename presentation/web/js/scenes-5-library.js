@@ -20,7 +20,7 @@
         var drawn = L.tree(Libraries[def.name].tree, { x: 0, y: 96, w: 1010, h: 460, mark: function (e) {
           // Leaves in the colours of the gradients: blue corrects the prediction down, orange up.
           if (e.leaf) return s('g', L.rect(e.x - 44, e.y - 25, 88, 50, { rx: 8, style: 'fill:' + (e.node.value < 0 ? 'var(--q)' : 'var(--k)') }), mid(e.x, e.y + 10, (e.node.value < 0 ? '−' : '+') + Math.abs(e.node.value).toFixed(1), 28, BOLD + ';fill:#fff'));
-          var leaf = L.rect(e.x - 44, e.y - 25, 88, 50, { rx: 8, class: 'g-leaf' }), n = e.node, str = rule(n), w = Math.max(130, Math.max(str[0].length, str[1].length) * 12.6 + 34); last = Math.max(last, n.order);
+          var leaf = L.rect(e.x - 44, e.y - 25, 88, 50, { rx: 8, class: 'g-leaf' }), n = e.node, str = rule(n), w = Math.max(130, Math.max(Kit.letters(str[0]), Kit.letters(str[1])) * 12.6 + 34); last = Math.max(last, n.order);
           e.box = s('g.tween', L.rect(e.x - w / 2, e.y - 36, w, 72, { rx: 8, class: 'g-node' }), mid(e.x, e.y - 6, str[0], 25, BOLD), mid(e.x, e.y + 24, str[1], 25),
             s('circle', { cx: e.x - w / 2, cy: e.y - 36, r: 17, style: 'fill:var(--ink)' }), mid(e.x - w / 2, e.y - 28, String(n.order), 22, BOLD + ';fill:var(--bg)'));
           return s('g', leaf, e.box);   // a leaf until it is split itself
