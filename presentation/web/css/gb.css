@@ -8,8 +8,9 @@
   font-display: block;
   src: url("../vendor/fonts/noto-sans-cjk-sc-names.woff2") format("woff2");
 }
-/* ZCOOL KuaiLe is the font of the Chinese version. The file has only Chinese characters, so digits and English words keep Zilla Slab (tools/chinese_font.py). */
-@font-face { font-family: "ZCOOL KuaiLe"; font-weight: 400; font-display: block; src: url("../vendor/fonts/zcool-kuaile.woff2") format("woff2"); }
+/* ZCOOL KuaiLe is the font of the Chinese version. The file has only Chinese characters, so digits and English words keep Zilla Slab (tools/chinese_font.py).
+   One weight for normal and bold text: a browser would make bold text thicker by itself, and the gaps in 集 or 重 would close. */
+@font-face { font-family: "ZCOOL KuaiLe"; font-weight: 400 700; font-display: block; src: url("../vendor/fonts/zcool-kuaile.woff2") format("woff2"); }
 :root { --zh: "ZCOOL KuaiLe"; }
 .name-zh { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: normal; }
 .title-by .name-zh { font-size: 22px; }
