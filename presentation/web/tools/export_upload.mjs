@@ -4,7 +4,8 @@
      gradient-boosting-2026.html  one self-contained file (CSS, JS and fonts inlined),
        audience view only: no speaker notes, no control-tab texts, no link to the control tab
      gradient-boosting-2026.pptx / .pdf  every scene in its finished state as one full-slide
-       picture, no animation, no notes; labels the live talk dims after use are shown at full strength;
+       picture, no animation; labels the live talk dims after use are shown at full strength;
+       the PPTX has the speaker notes of every click, "(Click 1)", text, "(Click 2)", text; the PDF has no notes;
        hidden slides are included (hidden in the PPTX, marked "hidden" in the PDF)
    Only the bilingual set (English + Chinese, -en-cn) goes up, so that is the default; --lang=en (no suffix), cn (-cn)
    or all writes the others.
@@ -164,7 +165,26 @@ function buildHtml() {
 async function scenesOf(page) {
   await page.waitForFunction(() => window.Deck && document.querySelector('.scene.is-active'));
   return page.evaluate(() => Deck.scenes.map((s) => ({ id: s.id, title: String(s.label || s.title).replace(/<[^>]+>/g, ''),
-    steps: s.steps.length, hidden: !!s.hidden, notes: s.steps.map((t) => t.note || ''), extra: s.extra || '' })));
+    steps: s.steps.length, hidden: !!s.hidden, notes: s.steps.map((t) => t.cont ? '…' : t.note || ''), extra: s.extra || '' })));
+}
+/** The PPTX notes of a slide: the number of every click and its text below it. */
+const clickLabel = (k) => `(Click ${k + 1})`;
+const slideNotes = (s) => s.notes.map((note, k) => clickLabel(k) + '\n' + note).join('\n\n');
+/** pptxgenjs writes a note as one paragraph and loses its line breaks: one paragraph per line, the click numbers in bold. Then the
+    finished file is checked: every slide has its clicks, in order. */
+async function notesInParagraphs(buffer, scenes) {
+  const zip = await dep('jszip').loadAsync(buffer);
+  const body = /<a:p><a:r><a:rPr lang="en-US" dirty="0"\/><a:t>([\s\S]*?)<\/a:t><\/a:r><a:endParaRPr lang="en-US" dirty="0"\/><\/a:p>/;
+  for (let i = 0; i < scenes.length; i++) {
+    const file = `ppt/notesSlides/notesSlide${i + 1}.xml`, xml = await zip.file(file).async('string');
+    if (!body.test(xml)) throw new Error(`${file}: note text not found, has pptxgenjs changed?`);
+    const next = xml.replace(body, (_m, text) => text.split(/\r?\n/).map((line) => line.trim()
+      ? `<a:p><a:r><a:rPr lang="en-US"${/^\(Click \d+\)$/.test(line) ? ' b="1"' : ''} dirty="0"/><a:t>${line}</a:t></a:r></a:p>` : '<a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p>').join(''));
+    const found = [...next.matchAll(/<a:t>(\(Click \d+\))<\/a:t>/g)].map((m) => m[1]).join(' ');
+    if (found !== scenes[i].notes.map((_n, k) => clickLabel(k)).join(' ')) throw new Error(`${scenes[i].id}: the notes in the PPTX show ${found || 'no click'}, the slide has ${scenes[i].steps} clicks`);
+    zip.file(file, next);
+  }
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 function leftovers(html, original) {
   // Every string literal of the output that is a piece of an original note or control-tab text.
@@ -244,9 +264,10 @@ async function writeDecks(scenes, shots) {
   scenes.forEach((s, i) => {
     const slide = pptx.addSlide();
     slide.addImage({ data: 'image/png;base64,' + shots[i].toString('base64'), x: 0, y: 0, w: '100%', h: '100%', altText: s.title });
+    slide.addNotes(slideNotes(s));
     if (s.hidden) slide.hidden = true;                          // hidden slides stay in the file, PowerPoint skips them
   });
-  fs.writeFileSync(SLIDES_OUT + '.pptx', await pptx.write({ outputType: 'nodebuffer' }));
+  fs.writeFileSync(SLIDES_OUT + '.pptx', await notesInParagraphs(await pptx.write({ outputType: 'nodebuffer' }), scenes));
 
   const { PDFDocument, StandardFonts, rgb } = dep('pdf-lib');
   const pdf = await PDFDocument.create();
@@ -270,8 +291,8 @@ for (const lang of langs) {
   console.log(`${path.relative(outDir, HTML_OUT)}: ${(html.length / 1e6).toFixed(2)} MB, ${js.length} scripts inlined`);
   if (htmlOnly) continue;
   const { original, shots } = await exportSlides(html);
-  console.log(`standalone check (${lang}): ${original.length} scenes, ${original.reduce((n, s) => n + s.steps, 0)} steps as in index.html, no notes, no outside requests, fonts loaded`);
+  console.log(`standalone check (${lang}): ${original.length} scenes, ${original.reduce((n, s) => n + s.steps, 0)} steps as in index.html, no notes in the HTML, no outside requests, fonts loaded`);
   await writeDecks(original, shots);
   const hidden = original.filter((s) => s.hidden).length;
-  for (const ext of ['.pptx', '.pdf']) console.log(`${path.basename(SLIDES_OUT + ext)}: ${original.length} slides (${hidden} hidden), ${(fs.statSync(SLIDES_OUT + ext).size / 1e6).toFixed(1)} MB`);
+  for (const ext of ['.pptx', '.pdf']) console.log(`${path.basename(SLIDES_OUT + ext)}: ${original.length} slides (${hidden} hidden)${ext === '.pptx' ? ', notes for ' + original.reduce((n, s) => n + s.steps, 0) + ' clicks' : ''}, ${(fs.statSync(SLIDES_OUT + ext).size / 1e6).toFixed(1)} MB`);
 }

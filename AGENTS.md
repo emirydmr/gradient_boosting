@@ -25,9 +25,10 @@ problems are too simple. Every comparison comes from a research paper, with its 
 - Say at the start what the talk is about. No riddles, no withheld answers.
 - No pairs of a short question and a short answer, no slogans, neither on slides nor in the notes. Emir reads that as AI
   gibberish. Full, casual sentences and the real terms (OLS, split, leaf, overfitting, learning rate).
-- Speaker notes (Emir, 26 December 2026): say what this slide and this click show, in plain statements with the real terms (feature, target
-  value, regression, ensemble, residual). "Our" and "we", never "my" and "I". No little stories, no side remarks, no hints at later
-  slides. Emir dictated the tone for `use-idea`, `use-decisions` and `use-trees`, copy it. Do not take the casual tone of the YOLO notes for this talk.
+- Speaker notes: Emir dictated all of them on 27 December 2026, they are the reference for the tone. Casual full sentences with the real
+  terms (feature, target value, regression, split, residual, gain). Every note continues the argument of the slide before. Emir's own dry
+  remarks stay (annoying support bots, the ice cream shop, Christmas matters less in China); do not invent new ones. "Our" and "we";
+  `title` and `use-idea` are written by Emir, leave them as they are. Do not take over a wrong number from a dictation: check it, then tell Emir.
 - No chapter slides. The name of the method stands on its slides (`L.name`).
 - Every regression that concludes something shows its values: b₀, b₁, ... with standard errors, and the residual standard error.
 - Keep slides simple: one picture, few words. Build in the order of the talk.

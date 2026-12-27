@@ -11,14 +11,14 @@
     ['HEFTCom', '2024', 'wind and solar power', [['CatBoost'], ['boosted trees'], [N + 's']]]];
   L.scene({
     id: 'table-competitions', ch: Deck.chapter.table, title: 'Two competitions and their best three teams',
-    stepCount: RACES.length,
+    stepCount: 1,
     build: function (body) {
       var svg = L.full(body, 1456, 656, 'The models of the first three places in the ' + RACES.map(function (r) { return r[0]; }).join(' and ') + ' competitions'), X = [330, 710, 1090], W = 356, ROW = 270, BOX = 206;
       svg.appendChild(L.type(0, -22, 'Time series', 40, { style: BOLD }));
       svg.appendChild(s('g', ['1st', '2nd', '3rd'].map(function (p, k) { return mid(X[k] + W / 2, -22, p, 40, BOLD); })));
       RACES.forEach(function (r, n) {
         var y = 16 + n * ROW;
-        svg.appendChild(s('g', n ? { show: String(n) } : {}, L.line(0, y, 1456, y, { class: 'g-axis' }), L.type(0, y + 104, r[0], 54, { style: BOLD }), L.type(0, y + 148, r[2], 29, {}), L.type(0, y + 186, r[1], 27, { class: 't-ink2' }),
+        svg.appendChild(s('g', L.line(0, y, 1456, y, { class: 'g-axis' }), L.type(0, y + 104, r[0], 54, { style: BOLD }), L.type(0, y + 148, r[2], 29, {}), L.type(0, y + 186, r[1], 27, { class: 't-ink2' }),
           r[3].map(function (models, k) {
             return s('g', models.map(function (m, i) {
               var net = m.indexOf(N) === 0, h = models.length > 1 ? BOX / 2 - 5 : BOX, top = y + (ROW - BOX) / 2 + i * (BOX / 2 + 5);

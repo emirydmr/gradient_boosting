@@ -31,4 +31,5 @@ python3 tools/even_digits.py  # digits of Zilla Slab in one height, for three sl
 node tools/export_upload.mjs   # writes upload/ (needs acorn once: npm install --no-save --no-package-lock --prefix tools acorn@8.14.0)
 ```
 
-`Upload.command` runs check and export by double-click.
+`Upload.command` runs check and export by double-click. The PPTX has the speaker notes of every slide, `(Click 1)` and its text, `(Click 2)`
+and its text; the HTML and the PDF have no notes.

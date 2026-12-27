@@ -14,187 +14,203 @@ Hey everyone. Our topic today is gradient boosting, and you probably know it thr
 ### The sales of a supermarket
 <!-- scene: use-idea -->
 
-I was trained as analyst at a big supermarket chain hence I wanted to pick this example.  The greatest recurring task of Data Scientist at Retail Companies is and will always be to predict how much of sales return it can expect for each day. That's a regression problem.
+The greatest recurring task of Data Scientist at Retail Companies is and will always be to predict how much of sales return it can expect for each day. That's a regression problem.
 
 ### A chatbot as a decision tree
 <!-- scene: use-chatbot -->
 
-Gradient boosting is built from decision trees. We all know a simple decision tree from the support chatbots before the language models. The chatbot asks yes or no questions, and every answer decides which branch we follow. At the end of a branch is a leaf with a fixed reply, here to restart the router. In this example a person wrote the questions. In machine learning the algorithm finds them in the data.
+Gradient boosting is based on decision trees. Everybody knows decision trees from annoying automated phone bots. Every question is a split, and depending on our answer we go left or right. For the chatbot, somebody had to prepare these splits by hand. For our regression problem, the model finds the splits with an algorithm.
 
 ### Three decisions
 <!-- scene: use-decisions -->
 
-Gradient boosting decision trees ask questions, like all other decision trees. These are yes or no questions about the features, and with the answers we regress the target value. Here we see three questions for a Saturday in October. The answer is always yes, and we add the values below, so two point two, one point six and two point two units.
+Compared to our chatbot, gradient boosting decision trees are specialized on a data set, so they ask questions about our data. These are yes or no questions about the features we have. The leaves at the end are there to regress or to classify our target value, but in this presentation we only look at regression.
+
+In our example we can ask whether the day is a Friday or a Saturday. We can also ask whether Christmas is close. That's maybe not a strong feature in China, but outside of China it is. Or we ask something that's correlated with it, for example whether it's September or later. Depending on the answer, we add a few units to our prediction.
 
 ### Many trees, one prediction
 <!-- scene: use-trees -->
 
-We can ask these questions on a larger scale, with more trees and with more questions in each tree. The trees work together as an ensemble. Every tree gives us one value, and when we've asked all hundred trees and added their values to the average, we get our target value, here a hundred and twenty-seven units.
+A few questions are of course not enough. So we ask them on a larger scale, with many trees, a hundred is a common default, and with many questions in each tree. How many questions we can ask one after another in a tree is called the depth.
+
+When we go through a tree, we get one value at the end. We ask all hundred trees, and each of them contributes its part to the target value. In this example the prediction is a hundred and twenty-seven units for this article on this day.
 
 ### Where you meet it
 <!-- scene: use-daily -->
 
-Gradient boosting is used in many applications we know from everyday life. Uber used XGBoost to predict arrival times, and Stripe used it together with a neural network to detect fraud in card payments. Both switched to neural networks only in twenty twenty-two. Banks in the UK use gradient boosting for decisions about loans.
+Gradient boosting is used in many use cases of our daily life. Uber used it until twenty twenty-two to calculate arrival times. Stripe used it together with a neural network to detect fraud in card payments, also until twenty twenty-two.
 
-▶ The Bank of England asked banks and insurers in twenty twenty-four which models their AI applications use. Gradient boosting is the most common type with thirty-two percent. Transformers have ten percent. The gray squares are all other types of models.
+▶ Banks use it too, for example for decisions about loans. In a survey from twenty twenty-four, banks and insurers in the United Kingdom reported which models are behind their AI applications. About thirty-two percent of these applications rely on gradient boosting, and about ten percent use a transformer architecture.
 
 ## Images
 
 ### A convolution looks at neighbouring pixels
 <!-- scene: image-convolution -->
 
-For images we normally use neural networks and not gradient boosting. This image has twenty-eight by twenty-eight pixels. A single pixel doesn't tell us much, we only recognize the three together with the neighbouring pixels.
+Now you might ask why we still need gradient boosting when everybody talks about neural networks. We're at a university that has a lot to do with vehicles, so for many of you the use cases are probably natural language processing, large language models and computer vision.
 
-▶ That's what a convolution does. A filter with nine weights moves over the image and combines every pixel with its neighbours. This filter detects vertical edges. So the convolution depends on the position of the pixels.
+▶ On images, transformers and convolutional networks clearly win. Their advantage is that they can make good use of the spatial information in the data. Here we see that with a convolution. A filter with nine weights moves over the image and combines every pixel with its neighbours, and this one finds the vertical edges.
 
 ### Pixels of an image and columns of a table
 <!-- scene: image-table -->
 
-Below the image we now have one row of a table, our Saturday from the beginning. The decision tree takes the weekday and asks whether it's a Friday or a Saturday. The answer is yes, so we add two point two units.
+For comparison, below the image we now have one row of a table from our sales prediction. The decision tree only takes the weekday and asks whether it's a Friday or a Saturday. The answer is yes, so we add two point two units. The tree doesn't care which columns are next to it.
 
 ### Shuffled pixels and columns
 <!-- scene: image-shuffle -->
 
-Now we shuffle the pixels and the columns. The filter only finds noise, because the pixels have lost their positions. The decision tree still gives the same answer, because it only needs the weekday, no matter in which place this column is. So a table has no neighbourhood that a convolution could use.
+If we now shuffle the whole image, the spatial information is lost, and with it most of the advantage of neural networks. The filter only finds noise.
+
+For tabular data, shuffling doesn't matter. We mixed the columns, and the decision tree still gives the same answer. Time series are an exception, because there we have to keep the order in time. But in general, gradient boosting is still a reasonable alternative wherever we work with tabular data. The spatial or autoregressive nature of convolutional networks and transformers is no longer needed there, and it's not necessarily an advantage.
 
 ### Boosted trees on photos
 <!-- scene: image-errors -->
 
-We can also train gradient boosting on pixels, but the result is much worse. CIFAR-10 is a data set with small photos in ten classes. XGBoost classifies about forty-five percent of them wrong. A ResNet, so a convolutional network, only gets about six percent wrong.
+The other way round it doesn't work, and we can see that in these two studies. In a quite recent comparison from two years ago, XGBoost was trained to classify images, and it failed miserably. It gets about forty-five percent of the photos wrong. ResNet, an architecture that's eleven years old by now, only gets about six percent wrong.
 
 ## Tables
 
 ### Two competitions and their best three teams
 <!-- scene: table-competitions -->
 
-A lot of data in companies comes in tables. If the rows are ordered by time, it's a time series. How good gradient boosting is on time series can be seen in competitions. Orange is gradient boosting and purple is neural networks. In the M5 competition the teams had to predict the sales of Walmart. LightGBM won. The second place combined LightGBM with a neural network, and the third place used only neural networks.
+But if we look at problems where tabular data is the basis, here for example time series, we see that gradient boosting still has its place. Orange is gradient boosting, and purple is neural networks.
 
-▶ In HEFTCom the teams had to predict the wind and solar power of the next day. CatBoost won, the second place also used boosted trees, and the third place used neural networks.
+In the M5 challenge, the teams had to predict real sales data provided by Walmart. The winner, a student with little experience in forecasting, used LightGBM. That was quite a surprise, because this comparatively simple approach beat thousands of teams, also those with much more complicated models.
+
+A more recent example is HEFTCom. In this challenge, the teams had to predict how much wind and solar energy is produced on the next day. The winner used CatBoost, and the second place was again a boosted trees model, this time not further specified.
 
 ### A sales data set
 <!-- scene: table-dataset -->
 
-This is what the data set for a sales prediction can look like. Every row is one day, with the date, the temperature, the discount, whether it's a public holiday, and the sales as the target value. The rows are ordered by time, so it's a time series. We generated these numbers ourselves.
+This is what the sales data of one store can look like in the simplest case. We generated these numbers ourselves. We have the date, the temperature outside, which may be relevant for an ice cream shop, a discount in percent, whether it's a public holiday, and the sales in thousand dollars.
 
-▶ From the date we can derive more features, for example the month, the weekday and the days to Christmas.
+▶ From the date we can derive some interesting features, for example the month, the week, the day, the weekday, and whether it's a weekend. And, again more relevant outside of China, how many days are left until Christmas. For the ice cream shop, that one probably doesn't matter much.
 
-▶ From the other columns too, for example whether there is a promotion, the sales one week ago and the average of the last four weeks.
+▶ We can also derive features from the other columns. From the discount we get whether it's a promotion day, which is a bit of a nonsense feature, because the discount already tells us that. And we can ask how the sales were one week ago, or on average over the last four weeks. In contrast to an LSTM, our model has no memory. With these features we can compensate for that in a primitive way.
 
 ## Gradient boosting
 
 ### Three frameworks for gradient boosting
 <!-- scene: boost-frameworks -->
 
-There are three big frameworks for gradient boosting. XGBoost is from the University of Washington, its paper was published in twenty sixteen. LightGBM from Microsoft followed in twenty seventeen, and CatBoost from Yandex in twenty eighteen.
+These are the three biggest frameworks for gradient boosting. First came XGBoost, written by a PhD student at the University of Washington. Right after that came the paper on LightGBM from Microsoft, and in twenty eighteen the paper on CatBoost from the Russian IT company Yandex.
 
-▶ All three work in roughly the same way. They form an initial prediction, and that's the average of the target value. Then they search for the best split. We go through these two steps now.
+▶ Simplified, all three follow the same system in their default settings. They form an initial prediction, which is quite primitive, because it's just the average. Then they calculate the residuals, and for every feature they try to find the best split.
 
 ### Average and residuals
 <!-- scene: boost-residuals -->
 
-Here we see the weekly sales of a store over two years, and every dot is one week. Our first prediction is the average of all weeks, fifty-five thousand dollars.
+Here we see the weekly sales of a store, plotted against the week of the year. We start with an initial prediction of fifty-five thousand dollars. That's the average of the sales over the whole data set.
 
-▶ The residual is the sales minus our prediction. In week one the residual is minus twenty, and in week fifty it's plus fifty-six.
+▶ Now we calculate the residual for every week, so the real sales minus our prediction. In week one that's minus twenty, and in week fifty it's plus fifty-six.
 
 ### Histogram of the residuals
 <!-- scene: boost-histogram -->
 
-Here we turn the residuals into a histogram. Each bar is one week and shows the average of its two residuals, because our data has two years. Orange means that the prediction has to go up, and blue means that it has to go down. In gradient boosting the trees are trained on the gradients of the loss. Our loss is the squared error, and there the gradient is the negative residual, so it's the same number with the opposite sign.
+Now we look at the same residuals as a histogram. If there are several data points for a week, we take their average. Here we have two per week, because the data covers two years. This is also where the name gradient boosting comes from. For our loss function, the squared error, the gradient is just the negative residual.
 
-▶ A split is a line in this histogram. It makes two groups, and each group gets the average of its residuals as correction. We calculate this for every possible line and compare the gain, that's how far the loss falls. The gain is highest after week forty-six, there the loss falls by sixty-eight percent. The weeks before it get minus four. All bars after it pull the prediction up, so these weeks get plus thirty-four. This line is the split of our first tree.
+Now we want to build in our decisions, so the algorithm looks for possible splits. In our prediction model that's the question whether the data point we want to infer is before or after a certain week.
+
+▶ We want the split that makes the most sense, so the one that divides our data into two groups in the most meaningful way. We'll spare you the exact calculation. In gradient boosting, how meaningful a split is, is called the gain, and we check which split gives us the highest gain. Here that's the question whether we are before or after week forty-six, with a gain of sixty-eight percent.
+
+Up to week forty-six we attribute minus four thousand dollars, and after it plus thirty-four thousand. A leaf can have a negative value, because we have many leaves from different trees, and in the end they are all added up.
 
 ### Average and tree 1
 <!-- scene: boost-first-tree -->
 
-This decision is our first tree. Up to week forty-six we subtract four from the average, and after week forty-six we add thirty-four. The orange line is our new prediction, and the residuals before Christmas are smaller now.
+And this is what it looks like when we've planted our first tree. We build on our primitive prediction of fifty-five. After week forty-six we add thirty-four, and before that we subtract four.
 
 ### Average, tree 1 and tree 2
 <!-- scene: boost-second-tree -->
 
-Then we calculate the residuals again and train the second tree on them. It splits after week eleven. The second tree is the second part of our ensemble. It doesn't change the first tree, it corrects the error that is left. Our prediction is now the average plus tree one plus tree two.
+Now we can look for a second split in the same way, this time on the residuals that are left. The model places it at week eleven, and that's our second tree. So on top of our first split, we add two for the weeks after week eleven, and we subtract seven for the weeks before.
 
 ### One histogram per column
 <!-- scene: boost-features -->
 
-Until now we only used the week. Our data set has more columns, so we build one histogram of the residuals for each column. Weekend, promotion and public holiday only have two bars, yes on the left and no on the right.
+We don't only do this with the week, but with all the features in our data set. For every feature we build one histogram of the residuals.
 
-▶ In every column we search for the best line again. Then we compare the gain of all columns, and the column with the highest gain becomes the decision of the tree. Here that's the days to Christmas with fifty-three percent.
+▶ In every column we look for the best line again. Then we compare the gain of all features and their splits. The feature with the highest gain has the honour of making the next decision in the tree. Here that's the number of days to Christmas, with a gain of fifty-three percent. Its histogram has a very clear distribution that practically invites a split.
 
 ### Learning rate
 <!-- scene: boost-learning-rate -->
 
-Here we train a hundred trees one after another. The learning rate is zero point one, so we only add ten percent of the value of each tree. That way the prediction gets closer to the data in small steps, and no single tree has too much influence.
+Here we take the typical hundred trees and try to approximate our simulated data set. The learning rate is quite low with zero point one. That means every additional tree only contributes ten percent of its result. This way no single tree has too much power over the decision, and it also helps against overfitting.
 
-▶ The green line is the pattern we used to generate the sales. With a hundred trees our prediction follows it quite well, although every tree has only one split.
+▶ The green line is the pattern we used to simulate the sales. With a hundred trees, our prediction gets quite close to it.
 
 ## Computing time
 
 ### Computing time on tables
 <!-- scene: cost-table -->
 
-To train gradient boosting, a CPU is enough. Here we see the training time for a thousand rows on eight CPU cores, with two hundred settings for each model. LightGBM needs seven minutes, XGBoost twelve and CatBoost twenty-eight.
+Another major point is that gradient boosting can be trained on a CPU. Here we see how long it takes to train on a thousand rows with eight CPU cores, with two hundred settings for each model. LightGBM needs seven minutes, XGBoost twelve and CatBoost twenty-eight.
 
-▶ TabM and ModernNCA are neural networks for tables. They were trained on a GPU and need fifty-five and seventy-seven minutes. With tuning, LightGBM and TabM have about the same accuracy in this benchmark.
+▶ In contrast, here we see what neural networks needed on a GPU for the same data, fifty-five and seventy-seven minutes. What's interesting is that LightGBM and the neural network TabM reached almost the same accuracy.
 
 ### Computing time on time series
 <!-- scene: cost-series -->
 
-Here we compare the computing time on time series. The task is to predict the weekly sales of the next four weeks for a thousand time series.
+Now we compare the computing time on time series, for training and forecast together. The task is to predict the sales of the next four weeks for a thousand time series. LightGBM needs about six seconds, and the popular Temporal Fusion Transformer needs forty-five. LightGBM was less accurate here, but we've already seen with M5 that it doesn't have to be worse, and that it has its place when it comes to the quality of the predictions.
 
-All models ran on the same computer. LightGBM needs about six seconds for training and prediction, the Temporal Fusion Transformer forty-five and PatchTST fifty-four. This is only the computing time. There were no prices and promotions as features in this test, and LightGBM was less accurate than the Temporal Fusion Transformer. In M5 these features existed, and LightGBM won.
+For the inference, the difference is easy to explain. A neural network has to do matrix multiplications for every prediction. The values are multiplied with the weights, a bias is added, and then the next layer follows. A decision tree only checks whether a value is above a certain threshold, yes or no. So on a high level, our trees only compare values and add up the leaves, while a neural network has to do a lot of arithmetic.
 
 ## Libraries
 
 ### XGBoost
 <!-- scene: library-xgboost -->
 
-Now we look at the differences between the three frameworks. For each of them we see its first tree on the daily sales of our store. The features are the same as before, for example the days to Christmas, the weekday and the discount. The leaves show how much the tree adds to the average, and the numbers show the order of the splits. XGBoost grows level by level, so it splits all nodes of a level before it starts the next one.
+Now we look at the differences between the three frameworks, always with the same example. XGBoost lets its trees grow level by level. It splits all nodes of a level before it goes on to the next one. It can also penalize trees with too many leaves or too large values in the leaves. That's a regularization, because such trees quickly overfit and learn noise from the data. If values are missing, XGBoost simply learns a default side for every split.
 
-XGBoost can also penalize complex trees. A tree is complex when it has many leaves or large values in the leaves, and such a tree quickly learns the noise in the data. So the penalty reduces overfitting. For missing values, every split learns a default side.
-
-XGBoost is the pioneer of the three. Kaggle is a platform for machine learning competitions, and of the twenty-nine winning solutions on its blog in twenty fifteen, seventeen used XGBoost.
+We can see the framework as the pioneer. In twenty fifteen, seventeen of twenty-nine winning solutions on Kaggle used XGBoost.
 
 ### LightGBM
 <!-- scene: library-lightgbm -->
 
-LightGBM grows leaf by leaf. It always splits the leaf where the loss drops the most, so the tree can be deeper on one side. Here that's the side with more than thirty-four days to Christmas.
+LightGBM lets its trees grow leaf by leaf. It always splits the leaf where the loss drops the most, so the trees can become asymmetric.
 
-LightGBM uses the same method as XGBoost, but it was built to train faster. In the TabArena comparison it needs seven minutes per thousand rows, and XGBoost needs twelve. The accuracy is similar.
+LightGBM uses similar methods as XGBoost, but it was built to be faster. In the TabArena comparison from before, it needs seven minutes for a thousand rows and XGBoost needs twelve, with similar accuracy.
 
 ### CatBoost
 <!-- scene: library-catboost -->
 
-CatBoost builds symmetric trees. It uses the same split on a whole level, here the temperature on the second level and the weekday on the third. Such a tree is simpler, so there's less overfitting, and the prediction is very fast.
+CatBoost, on the other hand, builds symmetric trees. It always uses the same split on a whole level, so on all sides. Such a tree is simpler, it overfits less, and the inference is very fast.
 
-CatBoost is often the most accurate of the three, but the differences are small. In a study with a hundred and four data sets, CatBoost with default settings had a better average rank than XGBoost and LightGBM after tuning. The training is slower, in TabArena it needs twenty-eight minutes per thousand rows.
+CatBoost is often the most accurate of the three, but the differences are rather small. In a study with a hundred and four data sets, CatBoost had a better average rank after tuning than XGBoost and LightGBM, and even its default settings were ahead of the other two. But the training is clearly slower. In the comparison from before, CatBoost needs twenty-eight minutes for a thousand rows, where LightGBM needs seven and XGBoost twelve.
 
 ## Explainability
 
 ### One coefficient or 57 splits
 <!-- scene: explain-coefficient -->
 
-We also want to know how a feature changes the sales. A multiple linear regression has a strong statistical foundation. Every feature has one coefficient with a standard error, so we can read its effect directly. One percentage point more discount adds eighty-two dollars per day, if the other features stay the same.
+Of course we also want to be able to explain our models. For comparison we can take a multiple linear regression, which has a very strong statistical and econometric foundation. Every feature has a coefficient with a standard error, and we can read its effect directly from these values.
 
-▶ In gradient boosting there are no coefficients. The discount is used in fifty-seven splits in fifty-three of our hundred trees, so there's no single number for its effect.
+▶ Gradient boosting is harder to explain. If we look at our hundred trees for the same task, the discount was used in fifty-seven splits in fifty-three of the trees. We can't really do much with this number, and there's no theorem that turns it into an effect.
 
 ### SHAP values of one day
 <!-- scene: explain-shap -->
 
-Instead we can use SHAP, which is based on Shapley values from game theory. SHAP shows how much each feature moves the prediction away from the average. This is Friday, the twelfth of December. The average day has sales of eight point two thousand dollars. The days to Christmas add six point six, the weekday and the week add one point five each, and the discount adds one point four. The sum of all values is our prediction, twenty thousand dollars.
+Instead we can use SHAP. It's based on Shapley values from game theory, so here we have a strong scientific foundation again. For every prediction, SHAP gives us one value per feature. This value tells us how far the feature pushes the prediction away from the average.
+
+Here we see that the average day has sales of eight point two thousand dollars. The days to Christmas push that up by six point six, and with all features together we end up at twenty. So a SHAP value always explains the contribution compared to the average prediction, and that's a bit different from a coefficient in a linear regression.
 
 ### One coefficient or one value per day
 <!-- scene: explain-contrast -->
 
-Here we see the effect of the days to Christmas. The regression has one coefficient for all days, minus sixteen dollars per day, so the effect is a straight line.
+Let's look at another feature, the number of days to Christmas. In the multiple linear regression, every day closer to Christmas adds the same sixteen dollars. It doesn't matter whether Christmas is in three days or in three hundred, so the effect is a straight line. With a polynomial regression, for example a quadratic one, the line would become a curve, but we would have to define the shape of the function beforehand, and the effect has to follow this one shape over the whole year.
 
-▶ With SHAP we can also show nonlinear effects. Every point is one day. For most of the year the effect is small, and in the last five weeks before Christmas it rises strongly. A linear model can't show this. SHAP has no confidence interval and no p-value, so it explains our model, but it doesn't test whether the effect is real.
+▶ With SHAP we can see nonlinear effects. Here we plot the SHAP values of our predictions against the days to Christmas. In the last five weeks before Christmas the effect rises strongly, and that's what we would expect. For most of the year, customers, again outside of China, don't care much about Christmas. But once it's around the corner, everybody runs to the supermarket, and in the last few days the effect gets weaker again. A linear model can't show that.
+
+SHAP has no confidence interval and no p-value, so we can't really test this value statistically. But if the feature engineering was done well, it still tells us a lot about our model.
 
 ### Explainability is required
 <!-- scene: explain-required -->
 
-Explainability is also a legal requirement. In twenty twenty-five the European Court of Justice decided that a customer has a right to an explanation after an automated credit check. The customer has to understand which data were used and how. With SHAP we can show which features raised the risk and which lowered it. In a survey by the Bank of England, sixty-four percent of the firms use Shapley values to explain their models.
+We don't do explainability just for fun, in some countries it's a legal requirement. The European Court of Justice decided that a customer who gets refused in an automated credit check has the right to know why. With SHAP we can ask our model for every single customer how it came to its prediction. And to come back to the survey of the Bank of England, sixty-four percent of the firms use Shapley values to explain their models.
 
-▶ SHAP also works for neural networks, but there the values are only approximated, and that takes much more effort. For gradient boosting we get the exact values, the function is built into all three libraries, and everything runs on a normal computer. That's the end of our talk. Thank you, and we're happy to answer your questions.
+▶ Neural networks are generally seen as black box models. We can get SHAP values there too, but the values are only approximated, it takes quite some effort, and it doesn't work natively in every framework. For gradient boosting we get exact SHAP values. The method is built into all three frameworks, it's compatible with the shap package, and it runs easily on a normal computer.
+
+Thank you for your attention.
 
 ## Appendix
 
