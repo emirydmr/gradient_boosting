@@ -12,7 +12,7 @@ repository. Slides, notes and documentation are in English.
 
 **State**: the talk is being rebuilt after the new outline at the top of the story: use and spread first, theory later. Blocks 1 to 5
 and 7 are built (`use`, `image`, `table`, `boost`, `cost`, `library`, `explain`), the talk ends with `explain-required`. The first version is complete (`line`, `tree`, `forest`, `boost`, `library`, `explain`, `results`); its slides are
-reused or hidden, never deleted. In the first version two examples carry the talk: sales of a
+reused or archived, never deleted. In the first version two examples carry the talk: sales of a
 made-up store (regression, chart `L.sales`, drawn trees `L.tree` in `js/lib.js`) and a spam filter on real mails (classification). Emir
 does not want the earlier ice cream and coffee example back.
 
@@ -42,7 +42,7 @@ The engine, control tab, tools and fonts are copied from `../you_only_look_once`
 
 - Sales: `js/store.js` (`Store`), made-up data, real models, computed in the browser. Numbers for the notes:
   `node tools/store_simulation.mjs`.
-- Spam: `data/spambase/` (UCI, CC BY 4.0). `node tools/spam_models.mjs` trains the models and writes `js/spam-data.js` (`Spam`);
+- Spam: `data/spambase/` (UCI, CC BY 4.0). `node tools/spam_models.mjs` trains the models and writes `archive/spam-data.js` (`Spam`, archived slides only);
   do not edit that file. `tools/library_trees.py` writes the first tree of XGBoost, LightGBM and CatBoost on the daily
   sales (`js/library-data.js`). Run it again when `Store.days` changes.
 - SHAP: `tools/shap_values.py` trains XGBoost on the daily sales and writes its trees and SHAP values (`js/shap-data.js`). Run it again
@@ -51,6 +51,10 @@ The engine, control tab, tools and fonts are copied from `../you_only_look_once`
   repository, it is public.
 - MNIST digit on the image slides: `tools/mnist_digit.py` writes `js/digit-data.js`.
 - After a change run the tool, then update the fact register and the notes.
+
+**Archived slides (Emir, 27 December 2026)**: a slide that leaves the talk does not stay hidden in the deck. Move its scene to
+`presentation/web/archive/` and its notes to `ArchivedSlides_GradientBoosting.md`; `archive.html` shows these slides. This overrides "hide
+instead of deleting" in the shared rules. **hide** in the control tab is only for trying something out.
 
 **Adding a chapter**: add its key to `chapters` in `presentation/web/js/engine.js` (before `appendix`), call
 `Deck.sections(key, sections)`, put the scenes in a new `js/scenes-<n>-<name>.js`, load it in `index.html`, and give every

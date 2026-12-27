@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* The classification example: trains one tree, a random forest and gradient boosting on the real Spambase mails (data/spambase)
-   and writes what the slides show to js/spam-data.js. It explains how the models work; it does not score them. node tools/spam_models.mjs */
+   and writes what the slides show to archive/spam-data.js. It explains how the models work; it does not score them. node tools/spam_models.mjs */
 import fs from 'node:fs';
-const DATA = new URL('../../../data/spambase/', import.meta.url), OUT = new URL('../js/spam-data.js', import.meta.url);
+const DATA = new URL('../../../data/spambase/', import.meta.url), OUT = new URL('../archive/spam-data.js', import.meta.url);
 const names = fs.readFileSync(new URL('spambase.names', DATA), 'utf8').split('\n').filter((l) => /^(word|char|capital)_/.test(l)).map((l) => l.slice(0, l.lastIndexOf(':')).trim());
 const rows = fs.readFileSync(new URL('spambase.data', DATA), 'utf8').trim().split('\n').map((l) => l.split(',').map(Number));
 const K = names.length;

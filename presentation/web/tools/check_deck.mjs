@@ -9,12 +9,12 @@ import { root, launch, serve, openDeck } from './browser.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const index = read('index.html');
-const scripts = [...index.matchAll(/<script src="([^"?]+)/g)].map((m) => m[1]);
-for (const rel of fs.readdirSync(path.join(root, 'js')).map((n) => 'js/' + n)) {
+const scripts = [...(index + read('archive.html')).matchAll(/<script src="([^"?]+)/g)].map((m) => m[1]);
+for (const rel of ['js', 'archive'].flatMap((dir) => fs.readdirSync(path.join(root, dir)).map((n) => dir + '/' + n))) {
   new vm.Script(read(rel), { filename: rel });
-  if (rel.endsWith('.js') && !scripts.includes(rel) && !read('presenter.html').includes(rel)) console.warn(`warning: ${rel} is not loaded by index.html or presenter.html`);
+  if (rel.endsWith('.js') && !scripts.includes(rel) && !read('presenter.html').includes(rel)) console.warn(`warning: ${rel} is not loaded by index.html, presenter.html or archive.html`);
 }
-for (const name of ['index.html', 'presenter.html', 'css/deck.css', 'css/gb.css', 'css/presenter.css']) {
+for (const name of ['index.html', 'presenter.html', 'archive.html', 'css/deck.css', 'css/gb.css', 'css/presenter.css']) {
   const src = read(name);
   const refs = name.endsWith('.html') ? [...src.matchAll(/(?:src|href)="([^"#?]+)/g)].map((m) => m[1]) : [...src.matchAll(/url\(['"]?([^'")#]+)/g)].map((m) => m[1]);
   for (const ref of refs) {
@@ -64,6 +64,15 @@ try {
   const shown = info.scenes.filter((s) => !s.hidden);
   const words = shown.filter((s) => s.ch < info.chapters.length - 1).reduce((n, s) => n + s.steps.filter((_, k) => !s.cont[k]).join(' ').split(/\s+/).filter(Boolean).length, 0);
   console.log(`${info.scenes.length} scenes (${info.scenes.length - shown.length} hidden), ${steps} steps; shown scenes: ${words} words of notes before the appendix (≈ ${Math.round(words / 130)} min at 130 wpm)`);
+  // The archived slides only have to run without errors.
+  const old = await openDeck(browser, server.url, { file: 'archive.html' });
+  const count = await old.page.evaluate(async () => {
+    let n = 0;
+    for (let i = 0; i < Deck.scenes.length; i++) for (let k = 0; k < Deck.scenes[i].steps.length; k++) { Deck.go(i, k, 1); await new Promise((r) => setTimeout(r, 30)); n++; }
+    return [Deck.scenes.length, n];
+  });
+  old.errors.forEach((e) => problems.push(`archive.html: ${e}`));
+  console.log(`archive.html: ${count[0]} archived scenes, ${count[1]} steps`);
 } finally {
   await browser.close();
   server.close();

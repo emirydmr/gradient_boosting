@@ -28,9 +28,10 @@
         var root = drawn.list[0], sides = s('g', drawn.list.filter(function (e) { return e.parent === root; }).map(function (e) {
           return L.type(Kit.lerp(root.x, e.x, .5) + (e.side === 'yes' ? -14 : 14), Kit.lerp(root.y, e.y, .5) - 8, e.side, 24, { 'text-anchor': e.side === 'yes' ? 'end' : 'start', class: 't-ink2' });
         }));
-        svg.append(L.type(0, -28, def.name, 50, { style: ORANGE }), L.type(0, 12, def.from, 26, { class: 't-ink2' }), drawn.g, sides, L.type(0, 632, 'first tree on the daily sales, corrections in thousand $; numbers: order of the splits', 20, { class: 't-muted' }));
+        svg.append(L.type(0, -28, def.name, 50, { style: ORANGE }), L.type(0, 12, def.from, 26, { class: 't-ink2' }), drawn.g, sides, L.type(0, 632, 'first tree on the daily sales, corrections in thousand $; numbers: order of the splits', 20, { class: 't-muted' }),
+          L.type(1456, 632, def.source, 20, { 'text-anchor': 'end', class: 't-muted' }));
         def.facts.forEach(function (f, k) {
-          var y = 90 + k * 200;
+          var y = 90 + k * Math.min(200, 540 / def.facts.length);
           svg.appendChild(s('g', L.type(1060, y, f[0], 34, { style: BOLD }), f.slice(1).map(function (line, i) { return L.type(1060, y + 42 + 36 * i, line, 26, { class: 't-ink2' }); })));
         });
         /** Splits 1 to n and the leaves below them. */
@@ -45,13 +46,15 @@
       }
     });
   }
-  library({ id: 'library-xgboost', name: 'XGBoost', from: 'University of Washington, 2016', facts: [
+  library({ id: 'library-xgboost', name: 'XGBoost', from: 'University of Washington, 2016', source: 'Chen and Guestrin 2016', facts: [
     ['Level by level', 'all nodes of a level are split', 'before the next one'],
-    ['Penalty', 'penalizes complex trees, so', 'trees with many leaves or', 'large values in the leaves'],
-    ['Missing values', 'every split learns', 'a default side']] });
-  library({ id: 'library-lightgbm', name: 'LightGBM', from: 'Microsoft, 2017', facts: [
-    ['Leaf by leaf', 'the next split is placed at the', 'leaf where the loss drops most']] });
-  library({ id: 'library-catboost', name: 'CatBoost', from: 'Yandex, 2018', facts: [
+    ['Penalty', 'penalizes trees with many leaves', 'or large values in the leaves'],
+    ['Missing values', 'every split learns', 'a default side'],
+    ['Performance', 'the pioneer: 17 of 29 winning', 'Kaggle solutions in 2015 used it']] });
+  library({ id: 'library-lightgbm', name: 'LightGBM', from: 'Microsoft, 2017', source: 'Ke et al. 2017, Erickson et al. 2025', facts: [
+    ['Leaf by leaf', 'the next split is placed at the', 'leaf where the loss drops most'],
+    ['Performance', 'usually trains faster than', 'XGBoost, with similar accuracy']] });
+  library({ id: 'library-catboost', name: 'CatBoost', from: 'Yandex, 2018', source: 'McElfresh et al. 2023, Erickson et al. 2025', facts: [
     ['Symmetric trees', 'one question for a whole level:', 'less overfitting and', 'faster predictions'],
-    ['Ordered boosting', 'errors come from models that', 'have not seen the row']] });
+    ['Performance', 'often the most accurate of the', 'three, even with default settings,', 'but slower to train']] });
 })();

@@ -66,12 +66,12 @@ export function serve() {
 }
 
 /** Open the audience view in preview mode (finished states, no animation) and wait for the deck. */
-export async function openDeck(browser, base, { theme = 'light', anim = false, scale = 1, lang = 'en' } = {}) {
+export async function openDeck(browser, base, { theme = 'light', anim = false, scale = 1, lang = 'en', file = 'index.html' } = {}) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: scale });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(`${base}index.html?preview=1${anim ? '&anim=1' : ''}&theme=${theme}${lang !== 'en' ? '&lang=' + lang : ''}`);
+  await page.goto(`${base}${file}?preview=1${anim ? '&anim=1' : ''}&theme=${theme}${lang !== 'en' ? '&lang=' + lang : ''}`);
   await page.waitForFunction(() => window.Deck && document.querySelector('.scene.is-active'));
   await page.evaluate(() => document.fonts.ready);
   return { page, errors };

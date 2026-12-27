@@ -1,9 +1,8 @@
-/* Gradient boosting: the three frameworks, residuals, the histogram of the residuals and its best line, two trees, one histogram per feature, 100 trees.
-   Hidden: early stopping, the gradient descent view with the quotes from the papers, and the spam filter. */
+/* Gradient boosting: the three frameworks, residuals, the histogram of the residuals and its best line, two trees, one histogram per feature, 100 trees. */
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270, BOLD = 'font-weight:700', ORANGE = BOLD + ';fill:var(--k)', DASH = 'stroke:var(--k);stroke-width:3;stroke-dasharray:8 7', LESS = 'var(--q)', MORE = 'var(--k)';
-  Deck.sections('boost', [['Three frameworks', 'boost-frameworks'], ['Residuals and gradients', 'boost-residuals'], ['Split of tree 1', 'boost-histogram'], ['Two trees', 'boost-first-tree'], ['All columns', 'boost-features'], ['100 trees', 'boost-learning-rate'], ['Early stopping', 'boost-early-stopping'], ['Gradient descent in function space', 'boost-gradient'], ['Spam filter', 'boost-spam']]);
+  Deck.sections('boost', [['Three frameworks', 'boost-frameworks'], ['Residuals and gradients', 'boost-residuals'], ['Split of tree 1', 'boost-histogram'], ['Two trees', 'boost-first-tree'], ['All columns', 'boost-features'], ['100 trees', 'boost-learning-rate']]);
   function at(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   function mid(y, str, size, style, cls) { return at(CX, y, str, size, style, cls); }
   function name() { return L.name('Gradient boosting', 'var(--k)'); }
@@ -155,95 +154,6 @@
       return { step: function (i) {
         show(N);
         if (i === 0 && ctx.animate && ctx.forward) { show(0); ctx.later(700, function () { ctx.run(5000, function (t) { show(N * t); }); }); }
-      } };
-    }
-  });
-
-  /** Axes for a curve over the number of trees, in the place of the sales chart. */
-  function treeAxis(body, label, N, step, max, marks, unit, title, note) {
-    var svg = L.full(body, 1456, 656, label), A = { x: 96, y: -70, w: 900, h: 650 };
-    function X(n) { return A.x + A.w * n / N; }
-    function Y(v) { return A.y + A.h * (1 - v / max); }
-    marks.forEach(function (v) { svg.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), L.type(A.x - 14, Y(v) + 7, v + unit, 20, { 'text-anchor': 'end', class: 't-muted t-mono' })); });
-    for (var n = step; n <= N; n += step) svg.appendChild(at(X(n), Y(0) + 32, String(n), 20, '', 't-muted t-mono'));
-    svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), at(A.x + A.w / 2, Y(0) + 68, 'number of trees', 24, '', 't-ink2'), L.type(A.x, A.y - 14, title, 24, { class: 't-ink2' }), L.type(A.x + A.w, Y(0) + 68, note, 18, { 'text-anchor': 'end', class: 't-muted' }));
-    return { svg: svg, X: X, Y: Y, area: A, curve: function (values, colour) { var d = ''; values.forEach(function (v, k) { if (v <= max) d += (d ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1); }); return s('path.g-line', { d: d, pathLength: 1, style: 'stroke:' + colour }); } };
-  }
-
-  // Deeper trees than before (three levels). The trees above the curves are the ones the model really built; after the lowest error on new data they are left out.
-  L.scene({
-    id: 'boost-early-stopping', ch: Deck.chapter.boost, title: 'Early stopping',
-    stepCount: 2,
-    build: function (body, ctx) {
-      var N = 150, SHOW = [1, 25, 50, 75, 100, 125, 150], svg = L.full(body, 1456, 656, 'Trees of the model in the order they were added, above the error on the training data and on new data'), A = { x: 90, y: 180, w: 1290, h: 380 }, MAX = 12;
-      var rows = L.weeks(), model = Store.boost(rows, .05, N, 3), seen = Store.errors(model, rows), fresh = Store.errors(model, Store.weeks(8, 99)), best = fresh.indexOf(Math.min.apply(null, fresh));
-      function X(n) { return A.x + A.w * n / N; }
-      function Y(v) { return A.y + A.h * (1 - v / MAX); }
-      function curve(values, colour) { return s('path.g-line', { d: values.map(function (v, k) { return (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(''), pathLength: 1, style: 'stroke:' + colour }); }
-      var trees = SHOW.map(function (n) {
-        var g = s('g.tween', L.tree(model.trees[n - 1], { x: X(n) - 80, y: -50, w: 160, h: 120, levels: 3, r: 7, colour: 'var(--k)' }).g, mid2(X(n), 112, 'tree ' + n));
-        svg.appendChild(g); return { n: n, g: g };
-      });
-      function mid2(x, y, str) { return at(x, y, str, 24, '', 't-ink2'); }
-      [3, 6, 9, 12].forEach(function (v) { svg.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), L.type(A.x - 14, Y(v) + 7, String(v), 20, { 'text-anchor': 'end', class: 't-muted t-mono' })); });
-      var known = curve(seen, 'var(--k)'), unknown = curve(fresh, 'var(--ink)'); unknown.setAttribute('data-show', '1');
-      var stop = s('g.tween', L.line(X(best), 134, X(best), Y(0), { style: 'stroke:var(--ink);stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round' }), s('circle', { cx: X(best), cy: Y(fresh[best]), r: 11, style: 'fill:var(--ink);stroke:var(--bg);stroke-width:3' }),
-        L.type(X(best) + 22, 240, 'early stopping', 38, { style: BOLD }), L.type(X(best) + 22, 278, 'the later trees are not used', 26, { class: 't-ink2' }));
-      svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), at(A.x + A.w / 2, Y(0) + 42, 'number of trees', 24, '', 't-ink2'), L.type(A.x, A.y - 12, 'average error', 24, { class: 't-ink2' }),
-        L.type(1380, 240, 'Gradient boosting', 38, { 'text-anchor': 'end', style: ORANGE }), known, unknown, L.type(1380, Y(seen[N]) + 40, 'training data', 26, { 'text-anchor': 'end', style: ORANGE }), s('g', { show: '1' }, L.type(1380, Y(fresh[N]) - 20, 'new data', 26, { 'text-anchor': 'end', style: BOLD }), stop));
-      function fade(on) { trees.forEach(function (e) { e.g.style.opacity = on && e.n > best ? .16 : 1; }); }
-      return { step: function (i) {
-        stroke(known, 1); stroke(unknown, 1); stop.style.opacity = 1; fade(i);
-        if (!ctx.animate || !ctx.forward) return;
-        if (!i) { stroke(known, 0); trees.forEach(function (e) { e.g.style.opacity = 0; }); ctx.later(300, function () { ctx.run(3000, function (t) { stroke(known, t); trees.forEach(function (e) { if (e.n <= t * N + .01) e.g.style.opacity = 1; }); }, Kit.ease.linear); }); }
-        else { stroke(unknown, 0); stop.style.opacity = 0; fade(false); ctx.later(300, function () { ctx.run(2000, function (t) { stroke(unknown, t); }, Kit.ease.inOut, function () { stop.style.opacity = 1; fade(true); }); }); }
-      } };
-    }
-  });
-
-  // Left: gradient descent on a parameter. Right: the same step on the prediction itself, one arrow per week.
-  L.scene({
-    id: 'boost-gradient', ch: Deck.chapter.boost, title: 'Gradient descent in function space',
-    stepCount: 3,
-    build: function (body, ctx) {
-      var svg = L.full(body, 1456, 656, 'Gradient descent moves a parameter, gradient boosting moves the prediction'), A = 320, B = 1136, TOP = 40, H = 210;
-      function X(w) { return A - 250 + 500 * w; }
-      function Y(w) { return TOP + H - 200 * (2 * w - 1.1) * (2 * w - 1.1) / 1.21 - 6; }
-      var d = ''; for (var k = 0; k <= 100; k++) d += (k ? 'L' : 'M') + X(k / 100).toFixed(1) + ' ' + Y(k / 100).toFixed(1);
-      var at0 = .04, points = [at0]; for (var j = 0; j < 5; j++) { at0 += .42 * (.55 - at0); points.push(at0); }
-      var walk = points.map(function (w, i) { return s('g.tween', i ? L.line(X(points[i - 1]), Y(points[i - 1]), X(w), Y(w), { style: 'stroke:var(--neg);stroke-width:4' }) : null, s('circle', { cx: X(w), cy: Y(w), r: 9, style: 'fill:var(--bb)' })); });
-      svg.append(at(A, -44, 'Gradient descent', 42, BOLD + ';fill:var(--bb)'), at(A, 0, 'moves the parameters w', 28, '', 't-ink2'), s('path', { d: d, class: 'g-line plain' }), s('g', walk), L.line(A - 260, TOP + H + 6, A + 260, TOP + H + 6, { class: 'g-axis' }), at(A, TOP + H + 40, 'parameter w', 22, '', 't-ink2'),
-        L.type(A - 300, TOP + 30, 'loss', 22, { class: 't-ink2' }), at(A, 350, 'w  ←  w − η · ∂L/∂w', 38, BOLD));
-      var rows = L.weeks(), model = Store.boost(rows, .5, 2), F = function (w) { return model.at(w, 2); }, x = function (w) { return B - 270 + 540 * w / 53; }, y = function (v) { return TOP + H * (1 - (v - 25) / 95); }, line = '';
-      for (var w = .5; w <= 52.5; w += .1) line += (line ? 'L' : 'M') + x(w).toFixed(1) + ' ' + y(F(w)).toFixed(1);
-      svg.append(s('g', { show: '1' }, L.line(728, -70, 728, 400, { class: 'g-tick' }), at(B, -44, 'Gradient boosting', 42, ORANGE), at(B, 0, 'moves the prediction F', 28, '', 't-ink2'),
-        rows.map(function (r) { return L.line(x(r.week), y(F(r.week)), x(r.week), y(r.sales), { class: 'g-stick', style: 'stroke-width:2.5' }); }), s('path', { d: line, class: 'g-line' }), rows.map(function (r) { return s('circle', { cx: x(r.week), cy: y(r.sales), r: 3.5, class: 'g-dot' }); }),
-        L.line(B - 270, TOP + H + 6, B + 270, TOP + H + 6, { class: 'g-axis' }), at(B, TOP + H + 40, 'red: −∂L/∂F, for squared loss the error y − F', 22, '', 't-ink2'), at(B, 350, 'F  ←  F + ν · tree,   tree ≈ −∂L/∂F', 38, BOLD)));
-      svg.append(s('g', { show: '2' }, L.rect(0, 420, 1456, 205, { rx: 14, class: 'g-bot' }),
-        at(728, 470, '“Gradient boosting is essentially a process of constructing an ensemble predictor', 32, 'font-style:italic'), at(728, 512, 'by performing gradient descent in a functional space.”', 32, 'font-style:italic'), at(728, 548, 'Prokhorenkova et al., CatBoost, NeurIPS 2018', 22, '', 't-ink2'),
-        at(728, 598, 'Friedman 2001: “numerical optimization in function space, rather than parameter space”', 26, '', 't-ink2')));
-      return { step: function (i) {
-        walk.forEach(function (e) { e.style.opacity = 1; });
-        if (i === 0 && ctx.animate && ctx.forward) walk.forEach(function (e, n) { if (n) { e.style.opacity = 0; ctx.later(400 + 450 * n, function () { e.style.opacity = 1; }); } });
-      } };
-    }
-  });
-
-  L.scene({
-    id: 'boost-spam', ch: Deck.chapter.boost, title: 'Spam probability of one mail',
-    stepCount: 1,
-    build: function (body, ctx) {
-      var chance = Spam.mail.chance.map(function (v) { return 100 * v; }), c = treeAxis(body, 'The spam probability of one e-mail after 0 to 100 trees', 100, 20, 105, [25, 50, 75, 100], ' %', 'spam probability of the mail', 'real mail, Spambase');
-      var line = c.curve(chance, 'var(--k)'), dot = s('circle', { r: 11, style: 'fill:var(--k);stroke:var(--bg);stroke-width:3' }), value = mid(330, '', 90, ORANGE), number = mid(385, '', 34); line.style.strokeWidth = 6;
-      c.svg.append(L.line(c.area.x, c.Y(50), c.area.x + c.area.w, c.Y(50), { style: 'stroke:var(--ink2);stroke-width:3;stroke-dasharray:8 7' }), L.type(c.area.x + c.area.w, c.Y(50) + 34, 'above this line: spam', 24, { 'text-anchor': 'end', class: 't-ink2' }), line, dot, name(), L.mail(CX, 150, 2.4, true), value, number);
-      function show(k) {
-        var n = Math.floor(k), v = n < 100 ? Kit.lerp(chance[n], chance[n + 1], k - n) : chance[100];
-        stroke(line, 1); line.setAttribute('d', chance.slice(0, n + 1).concat(n < 100 ? [null] : []).map(function (p, m) { return (m ? 'L' : 'M') + c.X(p === null ? k : m).toFixed(1) + ' ' + c.Y(p === null ? v : p).toFixed(1); }).join(''));
-        dot.setAttribute('cx', c.X(k)); dot.setAttribute('cy', c.Y(v)); value.textContent = Math.round(v) + ' %'; number.textContent = n + (n === 1 ? ' tree' : ' trees');
-      }
-      return { step: function () {
-        show(100);
-        if (ctx.animate && ctx.forward) { show(0); ctx.later(700, function () { ctx.run(4000, function (t) { show(100 * t); }); }); }
       } };
     }
   });

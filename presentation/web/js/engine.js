@@ -7,7 +7,7 @@
   var presenter = { name: 'Emir Aydemir', chinese: '松岳' };
   var chapter = Object.create(null);
   var chapters = [
-    // [key, name, old key]. The key prefixes the ids of the chapter's slides (forest-vote).
+    // [key, name, old key]. The key prefixes the ids of the chapter's slides (boost-residuals).
     // Add the chapters of the story between these two; the appendix stays last (tools/check_deck.mjs counts on it).
     ['opening', 'Opening'],
     ['use', 'Everyday use'],
@@ -15,13 +15,8 @@
     ['table', 'Tables and time series'],
     ['boost', 'Gradient boosting'],
     ['cost', 'Computing time'],
-    // From the first version. Their slides are hidden or move into the new chapters (Story, new outline).
-    ['line', 'Linear models'],
-    ['tree', 'Decision tree'],
-    ['forest', 'Random forest'],
     ['library', 'Libraries'],
     ['explain', 'Explainability'],
-    ['results', 'Results'],
     ['appendix', 'Appendix']
   ].map(function (entry, index) {
     chapter[entry[0]] = index;
@@ -400,7 +395,7 @@
     fit(); window.addEventListener('resize', fit); document.addEventListener('keydown', onKey);
     if (!isPreview) attachMouse();
     window.addEventListener('hashchange', function () { var pos = fromHash(); if (pos) go(pos.i, pos.step); });
-    if (!isPreview) {
+    if (!isPreview && window.TalkLink) {   // archive.html has no control tab
       link = new TalkLink(receive, 'gb-audience');
       link.follow(sync);
     }

@@ -10,12 +10,13 @@
 ## New outline (Emir, 26 December 2026)
 
 First what gradient boosting is used for and why it is so common, then the theory with one worked example. The slides of the first
-version are used again where they fit. The others stay in the deck, hidden: the regressions, the single tree, random forest, early
-stopping, function space, spam filter. Nothing of the first version is deleted.
+version are used again where they fit. The others are archived since 27 December 2026 (Emir), out of the deck and the control tab: the
+regressions, the single tree, random forest, early stopping, function space, spam filter, results. Notes in
+[ArchivedSlides_GradientBoosting.md](ArchivedSlides_GradientBoosting.md), code in `presentation/web/archive/`, page `archive.html`.
 
 Blocks 1 to 5 and 7 are built. The talk ends with block 7 (Emir); blocks 6 and 8 are on hold. How it works comes right after the competitions and the data set (Emir), and the computing time follows from the histogram.
 The computing time slides show no accuracy and no photo, and the neural networks get their GPU (Emir).
-In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the hidden tree
+In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the archived tree
 slides with their own drawing still have no on the left. The word on the slides is residual, not error.
 Block 3 starts with the three frameworks, not with Friedman (Emir). The slides speak of residuals, and
 `boost-histogram` marks the key term: gradient = −residual (Emir, 27 December; it holds for the squared error, the notes say so). One bar per
@@ -32,7 +33,7 @@ belongs to one tree, so `boost-histogram` and `boost-features` are called Tree 1
 | 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places, then our sales data set, which the next blocks use (order: Emir) | `table-competitions`, `table-dataset` (was `opening-dataset`) |
 | 3 | How it works | 4.5 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: an initial average prediction, then the best split (gradient and histogram are not steps of their own, Emir). Average and residuals. The residuals as a histogram, one bar per week in the same chart, with gradient = −residual. A line goes through it, each group gets the average of its residuals, and the line stays after week 46, where the loss falls furthest (gain 68 %). Tree 1, tree 2 on the new residuals. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-histogram`, `boost-first-tree`, `boost-second-tree`, `boost-features`, `boost-learning-rate` |
 | 4 | Computing time | 1.5 | A CPU is enough for boosted trees: tables (trees on 8 cores, networks on a GPU), then a time series task on one computer | `cost-table`, `cost-series` |
-| 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what is special about each framework in plain words. No GOSS, EFB and categories, no formula of the penalty (Emir). Ordered boosting is under discussion | `library-xgboost`, `library-lightgbm`, `library-catboost` |
+| 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what is special about each framework in plain words. No GOSS, EFB and categories, no formula of the penalty (Emir). Ordered boosting is out, too: nobody understands it in one line, and it is off by default on a CPU. One point about the performance of each framework, from papers (Emir) | `library-xgboost`, `library-lightgbm`, `library-catboost` |
 | 6 | Science | – | On hold: Higgs boson, warning during surgery that also names the reason | not built |
 | 7 | Explainability | 3 | The discount in a regression (one coefficient), in 100 trees (no coefficient) and as SHAP value of one day. The nonlinear effect of the days to Christmas. Explainability as a duty in credit checks, exact SHAP values on a normal computer. End of the talk | `explain-coefficient`, `explain-shap`, `explain-contrast`, `explain-required` |
 | 8 | Limits and outlook | – | On hold: no growth beyond the data, TabPFN | not built |
@@ -114,7 +115,7 @@ The YOLO talk is the model: [Story_YOLO.md](../you_only_look_once/Story_YOLO.md)
 
 Sales: chart `L.sales` in `js/lib.js`, data and models in `js/store.js`, numbers for the notes from
 `node presentation/web/tools/store_simulation.mjs`. Spam: `node presentation/web/tools/spam_models.mjs` trains the models and writes
-`js/spam-data.js`. `tools/library_trees.py` (needs Python packages, see the file)
+`archive/spam-data.js`. `tools/library_trees.py` (needs Python packages, see the file)
 writes the first tree of each library to `js/library-data.js`.
 
 ## Colour code
@@ -222,7 +223,7 @@ right what its paper adds. Nothing is compared here.
 The contrast (Emir): a regression has a strong statistical foundation, gradient boosting needs SHAP. Both use the daily sales.
 
 Three slides since 26 December 2026 (Emir). The coefficient table, all trees, the single day and the library calls were too slow and hard to
-follow on slides of their own; they are hidden.
+follow on slides of their own; they are archived.
 
 1. **Coefficients and SHAP values.** Left the discount in the multiple linear regression: one coefficient with its standard error. Right the
    same feature in 100 trees: 57 splits in 53 trees, no coefficient. Third click: SHAP for the Friday of the data set slide, from the average
@@ -234,7 +235,7 @@ follow on slides of their own; they are hidden.
 
 ## 7 · Results
 
-Hidden since 26 December 2026: the slides did not say enough (Emir).
+Hidden since 26 December 2026, archived since 27 December: the slides did not say enough (Emir).
 
 1. **98 data sets.** McElfresh et al. 2023, average rank of the models of this talk after tuning. Said in the notes: the order of the
    three libraries changes between benchmarks, they are fairly equal (Emir); neural networks are close; pictures, sound and text are a
@@ -323,9 +324,12 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 | Correlated inputs: standard error of a coefficient 12 times larger, p-value 0.70, one variable dropped | James et al., An Introduction to Statistical Learning, §3.3.3, Table 3.11 (Credit data) | Checked, in the notes |
 | Trees need no dummy variables; boosting can overfit with too many trees, random forests do not | ISL, §§8.1.4 and 8.2 | Checked |
 | Optuna: tries settings, uses earlier results (TPE), stops unpromising trials early | Akiba et al. 2019, §3 | Checked, on the slides |
-| GOSS, EFB; ordered target statistics, ordered boosting; penalty, default direction for missing values | LightGBM paper §§3 and 4; CatBoost paper §§3 and 4; XGBoost paper §§2.1 and 3.4 | Checked. On the slides: ordered boosting, penalty, missing values |
+| GOSS, EFB; ordered target statistics, ordered boosting; penalty, default direction for missing values | LightGBM paper §§3 and 4; CatBoost paper §§3 and 4; XGBoost paper §§2.1 and 3.4 | Checked. On the slides: penalty, missing values |
 | Symmetric trees are balanced, less prone to overfitting and faster in the prediction | CatBoost paper, arXiv:1706.09516, §5 | Checked, on the slides |
-| Ordered boosting: `boosting_type` is Plain by default on a CPU, Ordered only on a GPU with at most 50,000 rows. Without it the loss changes by −0.6 to +3.9 % (logloss, 9 data sets), most on the small ones | catboost.ai/docs (Common parameters); CatBoost paper §6, Table 3. Default on the CPU also checked with CatBoost 1.2.10 | Checked. The tree on our slide is trained without it |
+| Ordered boosting: `boosting_type` is Plain by default on a CPU, Ordered only on a GPU with at most 50,000 rows. Without it the loss changes by −0.6 to +3.9 % (logloss, 9 data sets), most on the small ones | catboost.ai/docs (Common parameters); CatBoost paper §6, Table 3. Default on the CPU also checked with CatBoost 1.2.10 | Checked. Not on the slides (Emir) |
+| XGBoost: 17 of the 29 winning solutions on Kaggle's blog in 2015 used it, 8 of them only XGBoost | XGBoost paper, §1 | Checked, on the slides |
+| LightGBM usually trains faster than XGBoost, with similar accuracy | Its own paper, Table 2: 2 to 9 times faster per tree than XGBoost with histograms on the 3 data sets where both ran. TabArena, 200 settings: 417 s against 693 s. McElfresh et al. 2023, Table 1, median: 0.34 s against 0.37 s | Checked, on the slides. XGBoost has improved its histograms since 2017, so do not say 9 times today |
+| CatBoost is often the most accurate of the three, also with default settings, but slower to train | Mean rank on 104 data sets (McElfresh et al. 2023, Table 9): CatBoost 8.05, CatBoost default 10.12, XGBoost 10.77, XGBoost default 12.02, LightGBM 13.19, LightGBM default 14.38. TabArena §3.1: first after normal tuning, 1,658 s of training. With ensembles LightGBM is ahead there | Checked, on the slides. The notes say that the differences are small |
 | Regressions on the weekly sales, coefficient ± standard error, thousand dollars | OLS: b₀ 37.9 ± 2.3, week 0.631 ± 0.074, residual standard error 11.4. Multiple: b₀ 37.1 ± 2.2, week 0.660 ± 0.071, promotion 7.4 ± 2.5, residual 12.6 (139 weeks, so not the same data as OLS). Quadratic: b₀ 50.2 ± 3.1, week −0.74 ± 0.27, week² 0.0258 ± 0.0050, residual 10.2 | Computed, on the slides, same values with numpy |
 | Regression on the daily sales with all ten features or one of each group, dollars per day | Days to Christmas −7.1 ± 2.3 or −16.0 ± 0.8, weekday 362 ± 61 or 440 ± 38, discount 63 ± 18 or 82.1 ± 7.5; left out: month 172 ± 78, week 28 ± 23, weekend 412 ± 272, promotion 432 ± 382 | Computed, on the slides, same values with numpy. The weekday is a plain number 1 to 7 here |
 | Regression on the daily sales: 95 % intervals and p-values (t-test, 724 degrees of freedom) | Days to Christmas −17.5 to −14.5, day of the month −9.3 to 24.7 (p = 0.38), temperature −172 to −132 (p < 0.001) dollars | Computed, on the slides, same values with scipy. The errors are not independent (Durbin-Watson 1.02), so the real uncertainty is larger |
