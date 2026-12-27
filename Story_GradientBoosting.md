@@ -18,8 +18,9 @@ The computing time slides show no accuracy and no photo, and the neural networks
 In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the hidden tree
 slides with their own drawing still have no on the left. The word on the slides is residual, not error.
 Block 3 starts with the three frameworks, not with Friedman (Emir). The gradient has to run through to the split: the arrows of
-`boost-arrows` are the same as in the first picture of `boost-histogram`, blue pulls the prediction down, orange pulls it up. The step from
-the curves to the split: all weeks of a group get the same correction, so their curves are added up. The slope as a number on
+`boost-histogram` stand in the chart of the residuals and are added up to the bars, blue pulls the prediction down, orange pulls it up. The
+step to the split: a line makes two groups, and each group gets the average of its arrows. The loss curves of the groups, the split after
+week 26 and the gain curve were too complicated and are gone (Emir, 27 December). The slope as a number on
 `boost-loss` was rejected, nobody could read it (Emir). The search
 for the split belongs to one tree, so `boost-histogram` and `boost-features` are called Tree 1. The differences between the frameworks
 follow in block 5.
@@ -29,7 +30,7 @@ follow in block 5.
 | 1 | Everyday use | 2.5 | A supermarket as the example, a support chatbot as a decision tree, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-chatbot` (was `tree-chatbot`), `use-decisions`, `use-trees`, `use-daily` |
 | 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-shuffle`, `image-errors` |
 | 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places, then our sales data set, which the next blocks use (order: Emir) | `table-competitions`, `table-dataset` (was `opening-dataset`) |
-| 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows fall into the histogram. A line makes two groups, the loss curves of a group are added up to one curve, and its lowest point is the correction of the group. The gain is how far both groups fall, highest after week 46. Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-loss`, `boost-arrows`, `boost-histogram`, `boost-first-tree`, `boost-second-tree`, `boost-features`, `boost-learning-rate` |
+| 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows are added up to the histogram, two weeks per bar. A line goes through it, each group gets the average of its arrows, and the line stays after week 46, where the loss falls furthest (gain 68 %). Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-loss`, `boost-histogram`, `boost-first-tree`, `boost-second-tree`, `boost-features`, `boost-learning-rate` |
 | 4 | Computing time | 1.5 | A CPU is enough for boosted trees: tables (trees on 8 cores, networks on a GPU), then a time series task on one computer | `cost-table`, `cost-series` |
 | 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what each paper adds | `library-xgboost`, `library-lightgbm`, `library-catboost` |
 | 6 | Science | – | On hold: Higgs boson, warning during surgery that also names the reason | not built |
@@ -274,8 +275,8 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 
 - 27 December: a click that replaces the picture is a slide of its own, because the PPTX and the PDF keep only the last picture of a slide.
   A click that only adds something stays a click. The slides of one build change without a fade.
-- `boost-histogram` is too complicated and repeats `boost-residuals` (Emir, 27 December). Both will be reworked, the histogram should come
-  directly with the fourth click of the residuals.
+- The histogram comes with the fourth click of the residuals, in the same chart (`boost-residuals`, `boost-loss`, `boost-histogram` are one
+  build). There is no slide with only the arrows. The gain stays as one number, because `boost-features` shows it for every column.
 
 ## Open decisions (Emir)
 
@@ -337,7 +338,7 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 | First trees on the daily sales, eight leaves, learning rate 1 | `tools/library_trees.py`: XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10; the script checks that the drawn tree gives the prediction of the model | Computed, on the slides |
 | Tree SHAP: O(T · L · D²) instead of O(T · L · 2^M), exact; merged into XGBoost and LightGBM | Lundberg, Erion, Lee 2018, abstract and §3; longer version: Nature Machine Intelligence 2, 2020 | Checked, on the slides |
 | Built-in functions: `Booster.predict(pred_contribs=True)`, `predict(pred_contrib=True)`, `get_feature_importance(type='ShapValues')` | XGBoost 3.2.0, LightGBM 4.7.0, CatBoost 1.2.10; CatBoost documentation, page ShapValues | Checked by running all three, on the slides |
-| Split search of tree 1 on the weekly sales | Cut after week 46: 92 and 12 weeks, sums of the errors −403 and +403, sum of squared errors 22,572 → 7,292. The same cut as in the tree | Computed (`Store.histogram`), on the slides |
+| Split search of tree 1 on the weekly sales | Cut after week 46: 92 and 12 weeks, sums of the errors −403 and +403, sum of squared errors 22,572 → 7,292, so the gain is 68 %. The same cut as in the tree | Computed (`Store.histogram`), on the slides |
 | First split on the daily sales, fall of the squared errors | Days to Christmas > 35: 53 %, week 50 %, month 38 %, discount 12 %, weekday 11 %, promotion 10 %, weekend 6 %, temperature 4 %, public holiday 4 %, day 1 % | Computed, on the slides. Bars of five days for the days to Christmas, of ten percent for the discount, else one value per bar |
 | Histogram-based split search: values are put into bins, the search only goes through the bins | LightGBM paper, §2.1, Algorithm 1; XGBoost documentation (`tree_method` hist, `max_bin` 256); LightGBM documentation (`max_bin` 255) | Checked, in the notes |
 | Gain formula | XGBoost paper, equation 7 (loss reduction after a split). For the squared loss without penalty it becomes G_L²/n_L + G_R²/n_R − G²/n, up to a constant factor | Checked, on the slides |

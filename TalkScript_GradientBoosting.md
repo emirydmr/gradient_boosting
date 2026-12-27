@@ -120,21 +120,12 @@ Here we see the weekly sales of a store over two years, and every dot is one wee
 
 Our loss is the squared error. On the right we see the loss of these two weeks, depending on the prediction. Both start at our prediction of fifty-five. For week one the loss gets smaller when the prediction goes down by twenty. For week fifty it gets smaller when the prediction goes up by fifty-six. This direction is the negative gradient, and with the squared error it's the same number as the residual.
 
-### Negative gradient of every week
-<!-- scene: boost-arrows -->
-
-Now we do this for every week, and each week gets an arrow. Orange means that the prediction has to go up, and blue means that it has to go down. These arrows are the target values of the first tree.
-
-### One line, two groups
+### Histogram of the gradients
 <!-- scene: boost-histogram -->
 
-We put two weeks into each bar and add up their arrows. This gives us the histogram of the gradients.
+Now we do this for every week, and each week gets an arrow. Orange means that the prediction has to go up, and blue means that it has to go down. These arrows are the target values of the first tree. Then we put two weeks into each bar and add up their arrows, and this gives us the histogram of the gradients.
 
-▶ A split is a line in this histogram. It makes two groups, and all weeks in a group get the same correction. That's why we add up the loss curves of all weeks in a group, and this gives us one loss curve for each group.
-
-▶ The lowest point of this curve is the best correction for the group, and it's the average of its arrows. If we split after week twenty-six, there are arrows up and arrows down in both groups, and they partly cancel each other out. The corrections are only minus six and plus six, and the loss falls only a little.
-
-▶ Now we calculate this for every possible line. The curve below shows the gain, that's how far the loss of both groups falls together. The gain is highest after week forty-six. All twelve weeks after it pull the prediction up, so this group gets plus thirty-four and its loss falls a lot. The other group gets minus four. This line is the split of our tree.
+▶ A split is a line in this histogram. It makes two groups, and each group gets the average of its arrows as correction. We calculate this for every possible line and compare the gain, that's how far the loss falls. The gain is highest after week forty-six, there the loss falls by sixty-eight percent. The weeks before it get minus four. All twelve weeks after it pull the prediction up, so they get plus thirty-four. This line is the split of our first tree.
 
 ### Average and tree 1
 <!-- scene: boost-first-tree -->

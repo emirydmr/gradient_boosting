@@ -165,20 +165,21 @@
   L.weeks = function () { return WEEKS || (WEEKS = Store.weeks(2, 4)); };
   L.promos = function () { return PROMOS || (PROMOS = Store.promoWeeks(9)); };
   /** One chart that stays on screen: week of the year to the right, sales upwards, one dot per week. The models are lines on it.
-      Returns {svg, layer, rows, dots, X, Y, path(cls), level(f), miss(f), gaps(rows), draw(path, t)}. Words: right column, centred at x = 1270. */
+      Returns {svg, scale (the sales axis and its title), layer, rows, dots, X, Y, path(cls), level(f), miss(f), gaps(rows), draw(path, t)}. Words: right column, centred at x = 1270. */
   L.sales = function (body, label, max) {
-    var svg = L.full(body, 1456, 656, label), A = { x: 96, y: -70, w: 900, h: 650, w0: 0, w1: 53, max: max || 120 }, rows = L.weeks(), text = L.type;
+    var svg = L.full(body, 1456, 656, label), A = { x: 96, y: -70, w: 900, h: 650, w0: 0, w1: 53, max: max || 120 }, rows = L.weeks(), text = L.type, scale = s('g.tween'); svg.appendChild(scale);
     function X(week) { return A.x + A.w * (week - A.w0) / (A.w1 - A.w0); }
     function Y(v) { return A.y + A.h * (1 - v / A.max); }
-    for (var v = 20; v <= A.max; v += 20) svg.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), text(A.x - 14, Y(v) + 7, String(v), 20, { 'text-anchor': 'end', class: 't-muted t-mono' }));
+    for (var v = 20; v <= A.max; v += 20) scale.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), text(A.x - 14, Y(v) + 7, String(v), 20, { 'text-anchor': 'end', class: 't-muted t-mono' }));
     [1, 10, 20, 30, 40, 50].forEach(function (w) { svg.appendChild(text(X(w), Y(0) + 32, String(w), 20, { 'text-anchor': 'middle', class: 't-muted t-mono' })); });
-    svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), text(A.x + A.w / 2, Y(0) + 68, 'week of the year', 24, { 'text-anchor': 'middle', class: 't-ink2' }), text(A.x, A.y - 14, 'weekly sales, thousand $', 24, { class: 't-ink2' }),
+    svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), text(A.x + A.w / 2, Y(0) + 68, 'week of the year', 24, { 'text-anchor': 'middle', class: 't-ink2' }),
       text(A.x + A.w, Y(0) + 68, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+    scale.appendChild(text(A.x, A.y - 14, 'weekly sales, thousand $', 24, { class: 't-ink2' }));
     var layer = s('g'), dots = rows.map(function (d) { return s('circle', { cx: X(d.week), cy: Y(d.sales), r: 6.5, class: 'g-dot' }); });
     svg.appendChild(layer); dots.forEach(function (e) { svg.appendChild(e); });
     var grid = []; for (var k = 0; k <= 520; k++) grid.push(.5 + k / 10);
     return {
-      svg: svg, layer: layer, rows: rows, dots: dots, X: X, Y: Y, grid: grid, text: text, area: A,
+      svg: svg, scale: scale, layer: layer, rows: rows, dots: dots, X: X, Y: Y, grid: grid, text: text, area: A,
       path: function (cls) { var p = s('path.g-line' + (cls || ''), { pathLength: 1 }); layer.appendChild(p); return p; },
       /** Curve of a model f(week) as path data; steps stay vertical. */
       level: function (f) {
