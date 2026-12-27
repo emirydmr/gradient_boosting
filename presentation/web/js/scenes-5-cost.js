@@ -49,7 +49,7 @@
   var SECONDS = [['LightGBM', 5.8, TREES], ['DLinear', 7.5, NET], ['N-HiTS', 16.8, NET], ['Temporal Fusion Transformer', 45.2, NET], ['PatchTST', 54.4, NET]];
   L.scene({
     id: 'cost-series', ch: Deck.chapter.cost, title: 'Computing time on time series',
-    stepCount: 2,
+    stepCount: 1,
     build: function (body, ctx) {
       var svg = L.full(body, 1456, 656, 'Weekly sales as 1,000 time series, forecast for the next four weeks. Computing time: ' + SECONDS.map(function (m) { return m[0] + ' ' + m[1] + ' seconds'; }).join(', '));
       var PAST = 56, ALL = 60, STEP = 1456 / ALL, NOW = PAST * STEP, X0 = 500, K = 800 / 54.4, rng = L.rng(11), sales = [], n;
@@ -60,15 +60,16 @@
       svg.append(L.type(0, -22, 'Weekly sales, 1,000 time series', 46, { style: BOLD }), L.rect(NOW, 28, 1456 - NOW, 186, { rx: 10, style: 'fill:var(--k-soft)' }), L.type(1456, 10, 'next 4 weeks', 30, { 'text-anchor': 'end', style: BOLD }),
         past, next, L.line(0, 214, 1456, 214, { class: 'g-axis' }), L.type(0, 242, 'sketch of one of them', 22, { class: 't-muted' }));
       var bars = SECONDS.map(function (m, k) { var b = bar(X0, 326 + k * 57, 42, m[0], m[1].toFixed(1) + ' s', m[1] * K, m[2]); return b; });
-      svg.append(s('g', { show: '1' }, L.type(0, 300, 'Training and forecast on the same computer', 32, { class: 't-ink2' }), bars.map(function (b) { return b.el; }), L.type(0, 640, 'Kohyarnejadfard and Reavie 2026, Table 7', 20, { class: 't-muted' })));
+      svg.append(s('g', L.type(0, 300, 'Training and forecast on the same computer', 32, { class: 't-ink2' }), bars.map(function (b) { return b.el; }), L.type(0, 640, 'Kohyarnejadfard and Reavie 2026, Table 7', 20, { class: 't-muted' })));
       function known(t) { past.setAttribute('d', curve(0, PAST * t)); }
       function forecast(t) { next.setAttribute('d', curve(PAST, PAST + (ALL - PAST) * t)); }
       function grow(t) { bars.forEach(function (b) { b.grow(t); }); }
-      return { step: function (i) {
+      // One click: the series, its forecast, then the bars.
+      return { step: function () {
         known(1); forecast(1); grow(1);
         if (!ctx.animate || !ctx.forward) return;
-        if (i === 0) { known(0); forecast(0); ctx.run(1800, known, Kit.ease.linear, function () { ctx.run(700, forecast, Kit.ease.linear); }); }
-        if (i === 1) { grow(0); ctx.run(1800, grow); }
+        known(0); forecast(0); grow(0);
+        ctx.run(1000, known, Kit.ease.linear, function () { ctx.run(400, forecast, Kit.ease.linear, function () { ctx.run(1400, grow); }); });
       } };
     }
   });

@@ -184,8 +184,11 @@
       entry.ctx.cancel(); entry.ctx.animate = true; entering = false;
       void entry.el.offsetWidth; entry.el.classList.remove('is-set'); void entry.el.offsetWidth;
     }
+    // A new slide shows its first picture at once; without this, parts of later clicks would fade out while it appears.
+    if (entering) entry.el.classList.add('is-set');
     applyReveals(entry.el, state.step + off);
     if (entry.api.step) entry.api.step(state.step + off, { dir: dir, entering: entering, animate: entry.ctx.animate, forward: entry.ctx.forward });
+    if (entering) { void entry.el.offsetWidth; entry.el.classList.remove('is-set'); }
     // Slides split from one build follow each other without a fade: the next one starts with the picture of this one.
     var before = live.filter(function (e) { return e && e !== entry && e.el.classList.contains('is-active'); })[0];
     var cut = !!(def.group && before && before.el.getAttribute('data-group') === def.group);

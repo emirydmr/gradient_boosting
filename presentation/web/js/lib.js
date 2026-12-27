@@ -172,8 +172,7 @@
     function Y(v) { return A.y + A.h * (1 - v / A.max); }
     for (var v = 20; v <= A.max; v += 20) scale.append(L.line(A.x, Y(v), A.x + A.w, Y(v), { class: 'g-tick' }), text(A.x - 14, Y(v) + 7, String(v), 20, { 'text-anchor': 'end', class: 't-muted t-mono' }));
     [1, 10, 20, 30, 40, 50].forEach(function (w) { svg.appendChild(text(X(w), Y(0) + 32, String(w), 20, { 'text-anchor': 'middle', class: 't-muted t-mono' })); });
-    svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), text(A.x + A.w / 2, Y(0) + 68, 'week of the year', 24, { 'text-anchor': 'middle', class: 't-ink2' }),
-      text(A.x + A.w, Y(0) + 68, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+    svg.append(L.line(A.x, Y(0), A.x + A.w, Y(0), { class: 'g-axis' }), text(A.x + A.w / 2, Y(0) + 68, 'week of the year', 24, { 'text-anchor': 'middle', class: 't-ink2' }));
     scale.appendChild(text(A.x, A.y - 14, 'weekly sales, thousand $', 24, { class: 't-ink2' }));
     var layer = s('g'), dots = rows.map(function (d) { return s('circle', { cx: X(d.week), cy: Y(d.sales), r: 6.5, class: 'g-dot' }); });
     svg.appendChild(layer); dots.forEach(function (e) { svg.appendChild(e); });
@@ -229,7 +228,7 @@
     return { path: s('path', { d: d, style: 'fill:none;stroke:' + colour + ';stroke-width:' + width + ';stroke-linejoin:round;stroke-linecap:round' }), end: e };
   };
   /** Name of a column of the sales data on the slides, and of a split on it. */
-  var DAYS = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], COLUMN = { toChristmas: 'days to Christmas', lastWeek: 'sales one week ago', holiday: 'public holiday' };
+  var DAYS = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], COLUMN = { toChristmas: 'days to Christmas', lastWeek: 'sales 1 week ago', holiday: 'public holiday' };
   L.column = function (key) { return COLUMN[key] || key; };
   L.rule = function (n) { return L.column(n.feature) + ' > ' + (n.feature === 'weekday' ? DAYS[Math.floor(n.cut)] : Math.floor(n.cut) + (n.feature === 'discount' ? ' %' : '')); };
   L.weekday = function (k) { return DAYS[k]; };

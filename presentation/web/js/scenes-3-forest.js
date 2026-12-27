@@ -20,7 +20,7 @@
           return s('g', drawn.g, s('g', { show: '1' }, L.type(x + W - 66, y + 110, String(Math.round(predict(t))), 40, { style: BOLD + ';fill:var(--q)' })));
         }).reduce(function (g, e) { g.appendChild(e); return g; }, s('g')),
         s('g', { show: '1' }, L.type(0, 608, 'week 50, average of all 100 trees: ' + Math.round(trees.reduce(function (a, t) { return a + predict(t); }, 0) / 100), 34, { style: BOLD })),
-        L.type(1456, 608, 'six of 100 trees, made-up store', 20, { 'text-anchor': 'end', class: 't-muted' }));
+        L.type(1456, 608, 'six of 100 trees', 20, { 'text-anchor': 'end', class: 't-muted' }));
       return {};
     }
   });

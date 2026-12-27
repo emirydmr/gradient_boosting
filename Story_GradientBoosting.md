@@ -17,22 +17,22 @@ Blocks 1 to 5 and 7 are built. The talk ends with block 7 (Emir); blocks 6 and 8
 The computing time slides show no accuracy and no photo, and the neural networks get their GPU (Emir).
 In every tree yes is on the left and no on the right, also in the yes/no histograms (Emir). `L.tree` draws it like that; the hidden tree
 slides with their own drawing still have no on the left. The word on the slides is residual, not error.
-Block 3 starts with the three frameworks, not with Friedman (Emir). The gradient has to run through to the split: the arrows of
-`boost-histogram` stand in the chart of the residuals and are added up to the bars, blue pulls the prediction down, orange pulls it up. The
-step to the split: a line makes two groups, and each group gets the average of its arrows. The loss curves of the groups, the split after
-week 26 and the gain curve were too complicated and are gone (Emir, 27 December). The slope as a number on
-`boost-loss` was rejected, nobody could read it (Emir). The search
-for the split belongs to one tree, so `boost-histogram` and `boost-features` are called Tree 1. The differences between the frameworks
-follow in block 5.
+Block 3 starts with the three frameworks, not with Friedman (Emir). The slides speak of residuals, and
+`boost-histogram` marks the key term: gradient = −residual (Emir, 27 December; it holds for the squared error, the notes say so). One bar per
+week shows the average of its two residuals, orange means prediction up, blue means prediction down. The bars stand on the line of the
+average, in the scale of the chart, and the four slides from the residuals to tree 2 are one build: what they share must not move (Emir). A line makes two groups, and each group gets the average of
+its residuals. Rejected as too complicated or not understood: arrows for the negative gradients, the loss curves of two weeks
+(`boost-loss`), the loss curves of the groups, the split after week 26, the gain curve, the slope as a number. The search for the split
+belongs to one tree, so `boost-histogram` and `boost-features` are called Tree 1. The differences between the frameworks follow in block 5.
 
 | # | Block | Min | Content | Slides |
 |---|---|---|---|---|
-| 1 | Everyday use | 2.5 | A supermarket as the example, a support chatbot as a decision tree, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-chatbot` (was `tree-chatbot`), `use-decisions`, `use-trees`, `use-daily` |
+| 1 | Everyday use | 2.5 | A supermarket as the example, a support chatbot as a decision tree, what gradient boosting is, then arrival times, card payments, loans, and the survey of the Bank of England | `use-idea`, `use-chatbot` (was `tree-chatbot`), `use-decisions`, `use-trees`, `use-daily` |
 | 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-shuffle`, `image-errors` |
 | 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places, then our sales data set, which the next blocks use (order: Emir) | `table-competitions`, `table-dataset` (was `opening-dataset`) |
-| 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows are added up to the histogram, two weeks per bar. A line goes through it, each group gets the average of its arrows, and the line stays after week 46, where the loss falls furthest (gain 68 %). Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-loss`, `boost-histogram`, `boost-first-tree`, `boost-second-tree`, `boost-features`, `boost-learning-rate` |
+| 3 | How it works | 4.5 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: an initial average prediction, then the best split (gradient and histogram are not steps of their own, Emir). Average and residuals. The residuals as a histogram, one bar per week in the same chart, with gradient = −residual. A line goes through it, each group gets the average of its residuals, and the line stays after week 46, where the loss falls furthest (gain 68 %). Tree 1, tree 2 on the new residuals. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-histogram`, `boost-first-tree`, `boost-second-tree`, `boost-features`, `boost-learning-rate` |
 | 4 | Computing time | 1.5 | A CPU is enough for boosted trees: tables (trees on 8 cores, networks on a GPU), then a time series task on one computer | `cost-table`, `cost-series` |
-| 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what each paper adds | `library-xgboost`, `library-lightgbm`, `library-catboost` |
+| 5 | The three frameworks | 1.5 | The first tree of XGBoost, LightGBM and CatBoost on the daily sales with our features, and what is special about each framework in plain words. No GOSS, EFB and categories, no formula of the penalty (Emir). Ordered boosting is under discussion | `library-xgboost`, `library-lightgbm`, `library-catboost` |
 | 6 | Science | – | On hold: Higgs boson, warning during surgery that also names the reason | not built |
 | 7 | Explainability | 3 | The discount in a regression (one coefficient), in 100 trees (no coefficient) and as SHAP value of one day. The nonlinear effect of the days to Christmas. Explainability as a duty in credit checks, exact SHAP values on a normal computer. End of the talk | `explain-coefficient`, `explain-shap`, `explain-contrast`, `explain-required` |
 | 8 | Limits and outlook | – | On hold: no growth beyond the data, TabPFN | not built |
@@ -127,7 +127,7 @@ writes the first tree of each library to `js/library-data.js`.
 | Orange | Gradient boosting |
 | Green | The true pattern of the made-up sales |
 | Red | Errors, residuals |
-| Blue and orange arrows and bars in block 3 | Negative gradients: prediction down, prediction up |
+| Blue and orange bars and leaves in block 3 | Residuals added up, corrections: prediction down, prediction up |
 | Teal | Weeks with a promotion; the tree from two other years |
 | Pink, grey | Spam, other mails |
 | Purple | Neural networks |
@@ -275,8 +275,8 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 
 - 27 December: a click that replaces the picture is a slide of its own, because the PPTX and the PDF keep only the last picture of a slide.
   A click that only adds something stays a click. The slides of one build change without a fade.
-- The histogram comes with the fourth click of the residuals, in the same chart (`boost-residuals`, `boost-loss`, `boost-histogram` are one
-  build). There is no slide with only the arrows. The gain stays as one number, because `boost-features` shows it for every column.
+- `boost-histogram` appears in the chart of the residuals, without an animation of its own. Only its second click moves the border. The gain stays as one number, because
+  `boost-features` shows it for every column.
 
 ## Open decisions (Emir)
 
@@ -323,7 +323,9 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 | Correlated inputs: standard error of a coefficient 12 times larger, p-value 0.70, one variable dropped | James et al., An Introduction to Statistical Learning, §3.3.3, Table 3.11 (Credit data) | Checked, in the notes |
 | Trees need no dummy variables; boosting can overfit with too many trees, random forests do not | ISL, §§8.1.4 and 8.2 | Checked |
 | Optuna: tries settings, uses earlier results (TPE), stops unpromising trials early | Akiba et al. 2019, §3 | Checked, on the slides |
-| GOSS, EFB; ordered target statistics, ordered boosting; penalty, default direction for missing values | LightGBM paper §§3 and 4; CatBoost paper §§3 and 4; XGBoost paper §§2.1 and 3.4 | Checked, on the slides |
+| GOSS, EFB; ordered target statistics, ordered boosting; penalty, default direction for missing values | LightGBM paper §§3 and 4; CatBoost paper §§3 and 4; XGBoost paper §§2.1 and 3.4 | Checked. On the slides: ordered boosting, penalty, missing values |
+| Symmetric trees are balanced, less prone to overfitting and faster in the prediction | CatBoost paper, arXiv:1706.09516, §5 | Checked, on the slides |
+| Ordered boosting: `boosting_type` is Plain by default on a CPU, Ordered only on a GPU with at most 50,000 rows. Without it the loss changes by −0.6 to +3.9 % (logloss, 9 data sets), most on the small ones | catboost.ai/docs (Common parameters); CatBoost paper §6, Table 3. Default on the CPU also checked with CatBoost 1.2.10 | Checked. The tree on our slide is trained without it |
 | Regressions on the weekly sales, coefficient ± standard error, thousand dollars | OLS: b₀ 37.9 ± 2.3, week 0.631 ± 0.074, residual standard error 11.4. Multiple: b₀ 37.1 ± 2.2, week 0.660 ± 0.071, promotion 7.4 ± 2.5, residual 12.6 (139 weeks, so not the same data as OLS). Quadratic: b₀ 50.2 ± 3.1, week −0.74 ± 0.27, week² 0.0258 ± 0.0050, residual 10.2 | Computed, on the slides, same values with numpy |
 | Regression on the daily sales with all ten features or one of each group, dollars per day | Days to Christmas −7.1 ± 2.3 or −16.0 ± 0.8, weekday 362 ± 61 or 440 ± 38, discount 63 ± 18 or 82.1 ± 7.5; left out: month 172 ± 78, week 28 ± 23, weekend 412 ± 272, promotion 432 ± 382 | Computed, on the slides, same values with numpy. The weekday is a plain number 1 to 7 here |
 | Regression on the daily sales: 95 % intervals and p-values (t-test, 724 degrees of freedom) | Days to Christmas −17.5 to −14.5, day of the month −9.3 to 24.7 (p = 0.38), temperature −172 to −132 (p < 0.001) dollars | Computed, on the slides, same values with scipy. The errors are not independent (Durbin-Watson 1.02), so the real uncertainty is larger |
@@ -363,6 +365,7 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 | Electricity use of 370 customers, next 24 hours, WAPE: TFT 5.5 %, XGBoost 6.7 %, DeepAR 7.0 %, DeepState 8.3 %. Road traffic: TFT 9.5 %, XGBoost 14.8 %, DeepState 16.7 %, DeepAR 17.0 % | Elsayed et al. 2021, arXiv:2101.02118, Table 5 | Checked, for questions. The numbers of the three networks are from Lim et al., same setting |
 | Weekly sales, first line: after week 46 the averages of the residuals are −4 (92 weeks) and +34 (12 weeks), after week 26 −6 and +6. After week 48 the distance is slightly larger (−3 and +36), but the gain is smaller, because the gain also counts how many weeks are in each group. So do not say "largest difference" | `js/store.js`, `Store.histogram` | Computed. The gain in percent on `boost-features` is the share of the squared residuals that disappears |
 | All three frameworks work with histograms. XGBoost: tree method `hist`, "used in LightGBM with slight differences in implementation", next to `exact` and `approx`. LightGBM: histogram-based algorithms. CatBoost: quantization into buckets, histogram-based search | xgboost.readthedocs.io (Tree Methods), lightgbm.readthedocs.io (Features), catboost.ai/docs (Quantization), arXiv:1810.11363 | Checked on 26 December 2026. "In roughly the same way" in the notes: they also use the second derivative and penalties, and the trees grow differently |
+| All three frameworks start with the average of the target value (squared error, default settings) | One tree each with XGBoost 3.2.0, LightGBM 4.7.0 and CatBoost on random numbers with the average 48.677: all three start at 48.677 | Checked |
 | Years on `boost-frameworks` are the years of the papers: KDD 2016, NIPS 2017, NeurIPS 2018. The software is older | The three papers | Checked |
 | Gradient boosting is the general method for any differentiable loss (Algorithm 1). With the squared error (y − F)²/2 the negative gradient is y − F, so every tree is fitted to the current residuals. Friedman calls this case LS_Boost (Algorithm 2). With the absolute error the negative gradient is sign(y − F) | Friedman 2001, sections 4.1 and 4.2, equation 13 | Checked in the paper |
 | Gain of a split: n_L · n_R / (n_L + n_R) · (difference of the two averages)². So it counts the distance and the size of the groups. Same value as the drop of the squared error in `Store.histogram` | Friedman 2001, equation 35 | Checked |
@@ -375,7 +378,7 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 | Share of AI use cases in UK banks and insurers: gradient boosting 32 %, transformers 10 % | Bank of England and FCA, survey 2024, section 2.6 | Checked, on the slides. The report of 2026 gives no such split |
 | Loans: some UK firms use gradient boosting for pre-screening, scoring, pricing and provisioning | Bank of England, Financial Stability in Focus 2025 | Checked, on the slides |
 | Stripe: XGBoost together with a neural network until mid-2022, then only a neural network | Stripe, How we built it: Stripe Radar, 2023 | Checked, on the slides |
-| Facebook: boosted trees and logistic regression for clicks on ads | He et al. 2014, §3 (they follow the gradient boosting machine) | Checked, on the slides |
+| Facebook: boosted trees and logistic regression for clicks on ads | He et al. 2014, §3 (they follow the gradient boosting machine) | Checked, no longer on a slide (Emir) |
 | Uber: XGBoost for arrival times before DeepETA, 2022 | Uber Engineering blog | Read only as a search result, the page blocks automatic reading: open it once before the talk |
 | Filter on the convolution slide | Sobel filter for vertical edges, absolute value, computed in the browser from the MNIST digit | Computed |
 | TabPFN, Nature 2025 | | Open, only needed for block 8 |

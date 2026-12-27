@@ -45,13 +45,13 @@
         all.slice(at - 1, at + 2).map(function (e, k) { return row(116 + 58 * k, [e.date, String(e.temperature).replace('-', '−') + ' °C', e.discount + ' %', yes(e.holiday), e.sales.toFixed(1)], k === 1 ? BOLD : ''); }).reduce(function (g, e) { g.appendChild(e); return g; }, s('g')));
       function features(y, head, list, show) {
         return s('g', { show: show }, L.type(0, y, head, 28, { style: BLUE }), list.map(function (f, k) {
-          var x = k * 210, w = 196;
+          var x = k * 210, w = f[2] || 196;
           return s('g', L.rect(x, y + 22, w, 92, { rx: 10, style: 'fill:none;stroke:var(--q);stroke-width:2.5' }), mid(x + w / 2, y + 58, f[0], 22, '', 't-ink2'), mid(x + w / 2, y + 97, f[1], 32, BOLD));
         }));
       }
       var month = all.slice(at - 28, at).reduce(function (a, e) { return a + e.sales; }, 0) / 28;
       svg.append(features(322, 'from the date', [['year', d.year], ['month', d.month], ['week', d.week], ['day', d.day], ['weekday', L.weekday(d.weekday)], ['weekend', yes(d.weekend)], ['days to Christmas', d.toChristmas]].map(function (f) { return [f[0], String(f[1])]; }), '1'));
-      var more = features(502, 'from the other columns', [['promotion', yes(d.promotion)], ['one week ago', d.lastWeek.toFixed(1)], ['4-week average', month.toFixed(1)]], '2');
+      var more = features(502, 'from the other columns', [['promotion', yes(d.promotion)], ['sales 1 week ago', d.lastWeek.toFixed(1)], ['sales 4-week average', month.toFixed(1), 224]], '2');
       svg.append(more, L.type(1456, 616, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
       return {};
     }

@@ -8,7 +8,6 @@
   /** The heading of the first slides, and the line below it. */
   function head(str) { return L.type(0, -22, str, 58, { style: BOLD + ';fill:var(--k)' }); }
   function below(str) { return s('g.tween', L.type(0, 28, str, 30, { class: 't-ink2' })); }
-  var DAY = 'units sold in one store on Saturday, 3 October';
 
   // The supermarket (js/shop.js).
   L.scene({
@@ -16,7 +15,7 @@
     stepCount: 1,
     build: function (body, ctx) {
       var svg = L.full(body, 1456, 656, 'People walk into a supermarket and come out with full carts'), shop = L.shop(), clock = 12.4;
-      svg.append(shop.g, below(DAY), head('Gradient Boosting Decision Trees'));
+      svg.append(shop.g, head('Gradient Boosting Decision Trees'));
       shop.draw(clock);
       return { step: function () { var from = clock; ctx.loop(function (seconds) { clock = from + seconds; shop.draw(clock); }); } };
     }
@@ -71,8 +70,8 @@
       function find(list, test) { return list.filter(test)[0]; }
       // In tree 7 only Friday to Sunday reach the last question, so "up to Saturday" means Friday or Saturday. Tree 21 asks "month up to August?";
       // the slide asks the other way round and swaps yes and no (flip).
-      var ask = [{ tree: 7, words: function () { return ['Friday or', 'Saturday?']; } }, { tree: 12, words: function (t) { return ['fewer than ' + (Math.floor(t) + 1), 'days to Christmas?']; } },
-        { tree: 21, flip: true, words: function (t) { return [['', '', '', '', '', '', '', '', 'September'][Math.floor(t)], 'or later?']; } }];
+      var ask = [{ tree: 7, words: function () { return ['Is it Friday', 'or Saturday?']; } }, { tree: 12, words: function (t) { return ['Are there fewer than', (Math.floor(t) + 1) + ' days to Christmas?']; } },
+        { tree: 21, flip: true, words: function (t) { return ['Is it ' + ['', '', '', '', '', '', '', '', 'September'][Math.floor(t)], 'or later?']; } }];
       function answer(node) { return d[M5.keys[node.f]] <= node.t ? 'yes' : 'no'; }
       /** The tree with yes and no swapped at the last question of the day. */
       function flipped(node) {
@@ -92,7 +91,7 @@
         var run = L.along(way.map(function (e) { return [e.x0, e.y0]; })), trail = s('path', { d: way.map(function (e, j) { return (j ? 'L' : 'M') + e.x0 + ' ' + e.y0; }).join(''), pathLength: 1, style: 'fill:none;stroke:var(--k);stroke-width:6;stroke-linejoin:round;stroke-linecap:round' });
         var halo = s('circle', { r: 19, style: 'fill:var(--k);fill-opacity:.28' }), dot = s('circle', { r: 9, style: 'fill:var(--k);stroke:var(--bg);stroke-width:2.5' }), goal = L.rect(-10, -10, 20, 20, { rx: 4, style: 'fill:var(--k);stroke:var(--bg);stroke-width:2.5' });
         var limb = s('path', { style: 'fill:none;stroke:var(--k);stroke-linecap:round' });
-        var box = s('g', L.rect(-190, -62, 380, 124, { rx: 12, style: 'fill:var(--bg);stroke:var(--ink);stroke-width:3' }), a.words(q.node.t).map(function (line, j) { return mid(0, -9 + 46 * j, line, 38, BOLD); }));
+        var box = s('g', L.rect(-206, -62, 412, 124, { rx: 12, style: 'fill:var(--bg);stroke:var(--ink);stroke-width:3' }), a.words(q.node.t).map(function (line, j) { return mid(0, -9 + 46 * j, line, 36, BOLD); }));
         var answers = kids.map(function (e) { var on = e === end; return s('g', L.rect(-96, -44, 192, 88, { rx: 10, style: 'fill:' + (on ? 'var(--k)' : 'var(--k-soft)') }), mid(0, 13, units(e.node.v) + ' units', 36, BOLD + (on ? ';fill:#fff' : ''))); });
         var words = kids.map(function (e) { var left = e.side === 'yes'; return L.type(X0 + (left ? -SIDE / 2 - 20 : SIDE / 2 + 20), TOP + DROP / 2 + 16, e.side, 28, { 'text-anchor': left ? 'end' : 'start', class: 't-ink2' }); });
         /** t = 0: only the decision, large. t = 1: the whole tree. */
@@ -125,7 +124,7 @@
       var count = s('g.tween', mid(1388, 515, M5.trees.length + ' trees', 24, '', 't-ink2'));
       var line = L.line(10, 546, 1446, 546, { pathLength: 1, style: 'stroke:var(--ink);stroke-width:4;stroke-linecap:round' });
       var result = s('g.tween', L.type(716, 632, String(Math.round(d.predicted)), 92, { 'text-anchor': 'end', style: BOLD }), L.type(738, 632, 'units sold', 40, { style: BOLD }));
-      var day = below(DAY), rule = below('Each tree consists of yes/no decisions. Many trees form one prediction.');
+      var day = below('inferring the sales on a single day'), rule = below('Each tree consists of many yes/no decisions. Many trees form one prediction.');
       svg.append(s('g', trees.map(function (t) { return t.g; })), s('g', plus.map(function (p) { return p.g; })), s('g', trees.map(function (t) { return t.sum; })), count, line, result, day, rule, head('Gradient Boosting Decision Trees'));
       var first = [trees[0].g, plus[0].g, trees[1].g, plus[1].g, trees[2].g, plus[2].g], sums = [trees[0].sum, trees[1].sum, trees[2].sum, count];
       function show(list, v) { list.forEach(function (e) { e.style.opacity = v; }); }
@@ -151,7 +150,6 @@
   var ICON = {
     car: function () { return s('g', s('path', { d: 'M-104 26V2q0-13 14-16l26-5 25-31q7-9 19-9h42q12 0 19 9l24 31 24 5q15 3 15 17v23z', style: INK }), [-56, 56].map(function (x) { return s('circle', { cx: x, cy: 28, r: 20, style: INK + ';fill:var(--bg)' }); }), s('path', { d: 'M-34-19H60M12-55V-19', style: INK })); },
     card: function () { return s('g', L.rect(-98, -64, 196, 122, { rx: 14, style: INK }), L.rect(-98, -36, 196, 26, { style: 'fill:var(--ink)' }), s('path', { d: 'M-72 28h56M40 28h30', style: INK })); },
-    phone: function () { return s('g', L.rect(-50, -90, 100, 164, { rx: 16, style: INK }), L.rect(-32, -62, 64, 62, { rx: 6, style: 'fill:var(--k)' }), mid(0, -20, 'Ad', 34, BOLD + ';fill:#fff'), s('path', { d: 'M-30 22h60M-30 44h38', style: INK })); },
     house: function () { return s('g', s('path', { d: 'M-94-8L0-86L94-8M-68-28V66H68V-28', style: INK }), mid(0, 46, '$', 76, BOLD)); }
   };
   // Survey: Bank of England and FCA, Artificial intelligence in UK financial services 2024, section 2.6.
@@ -159,13 +157,13 @@
     id: 'use-daily', was: 'use-share', ch: Deck.chapter.use, title: 'Where you meet it',
     stepCount: 2,
     build: function (body, ctx) {
-      var svg = L.full(body, 1456, 656, 'Arrival times, card payments, ads and loans. Of 100 AI applications in UK banks and insurers, 32 use gradient boosting and 10 use transformers'), SHARE = [32, 10], W = 1456 / 50;
-      var list = [['car', 'arrival times', 'Uber', 'until 2022'], ['card', 'card payments', 'Stripe', 'until 2022'], ['phone', 'ads', 'Facebook', '2014'], ['house', 'loans', 'banks in the UK', '2025']];
+      var svg = L.full(body, 1456, 656, 'Arrival times, card payments and loans. Of 100 AI applications in UK banks and insurers, 32 use gradient boosting and 10 use transformers'), SHARE = [32, 10], W = 1456 / 50;
+      var list = [['car', 'arrival times', 'Uber', 'until 2022'], ['card', 'card payments', 'Stripe', 'until 2022'], ['house', 'loans', 'banks in the UK', '2025']];
       var squares = Array.from({ length: 100 }, function (_, i) { return L.rect(Math.floor(i / 2) * W, 408 + (i % 2) * W, W - 4, W - 4, { rx: 5 }); });
       function share(x, k, name, colour) { return s('g', L.type(x, 556, SHARE[k] + ' %', 78, { style: BOLD + ';fill:' + colour }), L.type(x + 2, 594, name, 32, { style: BOLD })); }
-      svg.append(s('g', list.map(function (e, k) { var x = 182 + 364 * k; return s('g', L.place(ICON[e[0]](), x, 62, 1.1), mid(x, 212, e[1], 38, BOLD), mid(x, 258, e[2], 32, BOLD + ';fill:var(--k)'), mid(x, 292, e[3], 25, '', 't-ink2')); })),
+      svg.append(s('g', list.map(function (e, k) { var x = 1456 / 6 * (2 * k + 1); return s('g', L.place(ICON[e[0]](), x, 62, 1.1), mid(x, 212, e[1], 38, BOLD), mid(x, 258, e[2], 32, BOLD + ';fill:var(--k)'), mid(x, 292, e[3], 25, '', 't-ink2')); })),
         s('g', { show: '1' }, L.type(0, 384, 'AI applications in UK banks and insurers', 32, { style: BOLD }), squares, share(0, 0, 'gradient boosting', 'var(--k)'), share(SHARE[0] / 2 * W, 1, 'transformers', 'var(--neck)')),
-        L.type(0, 640, 'Uber Engineering 2022, Stripe 2023, He et al. 2014, Bank of England 2025. Survey: Bank of England and FCA 2024, share of the reported use cases', 20, { class: 't-muted' }));
+        L.type(0, 640, 'Uber Engineering 2022, Stripe 2023, Bank of England 2025. Survey: Bank of England and FCA 2024, share of the reported use cases', 20, { class: 't-muted' }));
       function paint(n) { squares.forEach(function (e, i) { e.style.fill = i < Math.min(n, SHARE[0]) ? 'var(--k)' : i < Math.min(n, SHARE[0] + SHARE[1]) ? 'var(--neck)' : 'var(--ham)'; }); }
       return { step: function (i) { paint(100); if (i && ctx.animate && ctx.forward) { paint(0); ctx.run(1400, function (t) { paint(Math.round(t * 42)); }, Kit.ease.linear); } } };
     }

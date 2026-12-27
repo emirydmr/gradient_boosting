@@ -107,7 +107,7 @@
       svg.append(L.type(X, 20, 'Multiple linear regression', 34, { style: SLATE }), L.type(X, 72, 'red: correlation', 28, { style: BOLD + ';fill:var(--neg)' }), L.type(X, 108, 'the features say almost the same', 26, { class: 't-ink2' }),
         s('g', { show: '1' }, table(186, X, [1246, RIGHT], ['', 'all features', 'one of each group'], ['month', 'week', 'toChristmas', 'weekday', 'weekend', 'discount', 'promotion'].map(function (key) {
           return [L.column(key), [value(all, KEYS, key), value(few, KEEP, key)]];
-        })), L.type(X, 546, 'coefficient ± standard error, dollars per day', 24, { class: 't-ink2' })), L.type(1456, 616, 'made-up store', 18, { 'text-anchor': 'end', class: 't-muted' }));
+        })), L.type(X, 546, 'coefficient ± standard error, dollars per day', 24, { class: 't-ink2' })));
       return { step: function (i) { OUT.forEach(function (key) { chips[key].lastChild.style.opacity = i ? .3 : 1; }); } };
     }
   });

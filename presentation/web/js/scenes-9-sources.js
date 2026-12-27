@@ -19,7 +19,6 @@
     ['Trees', 'How the libraries grow a tree by default: xgboost.readthedocs.io (grow_policy), lightgbm.readthedocs.io (Features), catboost.ai/docs (Parameter tuning)'],
     ['Uber', 'Hu, Binaykiya, Cirit. DeepETA: How Uber Predicts Arrival Times Using Deep Learning. Uber Engineering, 2022'],
     ['Stripe', 'Drapeau. How we built it: Stripe Radar. stripe.dev, 2023'],
-    ['Ads', 'He et al. Practical Lessons from Predicting Clicks on Ads at Facebook. ADKDD 2014'],
     ['Banks', 'Bank of England, FCA. Artificial intelligence in UK financial services 2024 (model types: 2.6, explainability: 2.7). Bank of England. Financial Stability in Focus: Artificial intelligence in the financial system, 2025 (loans)'],
     ['Credit check', 'Court of Justice of the European Union. Dun & Bradstreet Austria, C-203/22, judgment of 27 February 2025. Press release 22/25'],
     ['MNIST', 'LeCun, Bottou, Bengio, Haffner. Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE 86(11), 1998'],

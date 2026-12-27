@@ -53,7 +53,7 @@
       drawn.g.insertBefore(way.path, drawn.g.lastChild);
       svg.append(mid(728, -36, 'Decision tree with all features', 42, BLUE), drawn.g,
         s('g', { show: '1' }, L.type(0, 612, 'Friday, 12 December, ' + day.discount + ' % discount: ' + way.end.node.value.toFixed(1) + ' thousand $', 30, { style: BOLD })),
-        L.type(1456, 612, 'sales per day, thousand $, made-up store', 20, { 'text-anchor': 'end', class: 't-muted' }));
+        L.type(1456, 612, 'sales per day, thousand $', 20, { 'text-anchor': 'end', class: 't-muted' }));
       return { step: function (i) {
         drawn.only(function () { return true; });
         if (i === 0 && ctx.animate && ctx.forward) for (var k = 0; k <= drawn.depth; k++) (function (k) { if (k) ctx.later(700 * k, function () { drawn.only(function (e) { return e.depth <= k; }); }); else drawn.only(function (e) { return !e.depth; }); })(k);
@@ -108,7 +108,7 @@
       var svg = L.full(body, 1456, 656, 'The complete decision tree for the weekly sales, split until every week has its own leaf'), full = Store.tree(L.weeks(), 99);
       var drawn = L.tree(full, { x: 0, y: 40, w: 1456, h: 520, r: 8, colour: 'var(--q)' });
       svg.append(L.type(0, -28, 'Decision tree', 42, { style: BLUE }), L.type(0, 16, 'split until every week has its own leaf', 28, { class: 't-ink2' }), drawn.g,
-        L.type(1456, -28, Store.leaves(full) + ' leaves', 42, { 'text-anchor': 'end', style: BOLD }), L.type(1456, 616, 'weekly sales, made-up store', 20, { 'text-anchor': 'end', class: 't-muted' }));
+        L.type(1456, -28, Store.leaves(full) + ' leaves', 42, { 'text-anchor': 'end', style: BOLD }), L.type(1456, 616, 'weekly sales', 20, { 'text-anchor': 'end', class: 't-muted' }));
       return { step: function () {
         drawn.only(function () { return true; });
         if (ctx.animate && ctx.forward) for (var k = 0; k <= drawn.depth; k++) (function (k) { if (k) ctx.later(260 * k, function () { drawn.only(function (e) { return e.depth <= k; }); }); else drawn.only(function (e) { return !e.depth; }); })(k);

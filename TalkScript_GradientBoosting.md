@@ -53,7 +53,7 @@ We can ask these questions on a larger scale, with more trees and with more ques
 ### Where you meet it
 <!-- scene: use-daily -->
 
-Gradient boosting is used in many applications we know from everyday life. Uber used XGBoost to predict arrival times, and Stripe used it together with a neural network to detect fraud in card payments. Both switched to neural networks only in twenty twenty-two. Facebook used boosted trees to predict clicks on ads, and banks in the UK use gradient boosting for decisions about loans.
+Gradient boosting is used in many applications we know from everyday life. Uber used XGBoost to predict arrival times, and Stripe used it together with a neural network to detect fraud in card payments. Both switched to neural networks only in twenty twenty-two. Banks in the UK use gradient boosting for decisions about loans.
 
 ▶ The Bank of England asked banks and insurers in twenty twenty-four which models their AI applications use. Gradient boosting is the most common type with thirty-two percent. Transformers have ten percent. The gray squares are all other types of models.
 
@@ -106,7 +106,7 @@ This is what the data set for a sales prediction can look like. Every row is one
 
 There are three big frameworks for gradient boosting. XGBoost is from the University of Washington, its paper was published in twenty sixteen. LightGBM from Microsoft followed in twenty seventeen, and CatBoost from Yandex in twenty eighteen.
 
-▶ All three build a tree in roughly the same way. They calculate a gradient for every row of the data, they add up the gradients in a histogram, and then they search for the best split. We go through these three steps now.
+▶ All three work in roughly the same way. They form an initial prediction, and that's the average of the target value. Then they search for the best split. We go through these two steps now.
 
 ### Average and residuals
 <!-- scene: boost-residuals -->
@@ -115,32 +115,27 @@ Here we see the weekly sales of a store over two years, and every dot is one wee
 
 ▶ The residual is the sales minus our prediction. In week one the residual is minus twenty, and in week fifty it's plus fifty-six.
 
-### Loss of two weeks
-<!-- scene: boost-loss -->
-
-Our loss is the squared error. On the right we see the loss of these two weeks, depending on the prediction. Both start at our prediction of fifty-five. For week one the loss gets smaller when the prediction goes down by twenty. For week fifty it gets smaller when the prediction goes up by fifty-six. This direction is the negative gradient, and with the squared error it's the same number as the residual.
-
-### Histogram of the gradients
+### Histogram of the residuals
 <!-- scene: boost-histogram -->
 
-Now we do this for every week, and each week gets an arrow. Orange means that the prediction has to go up, and blue means that it has to go down. These arrows are the target values of the first tree. Then we put two weeks into each bar and add up their arrows, and this gives us the histogram of the gradients.
+Here we turn the residuals into a histogram. Each bar is one week and shows the average of its two residuals, because our data has two years. Orange means that the prediction has to go up, and blue means that it has to go down. In gradient boosting the trees are trained on the gradients of the loss. Our loss is the squared error, and there the gradient is the negative residual, so it's the same number with the opposite sign.
 
-▶ A split is a line in this histogram. It makes two groups, and each group gets the average of its arrows as correction. We calculate this for every possible line and compare the gain, that's how far the loss falls. The gain is highest after week forty-six, there the loss falls by sixty-eight percent. The weeks before it get minus four. All twelve weeks after it pull the prediction up, so they get plus thirty-four. This line is the split of our first tree.
+▶ A split is a line in this histogram. It makes two groups, and each group gets the average of its residuals as correction. We calculate this for every possible line and compare the gain, that's how far the loss falls. The gain is highest after week forty-six, there the loss falls by sixty-eight percent. The weeks before it get minus four. All bars after it pull the prediction up, so these weeks get plus thirty-four. This line is the split of our first tree.
 
 ### Average and tree 1
 <!-- scene: boost-first-tree -->
 
-This decision is our first tree. Up to week forty-six we subtract four from the average, and after week forty-six we add thirty-four. The orange line is our new prediction, and the arrows before Christmas are shorter now.
+This decision is our first tree. Up to week forty-six we subtract four from the average, and after week forty-six we add thirty-four. The orange line is our new prediction, and the residuals before Christmas are smaller now.
 
 ### Average, tree 1 and tree 2
 <!-- scene: boost-second-tree -->
 
-Then we calculate the gradients again and train the second tree on them. It splits after week eleven. The second tree is the second part of our ensemble. It doesn't change the first tree, it corrects the error that is left. Our prediction is now the average plus tree one plus tree two.
+Then we calculate the residuals again and train the second tree on them. It splits after week eleven. The second tree is the second part of our ensemble. It doesn't change the first tree, it corrects the error that is left. Our prediction is now the average plus tree one plus tree two.
 
 ### One histogram per column
 <!-- scene: boost-features -->
 
-Until now we only used the week. Our data set has more columns, so we build one histogram of the gradients for each column. Weekend, promotion and public holiday only have two bars, yes on the left and no on the right.
+Until now we only used the week. Our data set has more columns, so we build one histogram of the residuals for each column. Weekend, promotion and public holiday only have two bars, yes on the left and no on the right.
 
 ▶ In every column we search for the best line again. Then we compare the gain of all columns, and the column with the highest gain becomes the decision of the tree. Here that's the days to Christmas with fifty-three percent.
 
@@ -186,7 +181,7 @@ To train gradient boosting, a CPU is enough. Here we see the training time for a
 
 Here we compare the computing time on time series. The task is to predict the weekly sales of the next four weeks for a thousand time series.
 
-▶ All models ran on the same computer. LightGBM needs about six seconds for training and prediction, the Temporal Fusion Transformer forty-five and PatchTST fifty-four. This is only the computing time. There were no prices and promotions as features in this test, and LightGBM was less accurate than the Temporal Fusion Transformer. In M5 these features existed, and LightGBM won.
+All models ran on the same computer. LightGBM needs about six seconds for training and prediction, the Temporal Fusion Transformer forty-five and PatchTST fifty-four. This is only the computing time. There were no prices and promotions as features in this test, and LightGBM was less accurate than the Temporal Fusion Transformer. In M5 these features existed, and LightGBM won.
 
 ## Linear models
 
@@ -304,21 +299,19 @@ There's one thing averaging can't do. The trees are trained independently, so no
 
 Now we look at the differences between the three frameworks. For each of them we see its first tree on the daily sales of our store. The features are the same as before, for example the days to Christmas, the weekday and the discount. The leaves show how much the tree adds to the average, and the numbers show the order of the splits. XGBoost grows level by level, so it splits all nodes of a level before it starts the next one.
 
-▶ XGBoost also adds a penalty to the loss, for the number of leaves and for large values in the leaves. For missing values, every split learns a default side.
+XGBoost can also penalize complex trees. A tree is complex when it has many leaves or large values in the leaves, and such a tree quickly learns the noise in the data. So the penalty reduces overfitting. For missing values, every split learns a default side.
 
 ### LightGBM
 <!-- scene: library-lightgbm -->
 
 LightGBM grows leaf by leaf. It always splits the leaf where the loss drops the most, so the tree can be deeper on one side. Here that's the side with more than thirty-four days to Christmas.
 
-▶ LightGBM has two methods to make the training faster. GOSS keeps the rows with large gradients and only takes a sample of the others. EFB bundles features that are rarely non-zero at the same time.
-
 ### CatBoost
 <!-- scene: library-catboost -->
 
-CatBoost builds symmetric trees. It uses the same split on a whole level, here the temperature on the second level and the weekday on the third. That makes the prediction very fast.
+CatBoost builds symmetric trees. It uses the same split on a whole level, here the temperature on the second level and the weekday on the third. Such a tree is simpler, so there's less overfitting, and the prediction is very fast.
 
-▶ The name comes from categorical features. CatBoost replaces a category with the average target value of earlier rows. In ordered boosting, the residuals of a row come from models that have not seen this row.
+In ordered boosting, the residuals of a row come from models that have not seen this row.
 
 ## Explainability
 

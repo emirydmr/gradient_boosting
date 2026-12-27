@@ -29,7 +29,7 @@
       svg.append(L.type(0, 62, 'effect on the sales of a day, $', 22, { class: 't-ink2' }), L.type(366, 484, 'discount', 22, { 'text-anchor': 'middle', class: 't-ink2' }),
         s('path', { d: 'M' + X(0) + ' ' + Y(0) + 'L' + X(30) + ' ' + Y(30 * (b + half)) + 'V' + Y(30 * (b - half)) + 'Z', style: 'fill:var(--bb);opacity:.22' }), s('path.g-line.plain', { d: 'M' + X(0) + ' ' + Y(0) + 'L' + X(30) + ' ' + Y(30 * b) }),
         head(0, 'Multiple linear regression', 'strong statistical foundation', SLATE), foot(0, 'discount: +' + Math.round(1000 * b) + ' $ per percentage point', 'standard error ' + Math.round(1000 * f.se[k]) + ' $'),
-        L.type(0, 640, 'made-up store; six features, residual standard error ' + Math.round(1000 * f.sigma).toLocaleString('en-US') + ' $', 18, { class: 't-muted' }));
+        L.type(0, 640, 'residual standard error ' + Math.round(1000 * f.sigma).toLocaleString('en-US') + ' $', 18, { class: 't-muted' }));
 
       var total = 0, hit = 0, used = 0, marks = s('g.tween'), forest = Shap.trees.map(function (root, n) {
         var tree = L.tree(root, { x: R + (n % 10) * 70, y: 56 + Math.floor(n / 10) * 44, w: 60, h: 27, levels: 3, r: 2.8, colour: 'var(--k)' }), here = 0;
@@ -72,7 +72,7 @@
       function Y(v) { return 380 - 50 * v; }
       [-2, 0, 2, 4, 6, 8].forEach(function (v) { svg.append(L.line(96, Y(v), 996, Y(v), { class: v ? 'g-tick' : 'g-axis' }), right(82, Y(v) + 7, v ? signed(v, 0) : '0', 20, { class: 't-muted t-mono' })); });
       [360, 300, 240, 180, 120, 60, 0].forEach(function (d) { svg.appendChild(L.type(X(d), 562, String(d), 20, { 'text-anchor': 'middle', class: 't-muted t-mono' })); });
-      svg.append(L.type(96, -44, 'effect on the sales of a day, thousand $', 24, { class: 't-ink2' }), L.type(546, 598, 'days to Christmas', 24, { 'text-anchor': 'middle', class: 't-ink2' }), right(996, 598, 'made-up store', 18, { class: 't-muted' }));
+      svg.append(L.type(96, -44, 'effect on the sales of a day, thousand $', 24, { class: 't-ink2' }), L.type(546, 598, 'days to Christmas', 24, { 'text-anchor': 'middle', class: 't-ink2' }));
       function band(side) { return [0, mean, 365].map(function (d) { return [X(d), Y((f.coef[k] + side * (d < mean ? -1 : 1) * sure.half) * (d - mean))]; }); }
       var line = s('path.g-line.plain', { d: 'M' + X(0) + ' ' + Y(-f.coef[k] * mean) + 'L' + X(365) + ' ' + Y(f.coef[k] * (365 - mean)), pathLength: 1 }), area = s('path.tween', { d: 'M' + band(1).concat(band(-1).reverse()).map(function (p) { return p.map(function (v) { return v.toFixed(1); }).join(' '); }).join('L') + 'Z', style: 'fill:var(--bb);opacity:.22' });
       var dots = s('g', { show: '1' }, Shap.toChristmas.map(function (d) { return s('circle', { cx: X(d[0]), cy: Y(d[1]), r: 4.5, style: 'fill:var(--k);opacity:.6' }); }));
@@ -125,7 +125,7 @@
           L.line(x - half, y - 10, x + half, y - 10, { style: 'stroke:' + colour + ';stroke-width:6;stroke-linecap:round' }), s('circle', { cx: x, cy: y - 10, r: 9, style: 'fill:' + colour }), L.line(0, y + 22, 1456, y + 22, { class: 'g-tick' })));
         if (key === 'temperature') svg.appendChild(right(1456, y, 'really: no effect', 28, { show: '1', style: BOLD + ';fill:var(--neg)' }));
       });
-      svg.append(L.type(0, 612, 'valid only with straight lines and independent errors', 32, { show: '1', style: BOLD }), note('made-up store'));
+      svg.append(L.type(0, 612, 'valid only with straight lines and independent errors', 32, { show: '1', style: BOLD }));
       return {};
     }
   });
@@ -143,7 +143,7 @@
         tree.g.classList.add('tween'); svg.appendChild(tree.g); return tree.g;
       });
       svg.append(marks, L.type(0, -28, 'Gradient boosting', 46, { style: ORANGE }), L.type(0, 14, drawn.length + ' trees, ' + total + ' splits', 28, { class: 't-ink2' }),
-        s('g', { show: '1' }, right(1456, -28, 'discount: ' + hit + ' splits in ' + trees + ' trees', 34, { style: BOLD }), right(1456, 14, 'no coefficient, no standard error', 28, { class: 't-ink2' })), note('XGBoost on the daily sales, made-up store'));
+        s('g', { show: '1' }, right(1456, -28, 'discount: ' + hit + ' splits in ' + trees + ' trees', 34, { style: BOLD }), right(1456, 14, 'no coefficient, no standard error', 28, { class: 't-ink2' })), note('XGBoost on the daily sales'));
       return { step: function (i) {
         marks.style.opacity = i ? 1 : 0; drawn.forEach(function (g) { g.style.opacity = i ? .28 : 1; });
         if (i === 0 && ctx.animate && ctx.forward) drawn.forEach(function (g, k) { g.style.opacity = 0; ctx.later(200 + 22 * k, function () { g.style.opacity = 1; }); });
@@ -171,7 +171,7 @@
       svg.append(L.type(0, -28, 'SHAP', 46, { style: ORANGE }), L.type(0, 14, 'Friday, 12 December 2025, sales in thousand $', 28, { class: 't-ink2' }),
         L.type(LEFT, 88, 'average + SHAP values', 32, { style: BOLD }), L.type(LEFT, 130, '= prediction', 32, { style: BOLD }),
         s('g', { show: '1' }, L.type(LEFT, 260, 'Shapley value, 1953', 32, { style: BOLD }), ['what a feature adds,', 'averaged over all orders', 'of adding the features'].map(function (t, k) { return L.type(LEFT, 304 + 38 * k, t, 28, { class: 't-ink2' }); })),
-        note('Lundberg and Lee, NIPS 2017; XGBoost on the made-up store'));
+        note('Lundberg and Lee, NIPS 2017; XGBoost on the daily sales'));
       return { step: function (i) {
         bars.forEach(function (g) { g.style.opacity = 1; });
         if (i === 0 && ctx.animate && ctx.forward) bars.forEach(function (g, k) { g.style.opacity = 0; ctx.later(300 + 420 * k, function () { g.style.opacity = 1; }); });
