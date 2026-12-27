@@ -1,8 +1,8 @@
-/* Decision tree: a scripted chatbot as an everyday decision tree, trees on the sales data, a tree as spam filter, overfitting. */
+/* Decision tree: trees on the sales data, a tree as spam filter, overfitting. */
 (function () {
   'use strict';
   var s = Kit.s, L = Deck.lib, CX = 1270, BOLD = 'font-weight:700', BLUE = BOLD + ';fill:var(--q)';
-  Deck.sections('tree', [['Chatbots with fixed rules', 'tree-chatbot'], ['Splits and leaves', 'tree-split'], ['All features', 'tree-features'], ['Spam filter', 'tree-spam'], ['Overfitting', 'tree-grown']]);
+  Deck.sections('tree', [['Splits and leaves', 'tree-split'], ['All features', 'tree-features'], ['Spam filter', 'tree-spam'], ['Overfitting', 'tree-grown']]);
   function mid(x, y, str, size, style, cls) { return L.type(x, y, str, size, { 'text-anchor': 'middle', style: style || '', class: cls || '' }); }
   function name() { return L.name('Decision tree', 'var(--q)'); }
   function leaf(x, y, v) { return s('g', L.rect(x - 41, y - 26, 82, 52, { rx: 8, class: 'g-leaf forest' }), L.type(x, y + 10, String(Math.round(v)), 28, { 'text-anchor': 'middle', class: 't-mono t-q', style: 'font-weight:600' })); }
@@ -10,28 +10,6 @@
   function edge(x0, y0, x1, y1, attrs) { return L.line(x0, y0 + 28, x1, y1 - 27, Object.assign({ class: 'g-edge' }, attrs || {})); }
   function yesno(x, y, d) { return s('g', L.type(x - d, y, 'no', 20, { 'text-anchor': 'end', class: 't-muted' }), L.type(x + d, y, 'yes', 20, { class: 't-muted' })); }
   function week(n) { return 'week > ' + Math.floor(n.cut); }
-
-  // The chat on the left walks through the tree on the right.
-  L.scene({
-    id: 'tree-chatbot', ch: Deck.chapter.tree, title: 'A chatbot with fixed rules',
-    stepCount: 3,
-    build: function (body) {
-      var svg = L.full(body, 1456, 656, 'A support chatbot asks fixed questions; every answer leads to the next branch of a decision tree');
-      function say(y, str, user, show) {
-        var w = str.length * 13.2 + 56, x = user ? 560 - w : 40;
-        return s('g', { show: show }, L.rect(x, y, w, 64, { rx: 20, class: user ? 'g-user' : 'g-bot' }), L.type(x + 28, y + 41, str, 28));
-      }
-      svg.append(L.rect(0, -70, 600, 660, { rx: 18, style: 'fill:none;stroke:var(--faint);stroke-width:2.5' }), L.type(40, -18, 'Support chat', 30, { style: BOLD }), L.line(0, 8, 600, 8, { class: 'g-tick' }),
-        say(40, 'My internet is not working.', true), say(124, 'Is the router switched on?', false), say(208, 'Yes', true, '1'), say(292, 'Is there a red light?', false, '1'), say(376, 'Yes', true, '2'), say(460, 'Please restart the router.', false, '2'));
-      var R = [1070, 90], N = [880, 280], Y = [1260, 280], A = [1110, 470], B = [1410, 470];
-      function node(p, str, w, on) { return s('g', L.rect(p[0] - w / 2, p[1] - 32, w, 64, { rx: 8, class: 'g-node' }), on ? L.rect(p[0] - w / 2, p[1] - 32, w, 64, { rx: 8, class: 'g-node on', show: on, style: 'fill:none' }) : null, mid(p[0], p[1] + 10, str, 28)); }
-      function end(p, str, w, on) { return s('g', L.rect(p[0] - w / 2, p[1] - 32, w, 64, { rx: 8, class: 'g-leaf forest' }), on ? L.rect(p[0] - w / 2, p[1] - 32, w, 64, { rx: 8, class: 'g-node on', show: on, style: 'fill:none' }) : null, mid(p[0], p[1] + 10, str, 28)); }
-      function link(p, q, on) { return s('g', L.line(p[0], p[1] + 32, q[0], q[1] - 32, { class: 'g-edge' }), on ? L.line(p[0], p[1] + 32, q[0], q[1] - 32, { class: 'g-edge on', show: on }) : null); }
-      svg.append(mid(1130, -20, 'Decision tree, written by hand', 38, BLUE), link(R, N), link(R, Y, '1'), link(Y, A), link(Y, B, '2'), yesno(R[0], 190, 130), yesno(Y[0], 380, 108),
-        node(R, 'router on', 180, '0'), end(N, 'switch it on', 200), node(Y, 'red light', 170, '1'), end(A, 'call support', 200), end(B, 'restart it', 170, '2'));
-      return {};
-    }
-  });
 
   L.scene({
     id: 'tree-splits', ch: Deck.chapter.tree, title: 'Splits and leaves',

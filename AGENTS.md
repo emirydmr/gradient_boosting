@@ -27,7 +27,7 @@ problems are too simple. Every comparison comes from a research paper, with its 
   gibberish. Full, casual sentences and the real terms (OLS, split, leaf, overfitting, learning rate).
 - Speaker notes (Emir, 26 December 2026): say what this slide and this click show, in plain statements with the real terms (feature, target
   value, regression, ensemble, residual). "Our" and "we", never "my" and "I". No little stories, no side remarks, no hints at later
-  slides. Emir dictated the tone for `use-idea`, copy it. Do not take the casual tone of the YOLO notes for this talk.
+  slides. Emir dictated the tone for `use-idea` and `use-trees`, copy it. Do not take the casual tone of the YOLO notes for this talk.
 - No chapter slides. The name of the method stands on its slides (`L.name`).
 - Every regression that concludes something shows its values: b₀, b₁, ... with standard errors, and the residual standard error.
 - Keep slides simple: one picture, few words. Build in the order of the talk.

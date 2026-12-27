@@ -26,7 +26,7 @@ follow in block 5.
 
 | # | Block | Min | Content | Slides |
 |---|---|---|---|---|
-| 1 | Everyday use | 2 | A supermarket as the example, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-daily` |
+| 1 | Everyday use | 2.5 | A supermarket as the example, a support chatbot as a decision tree, what gradient boosting is, then arrival times, card payments, ads, loans, and the survey of the Bank of England | `use-idea`, `use-chatbot` (was `tree-chatbot`), `use-trees`, `use-daily` |
 | 2a | Photos | 2 | Neural networks are strong where neighbours matter, so there are convolutions. On the next slide a row of the table and one question of a tree stand below the filter. Pixels and columns are shuffled: the filter finds only noise, the tree gives the same answer. Boosting works on photos, but badly | `image-convolution`, `image-table`, `image-errors` |
 | 2b | Tables and time series | 1.5 | Here we work on cars and computer vision, companies work with tables. Tables in the order of time are time series. Two time series competitions with their first three places, then our sales data set, which the next blocks use (order: Emir) | `table-competitions`, `table-dataset` (was `opening-dataset`) |
 | 3 | How it works | 6 | XGBoost 2016, LightGBM 2017, CatBoost 2018 and what they share: gradients, histogram, best split. Average and residuals, the loss of two weeks with the negative gradient, then one arrow per week. The arrows fall into the histogram. A line makes two groups, the loss curves of a group are added up to one curve, and its lowest point is the correction of the group. The gain is how far both groups fall, highest after week 46. Tree 1, tree 2 on the new gradients. One histogram per column. 100 trees with a learning rate | `boost-frameworks`, `boost-residuals`, `boost-histogram`, `boost-trees`, `boost-features`, `boost-learning-rate` |
@@ -262,8 +262,9 @@ Hidden since 26 December 2026: the slides did not say enough (Emir).
 - XGBoost, LightGBM and CatBoost appear as three libraries for the same method, with the message that they are fairly equal.
 - M5 (Walmart) is the competition Emir meant when saying that boosting does well in challenges. The talk is not only about sales.
 
-- First slide (`use-idea`): "Gradient Boosting Decision Trees". First a supermarket with people who walk in and come out with full carts
-  (`js/shop.js`, endless loop), then three decisions with their units side by side, then a zoom out to the whole trees, and only then the
+- First slides: "Gradient Boosting Decision Trees". First a supermarket with people who walk in and come out with full carts
+  (`use-idea`, `js/shop.js`, endless loop), then the support chatbot as a decision tree on one slide with a fast animation, in the orange of
+  the next slide (`use-chatbot`, 27 December), then `use-trees`: three decisions with their units side by side, then a zoom out to the whole trees, and only then the
   127 units. The trees need room: no table row next to them, and no very deep tree. The everyday examples and the survey are one slide. Font: Zilla Slab, uneven digits on purpose.
 - `image-convolution` shows the filter, `image-table` puts the table below it and shuffles both. The slide with the digit as 784 columns was
   too complex and is removed.
